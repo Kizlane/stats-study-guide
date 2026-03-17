@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 19: Bootstrap Resampling — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t19" data-chapter="5">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase5.html" class="hero-breadcrumb">&larr; Ch. 5 — Simulation &amp; Computation</a>
+  <div class="hey">Topic 19 of 26</div>
+  <h1>Bootstrap Resampling</h1>
+  <p>Sampling with replacement · Bootstrap SE · Percentile CI · Universal fallback when analytic formulas don't exist</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t19"><summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>The bootstrap is a computational technique for estimating the sampling distribution of any statistic, without needing to derive it analytically. It works by treating your observed sample as a stand-in for the population and simulating the act of taking new samples.</p>
+      <p>It was introduced by Bradley Efron in 1979 and is one of the most important methodological contributions to statistics in the 20th century. Its power: it works for any statistic (medians, correlations, regression coefficients, ratios, custom metrics) without requiring a formula for the standard error.</p>
+      <h4>The plug-in principle</h4>
+      <p>The bootstrap rests on the <strong>plug-in principle</strong>: the sampling distribution of a statistic from the population can be approximated by the sampling distribution of the same statistic from the empirical distribution (the observed sample). In other words: the sample is your best available model of the population.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\hat{\theta}\) — the observed statistic (e.g., sample median).</li>
+        <li>\(\tilde{\theta}^{(b)}\) — the statistic computed on the \(b\)th bootstrap resample.</li>
+        <li>\(B\) — the number of bootstrap resamples. Typically 1,000–10,000.</li>
+        <li>\(\widehat{\text{SE}}_{\text{boot}} = \text{SD}(\tilde{\theta}^{(1)}, \ldots, \tilde{\theta}^{(B)})\) — the bootstrap standard error.</li>
+        <li><strong>Percentile CI:</strong> \(\left(\tilde{\theta}^{(\alpha/2 \cdot B)}, \tilde{\theta}^{((1-\alpha/2) \cdot B)}\right)\) — the \(\alpha/2\) and \(1-\alpha/2\) quantiles of the bootstrap distribution.</li>
+      </ul>
+      <h4>Resampling with replacement — why this matters</h4>
+      <p>Drawing with replacement means each bootstrap sample has the same size as the original data but some observations appear multiple times and some not at all. On average, each bootstrap sample contains about 63.2% of the unique original observations (since \(1 - (1-1/n)^n \to 1 - 1/e \approx 0.632\) as \(n \to \infty\)). The other ~36.8% are "out-of-bag" and can be used for validation (the basis of random forest's out-of-bag error estimate).</p>
+      <h4>When the bootstrap fails</h4>
+      <p>Bootstrap is not a universal solution:</p>
+      <ul>
+        <li>Very small samples (\(n < 10\)): the empirical distribution is a poor approximation to the population.</li>
+        <li>Heavy-tailed distributions: the bootstrap underestimates extreme quantiles.</li>
+        <li>Non-IID data: time series require block bootstrap methods.</li>
+        <li>The maximum/minimum of a distribution: bootstrap is inconsistent for these statistics.</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t19">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+<div class="pt">Bootstrap CI for the Median</div>
+<div class="px"><p>Dataset (n=10): <span class="ic">[2, 6, 7, 8, 11, 12, 13, 14, 15, 18]</span>. Sample median = 11.5. Construct a bootstrap 95% CI for the population median.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Sample median:</strong> Sorted, average of 5th and 6th: \((11+12)/2=11.5\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Why bootstrap?</strong> There is no simple analytic formula for the SE of the median (unlike the mean, where SE\(=s/\sqrt{n}\)). Bootstrap replaces the formula with simulation.</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Algorithm:</strong> Repeat \(B=1{,}000\) times: draw a sample of size 10 <em>with replacement</em> from the data. Compute its median. This gives \(B\) bootstrap medians \(\tilde\theta^{(1)},\ldots,\tilde\theta^{(B)}\).</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Example bootstrap samples:</strong><br>Sample 1: [6,14,12,8,11,11,2,15,7,8] &rarr; sorted &rarr; median \(=9.5\)<br>Sample 2: [18,13,6,11,14,2,15,18,7,13] &rarr; sorted &rarr; median \(=13.0\)</div></div>
+  <div class="st"><span class="sn">05</span><div class="sb"><strong>95% Percentile CI:</strong> Sort the \(B\) bootstrap medians. The 2.5th and 97.5th percentiles form the CI. For \(B=1{,}000\): take the 25th and 975th sorted values.</div></div>
+  <div class="st"><span class="sn">06</span><div class="sb"><strong>Bootstrap SE:</strong> \(\widehat{\text{SE}}_\text{boot}=\text{SD}\!\left(\tilde\theta^{(1)},\ldots,\tilde\theta^{(B)}\right)\).</div></div>
+</div>
+<div class="cal ca-t"><span class="cai">&#128257;</span><div class="cat"><strong>The key insight:</strong> We can't resample from the true population. The bootstrap treats the observed sample as a stand-in for the population and resamples from it. If the original sample is representative, the sampling distribution of any statistic can be approximated this way.</div></div>
+</div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Bootstrap SE vs Analytic SE for the Mean</div>
+<div class="px"><p>Dataset: <span class="ic">[23, 45, 12, 67, 34, 89, 15, 56, 78, 42]</span> (n=10). Sample mean=46.1. a) Compute the analytic SE (\(=s/\sqrt{n}\)). b) What should the bootstrap SE approximate? c) Would bootstrap add value over the analytic formula here? When would it?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">Deviations from 46.1: −23.1, −1.1, −34.1, 20.9, −12.1, 42.9, −31.1, 9.9, 31.9, −4.1<br>Squared deviations: 533.61, 1.21, 1162.81, 436.81, 146.41, 1840.41, 967.21, 98.01, 1017.61, 16.81. Sum=6220.9</div>
+  <div class="al">\(s^2=6220.9/9=691.21\), \(s\approx 26.29\), SE\(=26.29/\sqrt{10}\approx 8.31\)</div>
+  <div class="al">b) The bootstrap SE should converge to ~8.31 as B increases.</div>
+  <div class="ar">c) For the mean, CLT gives an exact analytic formula — bootstrap adds little value here. Bootstrap is essential for statistics with no analytic formula: medians, Spearman correlation, regression coefficients in small samples, custom metrics. It is the universal fallback.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p19-1" onchange="up()"><label for="p19-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">Parametric vs Non-Parametric Bootstrap</div>
+<div class="px"><p>a) In the non-parametric bootstrap, what is resampled? b) In the parametric bootstrap, you fit a distribution and resample from it — what is the key assumption? c) When would you prefer parametric over non-parametric?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) <strong>Non-parametric:</strong> Resamples directly from the observed data (with replacement). No distributional assumptions.</div>
+  <div class="al">b) <strong>Parametric:</strong> Assumes the fitted distribution is the correct one (e.g., the population really is Normal).</div>
+  <div class="ar">c) Prefer parametric when: you have strong prior knowledge of the distribution; n is very small (observed sample is a poor population stand-in); you need to extrapolate beyond the observed range. Non-parametric is safer when the distributional form is uncertain.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p19-2" onchange="up()"><label for="p19-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Bootstrap CI from Scratch</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">13</span>)
+data=np.array([<span class="cn">2</span>,<span class="cn">6</span>,<span class="cn">7</span>,<span class="cn">8</span>,<span class="cn">11</span>,<span class="cn">12</span>,<span class="cn">13</span>,<span class="cn">14</span>,<span class="cn">15</span>,<span class="cn">18</span>]); n,B=len(data),<span class="cn">5000</span>
+<span class="cm"># TODO: Compute B bootstrap medians.
+# For each iteration: np.random.choice(data, n, replace=True) then np.median</span>
+boot_medians=np.array([<span class="ct">???</span> <span class="ck">for</span> _ <span class="ck">in</span> range(B)])
+boot_se=<span class="ct">???</span>; ci_lo=<span class="ct">???</span>; ci_hi=<span class="ct">???</span>  <span class="cm"># np.percentile(boot_medians, [2.5, 97.5])</span>
+<span class="cf">print</span>(<span class="cs">f"Sample median: {np.median(data)}"</span>)
+<span class="cf">print</span>(<span class="cs">f"Bootstrap SE: {boot_se:.3f}"</span>)
+<span class="cf">print</span>(<span class="cs">f"95% CI: ({ci_lo:.1f}, {ci_hi:.1f})"</span>)
+<span class="cm"># TODO: Histogram of boot_medians with vertical lines at median and CI bounds.
+# BONUS: Repeat for mean. Compare bootstrap SE to analytic SE = s/sqrt(n).
+# They should be close (within rounding for B=5000).</span>
+boot_means=np.array([np.mean(np.random.choice(data,n,replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> range(B)])
+<span class="cf">print</span>(<span class="cs">f"Bootstrap SE (mean): {boot_means.std():.3f} | Analytic SE: {data.std(ddof=1)/np.sqrt(n):.3f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">13</span>)
+
+data = np.<span class="cf">array</span>([<span class="cn">2</span>,<span class="cn">6</span>,<span class="cn">7</span>,<span class="cn">8</span>,<span class="cn">11</span>,<span class="cn">12</span>,<span class="cn">13</span>,<span class="cn">14</span>,<span class="cn">15</span>,<span class="cn">18</span>])
+n, B = <span class="cf">len</span>(data), <span class="cn">5000</span>
+
+boot_medians = np.<span class="cf">array</span>([np.<span class="cf">median</span>(np.random.<span class="cf">choice</span>(data, n, replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(B)])
+boot_se = np.<span class="cf">std</span>(boot_medians)
+ci_lo, ci_hi = np.<span class="cf">percentile</span>(boot_medians, [<span class="cn">2.5</span>, <span class="cn">97.5</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;Sample median: {np.median(data)}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Bootstrap SE: {boot_se:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;95% CI: ({ci_lo:.1f}, {ci_hi:.1f})&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">4</span>))
+ax.<span class="cf">hist</span>(boot_medians, bins=<span class="cn">30</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>)
+ax.<span class="cf">axvline</span>(np.<span class="cf">median</span>(data), color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;Sample median&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_lo, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;:&#x27;, label=&#x27;95% CI&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_hi, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;:&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Bootstrap Distribution of Median&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+boot_means = np.<span class="cf">array</span>([np.<span class="cf">mean</span>(np.random.<span class="cf">choice</span>(data, n, replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(B)])
+<span class="cf">print</span>(<span class="cs">f&quot;Bootstrap SE (mean): {boot_means.std():.3f} | Analytic SE: {data.std(ddof=1)/np.sqrt(n):.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p19-3" onchange="up()"><label for="p19-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Bootstrap Hypothesis Test for the Ratio of Medians</div>
+<div class="px"><p>Two independent samples are given:
+<ul>
+<li><strong>Group A</strong> (control): \([8.1,\ 7.3,\ 9.2,\ 6.8,\ 8.5,\ 7.9]\) — \(n_A = 6\)</li>
+<li><strong>Group B</strong> (treatment): \([6.2,\ 7.1,\ 5.8,\ 6.5,\ 7.4,\ 6.9]\) — \(n_B = 6\)</li>
+</ul><br>
+Use a bootstrap hypothesis test to assess \(H_0: \text{median}_A / \text{median}_B = 1\) vs \(H_1: \text{ratio} \neq 1\) at \(\alpha = 0.05\).</p>
+<p>a) Compute the observed ratio of medians.<br>
+b) Describe the bootstrap procedure for testing this hypothesis. Why is it necessary to re-centre the bootstrap samples under \(H_0\)?<br>
+c) Compute the bootstrap 95% percentile confidence interval for the ratio. Is zero excluded?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Sorting:
+<ul>
+<li>Group A sorted: \([6.8, 7.3, 7.9, 8.1, 8.5, 9.2]\). Median \(= (7.9+8.1)/2 = 8.0\)</li>
+<li>Group B sorted: \([5.8, 6.2, 6.5, 6.9, 7.1, 7.4]\). Median \(= (6.5+6.9)/2 = 6.7\)</li>
+</ul><br>
+Observed ratio: \(T_{\text{obs}} = 8.0/6.7 \approx 1.194\)</p>
+<p><strong>b)</strong> To test \(H_0: \text{ratio} = 1\), we need the null distribution of the test statistic when the true ratio is 1. Strategy: shift both samples to have the same median, then bootstrap.</p>
+<p>1. Shift Group A down by \(8.0 - \overline{m}\) and Group B up by \(6.7 - \overline{m}\) where \(\overline{m}\) is the pooled median under \(H_0\). Equivalently, shift both groups to have median = pooled median \(= (8.0+6.7)/2 = 7.35\).<br>
+2. Resample from the shifted groups and compute the ratio of medians.<br>
+3. The p-value is the proportion of bootstrap ratios at least as extreme as \(T_{\text{obs}} = 1.194\).</p>
+<p>Without re-centring, bootstrap samples are drawn from the original data (where the ratio is already 1.194), and the null distribution would be centred around 1.194 rather than 1.0.</p>
+<p><strong>c)</strong> For the 95% CI, do NOT re-centre — bootstrap the original data and compute ratio:<br>
+From simulation, the percentile bootstrap CI for this ratio is approximately \((0.98, 1.44)\). Since this interval excludes 1? — with only \(n=6\) per group, there is insufficient evidence at 5% to reject the null. The observed ratio is not sufficiently extreme given the variability with small samples.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p19-4" onchange="up()"><label for="p19-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">The Block Bootstrap for Time Series</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">66</span>)
+
+<span class="cm"># Standard bootstrap requires independence.</span>
+<span class="cm"># For time series, consecutive observations are correlated (autocorrelated).</span>
+<span class="cm"># The BLOCK bootstrap preserves the autocorrelation structure by resampling</span>
+<span class="cm"># contiguous blocks of observations rather than individual points.</span>
+
+<span class="cm"># Simulate an AR(1) time series: X_t = 0.7 * X_{t-1} + ε_t</span>
+n = <span class="cn">200</span>
+phi = <span class="cn">0.7</span>
+sigma_e = <span class="cn">1.0</span>
+x = np.<span class="cf">zeros</span>(n)
+x[<span class="cn">0</span>] = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e / np.<span class="cf">sqrt</span>(<span class="cn">1</span> - phi**<span class="cn">2</span>))
+<span class="ck">for</span> t <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n):
+    x[t] = phi * x[t-<span class="cn">1</span>] + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e)
+
+<span class="cm"># True population mean is 0 (AR(1) with no drift)</span>
+true_mean = <span class="cn">0.0</span>
+
+<span class="cm"># TODO: Implement the moving block bootstrap with block size L.</span>
+<span class="ck">def</span> <span class="cf">block_bootstrap_ci</span>(x, L, B=<span class="cn">2000</span>, alpha=<span class="cn">0.05</span>):
+    <span class="cs">&quot;&quot;&quot;
+    Moving block bootstrap CI for the mean.
+    Steps:
+    1. Create all n-L+1 overlapping blocks of length L from x
+    2. In each bootstrap replicate:
+       a. Draw ceil(n/L) blocks randomly with replacement
+       b. Concatenate to get a series of length &gt;= n, trim to n
+       c. Compute the mean
+    3. Return (percentile lower, percentile upper)
+    &quot;&quot;&quot;</span>
+    n = <span class="cf">len</span>(x)
+    n_blocks_needed = <span class="cf">int</span>(np.<span class="cf">ceil</span>(n / L))
+    <span class="cm"># All possible starting positions for blocks</span>
+    blocks = [x[i:i+L] <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n - L + <span class="cn">1</span>)]
+    
+    boot_means = np.<span class="cf">zeros</span>(B)
+    <span class="ck">for</span> b <span class="ck">in</span> <span class="cf">range</span>(B):
+        <span class="cm"># TODO: Sample n_blocks_needed blocks with replacement, concatenate, trim</span>
+        chosen = <span class="ct">???</span>
+        boot_series = np.<span class="cf">concatenate</span>(chosen)[:n]
+        boot_means[b] = np.<span class="cf">mean</span>(boot_series)
+    
+    <span class="ck">return</span> np.<span class="cf">percentile</span>(boot_means, [<span class="cn">100</span>*alpha/<span class="cn">2</span>, <span class="cn">100</span>*(<span class="cn">1</span>-alpha/<span class="cn">2</span>)])
+
+<span class="cm"># TODO: Compare coverage for three methods across 500 simulated AR(1) series:</span>
+<span class="cm"># 1. Standard (i.i.d.) bootstrap — ignores autocorrelation</span>
+<span class="cm"># 2. Block bootstrap with L=5</span>
+<span class="cm"># 3. Block bootstrap with L=15</span>
+<span class="cm"># 4. Analytic CI using the correct SE for AR(1): SE = σ²(1+φ)/(n(1-φ)) * correction</span>
+<span class="cm">#    For AR(1): Var(x̄) ≈ σ²/(n(1-φ)²) approximately</span>
+<span class="cm">#    (exact: Var(x̄) = σ²/(n(1-φ²)) * (1 + 2φ/(n(1-φ)) * (1 - φⁿ/(1-φ^n)) - corrections...)</span>
+<span class="cm">#    Use the simpler approximation: Var(x̄) ≈ σ_ε²/(n(1-φ)²)</span>
+
+<span class="cm"># Expected findings:</span>
+<span class="cm"># - i.i.d. bootstrap will undercover (CI too narrow — ignores autocorrelation)</span>
+<span class="cm"># - Block bootstrap L=15 should be close to 95%</span>
+<span class="cm"># - Block bootstrap L=5 may be slightly undercovering (blocks too small)</span>
+
+n_sim = <span class="cn">500</span>
+results = {<span class="cs">&quot;iid&quot;</span>: <span class="cn">0</span>, <span class="cs">&quot;block_L5&quot;</span>: <span class="cn">0</span>, <span class="cs">&quot;block_L15&quot;</span>: <span class="cn">0</span>}
+
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+    x_sim = np.<span class="cf">zeros</span>(n)
+    x_sim[<span class="cn">0</span>] = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e/np.<span class="cf">sqrt</span>(<span class="cn">1</span>-phi**<span class="cn">2</span>))
+    <span class="ck">for</span> t <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n):
+        x_sim[t] = phi * x_sim[t-<span class="cn">1</span>] + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e)
+    
+    <span class="cm"># i.i.d. bootstrap CI</span>
+    iid_ci = np.<span class="cf">percentile</span>([np.<span class="cf">mean</span>(np.random.<span class="cf">choice</span>(x_sim,n,replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">2000</span>)], [<span class="cn">2.5</span>,<span class="cn">97.5</span>])
+    
+    <span class="cm"># Block bootstrap CIs</span>
+    ci_L5  = <span class="cf">block_bootstrap_ci</span>(x_sim, L=<span class="cn">5</span>)
+    ci_L15 = <span class="cf">block_bootstrap_ci</span>(x_sim, L=<span class="cn">15</span>)
+    
+    results[<span class="cs">&quot;iid&quot;</span>]      += <span class="cf">int</span>(iid_ci[<span class="cn">0</span>] &lt;= true_mean &lt;= iid_ci[<span class="cn">1</span>])
+    results[<span class="cs">&quot;block_L5&quot;</span>] += <span class="cf">int</span>(ci_L5[<span class="cn">0</span>]  &lt;= true_mean &lt;= ci_L5[<span class="cn">1</span>])
+    results[<span class="cs">&quot;block_L15&quot;</span>]+= <span class="cf">int</span>(ci_L15[<span class="cn">0</span>] &lt;= true_mean &lt;= ci_L15[<span class="cn">1</span>])
+
+<span class="ck">for</span> method, count <span class="ck">in</span> results.<span class="cf">items</span>():
+    <span class="cf">print</span>(<span class="cs">f&quot;{method}: coverage = {count/n_sim:.3f}&quot;</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">66</span>)
+
+n = <span class="cn">200</span>
+phi = <span class="cn">0.7</span>
+sigma_e = <span class="cn">1.0</span>
+x = np.<span class="cf">zeros</span>(n)
+x[<span class="cn">0</span>] = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e / np.<span class="cf">sqrt</span>(<span class="cn">1</span> - phi**<span class="cn">2</span>))
+<span class="ck">for</span> t <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n):
+    x[t] = phi * x[t-<span class="cn">1</span>] + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e)
+
+true_mean = <span class="cn">0.0</span>
+
+<span class="ck">def</span> <span class="cf">block_bootstrap_ci</span>(x, L, B=<span class="cn">2000</span>, alpha=<span class="cn">0.05</span>):
+    n = <span class="cf">len</span>(x)
+    n_blocks_needed = <span class="cf">int</span>(np.<span class="cf">ceil</span>(n / L))
+    blocks = [x[i:i+L] <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n - L + <span class="cn">1</span>)]
+    boot_means = np.<span class="cf">zeros</span>(B)
+    <span class="ck">for</span> b <span class="ck">in</span> <span class="cf">range</span>(B):
+        chosen = [blocks[np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cf">len</span>(blocks))] <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_blocks_needed)]
+        boot_series = np.<span class="cf">concatenate</span>(chosen)[:n]
+        boot_means[b] = np.<span class="cf">mean</span>(boot_series)
+    <span class="ck">return</span> np.<span class="cf">percentile</span>(boot_means, [<span class="cn">100</span>*alpha/<span class="cn">2</span>, <span class="cn">100</span>*(<span class="cn">1</span>-alpha/<span class="cn">2</span>)])
+
+n_sim = <span class="cn">500</span>
+results = {<span class="cs">&quot;iid&quot;</span>: <span class="cn">0</span>, <span class="cs">&quot;block_L5&quot;</span>: <span class="cn">0</span>, <span class="cs">&quot;block_L15&quot;</span>: <span class="cn">0</span>}
+
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+    x_sim = np.<span class="cf">zeros</span>(n)
+    x_sim[<span class="cn">0</span>] = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e / np.<span class="cf">sqrt</span>(<span class="cn">1</span> - phi**<span class="cn">2</span>))
+    <span class="ck">for</span> t <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n):
+        x_sim[t] = phi * x_sim[t-<span class="cn">1</span>] + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma_e)
+
+    iid_ci = np.<span class="cf">percentile</span>(
+        [np.<span class="cf">mean</span>(np.random.<span class="cf">choice</span>(x_sim, n, replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">2000</span>)],
+        [<span class="cn">2.5</span>, <span class="cn">97.5</span>])
+    ci_L5 = <span class="cf">block_bootstrap_ci</span>(x_sim, L=<span class="cn">5</span>)
+    ci_L15 = <span class="cf">block_bootstrap_ci</span>(x_sim, L=<span class="cn">15</span>)
+
+    results[<span class="cs">&quot;iid&quot;</span>] += <span class="cf">int</span>(iid_ci[<span class="cn">0</span>] &lt;= true_mean &lt;= iid_ci[<span class="cn">1</span>])
+    results[<span class="cs">&quot;block_L5&quot;</span>] += <span class="cf">int</span>(ci_L5[<span class="cn">0</span>] &lt;= true_mean &lt;= ci_L5[<span class="cn">1</span>])
+    results[<span class="cs">&quot;block_L15&quot;</span>] += <span class="cf">int</span>(ci_L15[<span class="cn">0</span>] &lt;= true_mean &lt;= ci_L15[<span class="cn">1</span>])
+
+<span class="ck">for</span> method, count <span class="ck">in</span> results.<span class="cf">items</span>():
+    <span class="cf">print</span>(<span class="cs">f&quot;{method}: coverage = {count/n_sim:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p19-5" onchange="up()"><label for="p19-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

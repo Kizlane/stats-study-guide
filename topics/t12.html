@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 12: Simple Linear Regression — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t12" data-chapter="3">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase3.html" class="hero-breadcrumb">&larr; Ch. 3 — Regression Analysis</a>
+  <div class="hey">Topic 12 of 26</div>
+  <h1>Simple Linear Regression (OLS)</h1>
+  <p>Least squares · \(\hat\beta_1=\sum(x_i-\bar x)(y_i-\bar y)/\sum(x_i-\bar x)^2\) · Interpreting coefficients · R²</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t12">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Simple linear regression fits a straight line through data to model how one variable (\(y\)) changes with another (\(x\)). Ordinary Least Squares (OLS) is the method of fitting — it finds the line that minimises the sum of squared vertical distances from each point to the line.</p>
+      <p>Regression is the most important tool in data science. Multiple regression (T14), logistic regression (T15), neural networks, and most other supervised learning methods are generalisations of this idea.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(y_i\) — the \(i\)th observed value of the response (outcome) variable.</li>
+        <li>\(x_i\) — the \(i\)th observed value of the predictor (feature, covariate) variable.</li>
+        <li>\(\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i\) — the <strong>fitted value</strong> (model's prediction for observation \(i\)).</li>
+        <li>\(e_i = y_i - \hat{y}_i\) — the <strong>residual</strong> (observed minus fitted). Not to be confused with \(\varepsilon_i\) (the true error, which is unobservable).</li>
+        <li>\(\hat{\beta}_0\) (beta-hat-zero) — estimated <strong>intercept</strong>: the predicted value of \(y\) when \(x = 0\).</li>
+        <li>\(\hat{\beta}_1\) (beta-hat-one) — estimated <strong>slope</strong>: the change in predicted \(y\) for a one-unit increase in \(x\).</li>
+        <li>Hats (\(\hat{}\)) on parameters mean "estimated from data." Without a hat, \(\beta\) refers to the true population parameter.</li>
+      </ul>
+      <h4>What OLS minimises</h4>
+      <p>OLS finds \(\hat{\beta}_0\) and \(\hat{\beta}_1\) to minimise the <strong>Residual Sum of Squares (RSS)</strong>:</p>
+      <p>\(\text{RSS} = \sum_{i=1}^n (y_i - \hat{y}_i)^2 = \sum_{i=1}^n e_i^2\)</p>
+      <p>The formula \(\hat{\beta}_1 = \frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{\sum(x_i - \bar{x})^2}\) is the direct solution to this minimisation — it is not an approximation.</p>
+      <h4>R² — coefficient of determination</h4>
+      <p>\(R^2 = 1 - \frac{\text{RSS}}{\text{TSS}} = 1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}\)</p>
+      <p>\(R^2\) measures the proportion of variance in \(y\) explained by the model. \(R^2 = 0\) means the model explains nothing (no better than predicting \(\bar{y}\) for everyone). \(R^2 = 1\) means perfect fit. For simple linear regression, \(R^2\) equals the square of the Pearson correlation coefficient \(r^2\).</p>
+      <h4>Correlation vs regression</h4>
+      <p>Correlation (\(r\)) measures the strength of a linear relationship. Regression fits a model that can be used for prediction. Key difference: regression has a direction (you predict \(y\) from \(x\), not the reverse). Regressing \(y\) on \(x\) and regressing \(x\) on \(y\) give different lines unless \(r = \pm 1\).</p>
+    </div>
+  </details>
+
+<div class="topic" id="t12">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+      <div class="pt">Study Hours vs Exam Scores</div>
+      <div class="px"><table class="dt"><thead><tr><th>\(x\) (hours)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></thead><tbody><tr><th>\(y\) (score)</th><td>52</td><td>58</td><td>65</td><td>70</td><td>77</td></tr></tbody></table></div>
+      <div class="sts">
+        <div class="st"><span class="sn">01</span><div class="sb">\(\bar x=3\), \(\bar y=322/5=64.4\)</div></div>
+        <div class="st"><span class="sn">02</span><div class="sb">\(\sum(x_i-\bar x)(y_i-\bar y)=24.8+6.4+0+5.6+25.2=62\). \(\sum(x_i-\bar x)^2=10\).</div></div>
+        <div class="st"><span class="sn">03</span><div class="sb">\(\hat\beta_1=62/10=6.2\). \(\hat\beta_0=64.4-6.2(3)=45.8\). Model: \(\hat y=45.8+6.2x\).</div></div>
+        <div class="st"><span class="sn">04</span><div class="sb">Prediction at \(x=6\): \(45.8+6.2(6)=83\). R² ≈ 0.998.</div></div>
+      </div>
+    </div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+      <div class="pt">Advertising Spend vs Sales</div>
+      <div class="px"><table class="dt"><thead><tr><th>\(x\) (ad $000s)</th><td>1</td><td>3</td><td>5</td><td>7</td><td>9</td></tr></thead><tbody><tr><th>\(y\) (sales $000s)</th><td>10</td><td>14</td><td>20</td><td>25</td><td>29</td></tr></tbody></table>
+      <p style="margin-top:9px">Fit simple linear regression and interpret the slope coefficient.</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans ap">
+        <div class="al">\(\bar x=5\), \(\bar y=19.6\). \(\sum(x_i-\bar x)(y_i-\bar y)=38.4+11.2+0+10.8+37.6=98\). \(\sum(x_i-\bar x)^2=40\).</div>
+        <div class="al">\(\hat\beta_1=98/40=2.45\). \(\hat\beta_0=19.6-2.45(5)=7.35\).</div>
+        <div class="ar">ŷ=7.35+2.45x. Each additional $1,000 of ad spend is associated with $2,450 of additional sales.</div>
+      </div>
+    <div class="pb-check"><input type="checkbox" id="p12-1" onchange="up()"><label for="p12-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11045; Practice 2</div>
+      <div class="pt">OLS Matrix Form: \(\hat{\boldsymbol\beta}=(\mathbf X^T\mathbf X)^{-1}\mathbf X^T\mathbf y\)</div>
+      <div class="px"><p>Using the study hours data, set up the design matrix \(\mathbf X\) (ones column + x values). Note: \(\mathbf X^T\mathbf y=\begin{bmatrix}322\\1028\end{bmatrix}\) and \(\mathbf X^T\mathbf X=\begin{bmatrix}5&15\\15&55\end{bmatrix}\). Verify that the matrix formula yields \(\hat\beta_0=45.8\), \(\hat\beta_1=6.2\).</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans av">
+        <div class="al">\(\mathbf X^T\mathbf y\) second element: \(1(52)+2(58)+3(65)+4(70)+5(77)=52+116+195+280+385=1028\) ✓</div>
+        <div class="al">Solving gives \(\hat\beta_0=45.8\), \(\hat\beta_1=6.2\) ✓</div>
+        <div class="ar">The matrix form generalises to any number of predictors — this is why understanding it matters for Multiple Regression (T14).</div>
+      </div>
+    <div class="pb-check"><input type="checkbox" id="p12-2" onchange="up()"><label for="p12-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+      <div class="pt">OLS from Scratch + statsmodels</div>
+      <div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+      <div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+x=np.array([<span class="cn">1</span>,<span class="cn">2</span>,<span class="cn">3</span>,<span class="cn">4</span>,<span class="cn">5</span>],dtype=float); y=np.array([<span class="cn">52</span>,<span class="cn">58</span>,<span class="cn">65</span>,<span class="cn">70</span>,<span class="cn">77</span>],dtype=float)
+<span class="cm"># TODO: Matrix OLS — β = (XᵀX)⁻¹Xᵀy using np.linalg.inv and np.column_stack</span>
+X=<span class="ct">???</span>; beta_hat=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"From scratch: β₀={beta_hat[0]:.2f}, β₁={beta_hat[1]:.2f}"</span>)  <span class="cm"># expected: 45.80, 6.20</span>
+<span class="cm"># TODO: Fit with sm.OLS, print full summary (p-values, R², CIs on coefficients)</span>
+result=<span class="ct">???</span>; <span class="cf">print</span>(result.summary())
+<span class="cm"># TODO: Scatter + fitted line + residuals as vertical segments</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+x = np.<span class="cf">array</span>([<span class="cn">1</span>,<span class="cn">2</span>,<span class="cn">3</span>,<span class="cn">4</span>,<span class="cn">5</span>], dtype=float)
+y = np.<span class="cf">array</span>([<span class="cn">52</span>,<span class="cn">58</span>,<span class="cn">65</span>,<span class="cn">70</span>,<span class="cn">77</span>], dtype=float)
+
+X = np.<span class="cf">column_stack</span>([np.<span class="cf">ones_like</span>(x), x])
+beta_hat = np.linalg.<span class="cf">inv</span>(X.T @ X) @ X.T @ y
+<span class="cf">print</span>(<span class="cs">f&quot;From scratch: β₀={beta_hat[0]:.2f}, β₁={beta_hat[1]:.2f}&quot;</span>)
+
+result = sm.<span class="cf">OLS</span>(y, sm.<span class="cf">add_constant</span>(x)).<span class="cf">fit</span>()
+<span class="cf">print</span>(result.<span class="cf">summary</span>())
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">5</span>))
+ax.<span class="cf">scatter</span>(x, y, zorder=<span class="cn">5</span>)
+x_line = np.<span class="cf">linspace</span>(<span class="cn">0.5</span>, <span class="cn">5.5</span>, <span class="cn">100</span>)
+ax.<span class="cf">plot</span>(x_line, beta_hat[<span class="cn">0</span>] + beta_hat[<span class="cn">1</span>]*x_line, &<span class="cm">#x27;r-&#x27;)</span>
+fitted = beta_hat[<span class="cn">0</span>] + beta_hat[<span class="cn">1</span>]*x
+<span class="ck">for</span> xi, yi, fi <span class="ck">in</span> <span class="cf">zip</span>(x, y, fitted):
+    ax.<span class="cf">vlines</span>(xi, <span class="cf">min</span>(yi, fi), <span class="cf">max</span>(yi, fi), color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;x&#x27;); ax.set_ylabel(&#x27;y&#x27;)</span>
+ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Simple Linear Regression&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p12-3" onchange="up()"><label for="p12-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Prediction Interval vs Confidence Interval for the Mean</div>
+<div class="px"><p>Using the study hours data from the guide:<br>
+\(x = [1,2,3,4,5]\), \(y = [52,58,65,70,77]\), \(\hat{y} = 45.8 + 6.2x\).</p>
+<p>a) Compute the residual sum of squares (RSS) and the residual standard error \(s\).<br>
+b) Construct a 95% <strong>prediction interval</strong> for an individual new observation at \(x^* = 6\).<br>
+c) Construct a 95% <strong>confidence interval for the mean response</strong> \(E[Y \mid x^* = 6]\).<br>
+d) Explain conceptually why the prediction interval is wider. Which interval should a student use when predicting their own score after 6 hours of study?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Fitted values and residuals:</p>
+<table>
+<thead><tr>
+<th>\(x\)</th>
+<th>\(y\)</th>
+<th>\(\hat{y}\)</th>
+<th>\(e_i = y - \hat{y}\)</th>
+<th>\(e_i^2\)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>52</td>
+<td>52.0</td>
+<td>0.0</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>2</td>
+<td>58</td>
+<td>58.2</td>
+<td>−0.2</td>
+<td>0.04</td>
+</tr>
+<tr>
+<td>3</td>
+<td>65</td>
+<td>64.4</td>
+<td>0.6</td>
+<td>0.36</td>
+</tr>
+<tr>
+<td>4</td>
+<td>70</td>
+<td>70.6</td>
+<td>−0.6</td>
+<td>0.36</td>
+</tr>
+<tr>
+<td>5</td>
+<td>77</td>
+<td>76.8</td>
+<td>0.2</td>
+<td>0.04</td>
+</tr>
+</tbody></table>
+<p>\(\text{RSS} = 0.80\), \(s^2 = \text{RSS}/(n-2) = 0.80/3 = 0.2667\), \(s \approx 0.5164\).</p>
+<p><strong>b) Prediction interval</strong> accounts for individual variation around the mean:
+$$\text{SE}_{\text{pred}} = s\sqrt{1 + \frac{1}{n} + \frac{(x^*-\bar{x})^2}{\sum(x_i-\bar{x})^2}} = 0.5164\sqrt{1 + \frac{1}{5} + \frac{(6-3)^2}{10}}$$
+$$= 0.5164\sqrt{1 + 0.2 + 0.9} = 0.5164\sqrt{2.1} = 0.5164 \times 1.4491 \approx 0.7484$$</p>
+<p>\(t^*_{3,0.025} = 3.182\). PI: \(83.0 \pm 3.182 \times 0.7484 = 83.0 \pm 2.38 = \mathbf{(80.62,\ 85.38)}\)</p>
+<p><strong>c) CI for mean response</strong> — no individual variation term:
+$$\text{SE}_{\text{mean}} = s\sqrt{\frac{1}{n} + \frac{(x^*-\bar{x})^2}{\sum(x_i-\bar{x})^2}} = 0.5164\sqrt{0.2 + 0.9} = 0.5164\sqrt{1.1} = 0.5164 \times 1.0488 \approx 0.5416$$</p>
+<p>CI: \(83.0 \pm 3.182 \times 0.5416 = 83.0 \pm 1.72 = \mathbf{(81.28,\ 84.72)}\)</p>
+<p><strong>d)</strong> The prediction interval is wider because it accounts for two sources of uncertainty: (1) uncertainty in the true mean \(E[Y \mid x=6]\), and (2) the natural scatter of individual observations around the mean (\(s^2\)). The CI for the mean only captures source (1). A student predicting their own score should use the <strong>prediction interval</strong> — they are one individual, not the average of many.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p12-4" onchange="up()"><label for="p12-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Regression Toward the Mean</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+<span class="cm"># Regression toward the mean is a statistical phenomenon:</span>
+<span class="cm"># extreme first measurements tend to be followed by less extreme second measurements,</span>
+<span class="cm"># purely due to random error — no real change needed.</span>
+
+<span class="cm"># Classic example: students who score very low on a pre-test tend to score</span>
+<span class="cm"># higher on a post-test, even with no intervention. This can be mistaken for</span>
+<span class="cm"># a treatment effect.</span>
+
+n = <span class="cn">200</span>
+true_ability = np.random.<span class="cf">normal</span>(<span class="cn">70</span>, <span class="cn">10</span>, n)   <span class="cm"># Fixed true ability per student</span>
+noise_scale = <span class="cn">8</span>                               <span class="cm"># Measurement error SD</span>
+
+<span class="cm"># Pre-test: true ability + noise</span>
+pre_test = true_ability + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, noise_scale, n)
+
+<span class="cm"># Post-test: same true ability + NEW noise (no real change)</span>
+post_test = true_ability + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, noise_scale, n)
+
+<span class="cm"># TODO: Fit simple linear regression: post_test = β₀ + β₁ * pre_test + ε</span>
+<span class="cm"># Using statsmodels or numpy.</span>
+<span class="cm"># Expected: β₁ &lt; 1 (regression toward the mean), β₀ &gt; 0.</span>
+<span class="cm"># Compute β₁ theoretically: β₁ = Var(true_ability) / Var(pre_test)</span>
+<span class="cm">#                              = 100 / (100 + 64) = 100/164 ≈ 0.610</span>
+
+<span class="cm"># TODO: Select the bottom quartile on pre-test (pre_test &lt; 25th percentile).</span>
+<span class="cm"># Compute mean pre-test and mean post-test for this group.</span>
+<span class="cm"># The &quot;improvement&quot; should be substantial — but is it real?</span>
+
+<span class="cm"># TODO: Compute the &quot;true&quot; pre and post ability for the selected group</span>
+<span class="cm"># (true_ability[bottom_quartile]).</span>
+<span class="cm"># Print:</span>
+<span class="cm"># - Mean pre-test for bottom group (very low, by selection)</span>
+<span class="cm"># - Mean post-test for bottom group (regressed toward mean)</span>
+<span class="cm"># - Mean TRUE ability for bottom group (intermediate)</span>
+<span class="cm"># - &quot;Apparent improvement&quot; = mean_post - mean_pre</span>
+<span class="cm"># - &quot;True improvement&quot; = 0 (we simulated no real change)</span>
+
+<span class="cm"># TODO: Simulate an &quot;intervention&quot; that is completely useless (placebo).</span>
+<span class="cm"># Replicate the above but now call the post-test the &quot;post-intervention score&quot;.</span>
+<span class="cm"># A naive analysis would report: &quot;The intervention improved low-scorers by X points!&quot;</span>
+<span class="cm"># Print the apparent effect size (Cohen&#x27;s d for pre vs post in the bottom group).</span>
+
+<span class="cm"># TODO: Plot a scatter: pre_test vs post_test.</span>
+<span class="cm"># Overlay the regression line (should have slope &lt; 1).</span>
+<span class="cm"># Mark the bottom-quartile students in a different colour.</span>
+<span class="cm"># Add a y=x reference line (what slope=1 would look like — no regression to mean).</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+n = <span class="cn">200</span>
+true_ability = np.random.<span class="cf">normal</span>(<span class="cn">70</span>, <span class="cn">10</span>, n)
+noise_scale = <span class="cn">8</span>
+pre_test = true_ability + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, noise_scale, n)
+post_test = true_ability + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, noise_scale, n)
+
+<span class="cm"># Regression</span>
+slope, intercept, r, p, se = stats.<span class="cf">linregress</span>(pre_test, post_test)
+<span class="cf">print</span>(<span class="cs">f&quot;Regression: post = {intercept:.2f} + {slope:.3f} * pre&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Theoretical β₁ = 100/(100+64) = {100/164:.3f}&quot;</span>)
+
+<span class="cm"># Bottom quartile</span>
+q25 = np.<span class="cf">percentile</span>(pre_test, <span class="cn">25</span>)
+bottom = pre_test &lt; q25
+<span class="cf">print</span>(<span class="cs">f&quot;\nBottom quartile (n={np.sum(bottom)}):&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Mean pre-test:  {pre_test[bottom].mean():.1f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Mean post-test: {post_test[bottom].mean():.1f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Mean true ability: {true_ability[bottom].mean():.1f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Apparent improvement: {post_test[bottom].mean() - pre_test[bottom].mean():.1f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  True improvement: 0 (no intervention)&quot;</span>)
+
+diff = post_test[bottom] - pre_test[bottom]
+apparent_d = np.<span class="cf">mean</span>(diff) / np.<span class="cf">std</span>(diff, ddof=<span class="cn">1</span>)
+<span class="cf">print</span>(f&quot;  Apparent Cohen&<span class="cm">#x27;s d: {apparent_d:.3f}&quot;)</span>
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">7</span>))
+ax.<span class="cf">scatter</span>(pre_test[~bottom], post_test[~bottom], alpha=<span class="cn">0.3</span>, label=&<span class="cm">#x27;Other&#x27;)</span>
+ax.<span class="cf">scatter</span>(pre_test[bottom], post_test[bottom], alpha=<span class="cn">0.6</span>, c=&<span class="cm">#x27;red&#x27;, label=&#x27;Bottom quartile&#x27;)</span>
+x_line = np.<span class="cf">linspace</span>(pre_test.<span class="cf">min</span>(), pre_test.<span class="cf">max</span>(), <span class="cn">100</span>)
+ax.<span class="cf">plot</span>(x_line, intercept + slope*x_line, &<span class="cm">#x27;b-&#x27;, label=f&#x27;Regression (slope={slope:.2f})&#x27;)</span>
+ax.<span class="cf">plot</span>(x_line, x_line, &<span class="cm">#x27;k--&#x27;, alpha=0.4, label=&#x27;y=x (no regression to mean)&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Pre-test&#x27;); ax.set_ylabel(&#x27;Post-test&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Regression Toward the Mean&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p12-5" onchange="up()"><label for="p12-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

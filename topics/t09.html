@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 09: Hypothesis Testing — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t09" data-chapter="2">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase2.html" class="hero-breadcrumb">&larr; Ch. 2 — Inferential Statistics</a>
+  <div class="hey">Topic 09 of 26</div>
+  <h1>Hypothesis Testing</h1>
+  <p>H&#8320; vs H&#8321; · Test statistic · p-value · Type I &amp; II errors · &#945;</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t09">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Hypothesis testing is a formal framework for making decisions about population parameters using sample data. It is the most widely used — and most widely abused — statistical tool in science and industry.</p>
+      <p>The framework: assume the boring explanation (null hypothesis) is true. Compute how surprising your observed data would be under that assumption. If the data is sufficiently surprising (low p-value), reject the boring explanation and conclude the interesting one.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(H_0\) — the <strong>null hypothesis</strong>: the default, conservative, "nothing is happening" claim. Always stated with an equality (e.g., \(\mu = 200\)).</li>
+        <li>\(H_1\) or \(H_a\) — the <strong>alternative hypothesis</strong>: what you're trying to establish evidence for.</li>
+        <li>\(\alpha\) (alpha) — the <strong>significance level</strong>: the probability of a Type I error you are willing to tolerate. Conventionally 0.05, but this is a convention not a law.</li>
+        <li>\(p\text{-value}\) — the probability of observing a test statistic at least as extreme as yours, <strong>assuming \(H_0\) is true</strong>.</li>
+        <li>\(z\) or \(t\) — the <strong>test statistic</strong>: a standardised measure of how far your sample result is from what \(H_0\) predicts.</li>
+      </ul>
+      <h4>The decision rule</h4>
+      <p>If \(p\text{-value} < \alpha\): reject \(H_0\).</p>
+      <p>If \(p\text{-value} \geq \alpha\): fail to reject \(H_0\).</p>
+      <p>Note the language: you "fail to reject" — not "accept" — \(H_0\). Absence of evidence is not evidence of absence. A non-significant result could mean there's no effect, or it could mean your sample was too small to detect it.</p>
+      <h4>Type I and Type II errors</h4>
+      <table class="dt">
+        <tr><th></th><th>\(H_0\) is True</th><th>\(H_0\) is False</th></tr>
+        <tr><td><strong>Reject \(H_0\)</strong></td><td>Type I error (false positive) — probability = \(\alpha\)</td><td>Correct (power) — probability = \(1 - \beta\)</td></tr>
+        <tr><td><strong>Fail to reject \(H_0\)</strong></td><td>Correct — probability = \(1 - \alpha\)</td><td>Type II error (false negative) — probability = \(\beta\)</td></tr>
+      </table>
+      <h4>One-tailed vs two-tailed tests</h4>
+      <ul>
+        <li><strong>Two-tailed:</strong> You care about deviations in either direction (\(H_1: \mu \neq \mu_0\)). Split \(\alpha\) between both tails. Use when you have no prior directional expectation.</li>
+        <li><strong>One-tailed:</strong> You only care about deviations in one direction (\(H_1: \mu > \mu_0\)). All of \(\alpha\) goes in one tail. Slightly more powerful but requires justification — you can't choose the direction after seeing the data.</li>
+      </ul>
+      <h4>What a p-value is NOT</h4>
+      <ul>
+        <li>&#10060; The probability that \(H_0\) is true.</li>
+        <li>&#10060; The probability that your result occurred by chance.</li>
+        <li>&#10060; A measure of the size or importance of an effect.</li>
+        <li>&#9989; The probability of observing data at least this extreme, if \(H_0\) were true.</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t09">
+    <div class="pb">
+      <div class="bl lw">&#9733; Example</div>
+<div class="pt">Battery Lifetime — Two-Tailed z-Test</div>
+<div class="px"><p>Claimed mean: <strong>200 hours</strong>. Sample: \(n=36\), \(\bar x=195\), population \(\sigma=15\). Test at \(\alpha=0.05\).</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(H_0:\mu=200\) vs \(H_1:\mu\neq 200\) (two-tailed).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(z=\dfrac{195-200}{15/\sqrt{36}}=\dfrac{-5}{2.5}=-2\)</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">p-value \(=2\times P(Z\leq -2)=2\times 0.0228=0.0456\)</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb">\(p=0.0456<0.05\) → <strong>Reject \(H_0\)</strong>.</div></div>
+</div>
+<div class="cal ca-w"><span class="cai">&#9888;</span><div class="cat"><strong>What a p-value is NOT:</strong> Not the probability that H&#8320; is true. It is the probability of observing a result at least as extreme as ours, <em>assuming H&#8320; were true</em>. These are very different.</div></div>
+    </div>
+    <div class="pb">
+      <div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Teaching Method — One-Tailed z-Test</div>
+<div class="px"><p>National average: 70. Class of \(n=49\) students: \(\bar x=73\), \(\sigma=14\). Test at \(\alpha=0.05\) whether class scores <em>above</em> the national average.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(H_0:\mu=70\) vs \(H_1:\mu>70\). \(z=(73-70)/(14/\sqrt{49})=3/2=1.5\)</div>
+  <div class="al">One-tailed p-value: \(P(Z>1.5)=1-0.9332=0.0668\). Since \(0.0668>0.05\), <strong>fail to reject \(H_0\)</strong>.</div>
+  <div class="ar">Insufficient evidence. "Fail to reject" ≠ "H&#8320; is true."</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p09-1" onchange="up()"><label for="p09-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">&#11045; Practice 2</div>
+<div class="pt">Type I &amp; Type II Errors</div>
+<div class="px"><p>In the battery context: a) Type I error in plain English? b) Type II error if batteries truly average 190 hours? c) How do both change if \(\alpha\) drops from 0.05 to 0.01? d) Why can't both be minimised simultaneously for fixed n?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) <strong>Type I:</strong> Concluding batteries don't last 200 hrs when they actually do. \(P(\text{Type I})=\alpha=0.05\).</div>
+  <div class="al">b) <strong>Type II:</strong> Failing to detect that batteries only average 190 hrs — missing a real effect.</div>
+  <div class="al">c) Reducing \(\alpha\) → fewer Type I errors, more Type II errors (less sensitive test).</div>
+  <div class="ar">Only increasing n reduces both simultaneously. The α vs β tradeoff is fundamental to study design.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p09-2" onchange="up()"><label for="p09-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Hypothesis Test + Rejection Region Visualisation</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+mu_0,xbar,sigma,n=<span class="cn">200</span>,<span class="cn">195</span>,<span class="cn">15</span>,<span class="cn">36</span>
+<span class="cm"># TODO: Compute z-statistic and two-tailed p-value. Print result.</span>
+z_stat=<span class="ct">???</span>; p_value=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"z={z_stat:.4f}, p={p_value:.4f}, Reject H0: {p_value<0.05}"</span>)
+<span class="cm"># TODO: Plot standard normal PDF. Shade both rejection tails (|z|>1.96) in red.
+# Mark the observed z_stat with a vertical line. Annotate with the p-value.</span>
+x=np.linspace(-<span class="cn">4</span>,<span class="cn">4</span>,<span class="cn">500</span>); pdf=stats.norm.pdf(x)
+<span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+mu_0, xbar, sigma, n = <span class="cn">200</span>, <span class="cn">195</span>, <span class="cn">15</span>, <span class="cn">36</span>
+z_stat = (xbar - mu_0) / (sigma / np.<span class="cf">sqrt</span>(n))
+p_value = <span class="cn">2</span> * (<span class="cn">1</span> - stats.norm.<span class="cf">cdf</span>(<span class="cf">abs</span>(z_stat)))
+<span class="cf">print</span>(<span class="cs">f&quot;z={z_stat:.4f}, p={p_value:.4f}, Reject H0: {p_value &lt; 0.05}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">4</span>))
+x = np.<span class="cf">linspace</span>(-<span class="cn">4</span>, <span class="cn">4</span>, <span class="cn">500</span>)
+pdf = stats.norm.<span class="cf">pdf</span>(x)
+ax.<span class="cf">plot</span>(x, pdf, &<span class="cm">#x27;b-&#x27;)</span>
+ax.<span class="cf">fill_between</span>(x, pdf, where=(x &lt; -<span class="cn">1.96</span>), color=&<span class="cm">#x27;red&#x27;, alpha=0.3)</span>
+ax.<span class="cf">fill_between</span>(x, pdf, where=(x &gt; <span class="cn">1.96</span>), color=&<span class="cm">#x27;red&#x27;, alpha=0.3)</span>
+ax.<span class="cf">axvline</span>(z_stat, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;z={z_stat:.2f}&#x27;)</span>
+ax.<span class="cf">annotate</span>(f&<span class="cm">#x27;p={p_value:.4f}&#x27;, xy=(z_stat, 0.1), fontsize=11)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Two-tailed z-test&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p09-3" onchange="up()"><label for="p09-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Power Calculation for a One-Tailed z-Test</div>
+<div class="px"><p>A quality control engineer tests whether a new process has reduced defect<br>
+rates below the historical 10% level. She uses \(\alpha = 0.05\) (one-tailed,<br>
+\(H_1: \mu < 100\) defects per 1,000 items).</p>
+<p><strong>Parameters:</strong> \(H_0: \mu = 100\), known \(\sigma = 20\), sample size \(n = 25\).</p>
+<p>a) Find the rejection region (in terms of \(\bar{X}\)).<br>
+b) Find the power of this test if the true mean is \(\mu = 108\). Does this make sense directionally?<br>
+c) Find the power if the true mean is \(\mu = 92\) (true improvement). Why is the power from (b) less than \(\alpha\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> One-tailed (lower), \(\alpha = 0.05\): reject \(H_0\) if \(z < -1.645\).</p>
+<p>$$z = \frac{\bar{X} - 100}{20/\sqrt{25}} = \frac{\bar{X} - 100}{4} < -1.645$$
+$$\bar{X} < 100 - 1.645(4) = 100 - 6.58 = 93.42$$</p>
+<p><strong>b)</strong> Power at \(\mu = 108\) (the wrong direction):
+$$\text{Power} = P(\bar{X} < 93.42 \mid \mu = 108) = P\!\left(Z < \frac{93.42 - 108}{4}\right) = P(Z < -3.645) \approx 0.00013$$</p>
+<p>Power is near zero — the test is designed to detect improvements (lower values), not increases. If the true mean is higher, we almost never reject \(H_0\) in the lower tail.</p>
+<p><strong>c)</strong> Power at \(\mu = 92\) (true improvement):
+$$\text{Power} = P(\bar{X} < 93.42 \mid \mu = 92) = P\!\left(Z < \frac{93.42 - 92}{4}\right) = P(Z < 0.355) = \Phi(0.355) \approx 0.639$$</p>
+<p>Power is only 63.9% — this test has poor ability to detect a meaningful 8-unit improvement. The answer to (b): power at \(\mu = 108\) is less than \(\alpha = 0.05\) because the alternative is in the opposite tail from our rejection region. With a one-tailed test, you surrender the ability to detect effects in the other direction entirely.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p09-4" onchange="up()"><label for="p09-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Permutation Test vs t-Test</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">21</span>)
+
+<span class="cm"># The permutation test is the non-parametric gold standard for two-sample testing.</span>
+<span class="cm"># Unlike the t-test, it makes no distributional assumptions.</span>
+
+<span class="cm"># Generate two groups from heavy-tailed distributions</span>
+group_A = np.random.<span class="cf">standard_cauchy</span>(size=<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">50</span>  <span class="cm"># Cauchy — infinite variance!</span>
+group_B = np.random.<span class="cf">standard_cauchy</span>(size=<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">55</span>  <span class="cm"># 5-unit shift</span>
+
+<span class="cm"># TODO: Run a standard two-sample t-test (Welch) and record t-statistic and p-value.</span>
+<span class="cm"># Note: the t-test assumes finite variance — Cauchy violates this catastrophically.</span>
+
+<span class="cm"># TODO: Run a permutation test for the difference in means.</span>
+<span class="cm"># Under H0: the two group labels are exchangeable.</span>
+<span class="cm"># Algorithm:</span>
+<span class="cm">#   1. Compute observed test statistic: T_obs = mean(B) - mean(A)</span>
+<span class="cm">#   2. Pool all 50 observations.</span>
+<span class="cm">#   3. Repeat B_perm=9999 times:</span>
+<span class="cm">#      a. Randomly assign 25 observations to group A, 25 to group B</span>
+<span class="cm">#      b. Compute T_perm = mean(B_perm) - mean(A_perm)</span>
+<span class="cm">#   4. p-value = (number of |T_perm| &gt;= |T_obs| + 1) / (B_perm + 1)</span>
+B_perm = <span class="cn">9999</span>
+observed_stat = <span class="ct">???</span>
+perm_stats = np.<span class="cf">zeros</span>(B_perm)
+all_data = np.<span class="cf">concatenate</span>([group_A, group_B])
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(B_perm):
+    perm_stats[i] = <span class="ct">???</span>
+
+p_perm = <span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f&quot;t-test p-value:       {???:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Permutation p-value:  {p_perm:.4f}&quot;</span>)
+
+<span class="cm"># TODO: Coverage simulation — verify Type I error rate for both tests.</span>
+<span class="cm"># Simulate 2000 datasets where H0 is TRUE (both groups from Cauchy(0,5)+50).</span>
+<span class="cm"># Count how often each test incorrectly rejects at alpha=0.05.</span>
+<span class="cm"># Expected: t-test Type I rate will be inflated (&gt;0.05) for Cauchy data.</span>
+<span class="cm">#           Permutation test Type I rate should be ~0.05 regardless.</span>
+
+<span class="cm"># TODO: Power simulation — simulate 2000 datasets with the 5-unit shift.</span>
+<span class="cm"># Compare power of t-test vs permutation test for Cauchy data.</span>
+<span class="cm"># Plot histograms of p-values from both tests under H0 and under H1.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">21</span>)
+
+group_A = np.random.<span class="cf">standard_cauchy</span>(size=<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">50</span>
+group_B = np.random.<span class="cf">standard_cauchy</span>(size=<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">55</span>
+
+t_stat, p_ttest = stats.<span class="cf">ttest_ind</span>(group_A, group_B, equal_var=<span class="ck">False</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;t-test: t={t_stat:.3f}, p={p_ttest:.4f}&quot;</span>)
+
+B_perm = <span class="cn">9999</span>
+observed_stat = np.<span class="cf">mean</span>(group_B) - np.<span class="cf">mean</span>(group_A)
+all_data = np.<span class="cf">concatenate</span>([group_A, group_B])
+perm_stats = np.<span class="cf">zeros</span>(B_perm)
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(B_perm):
+    perm = np.random.<span class="cf">permutation</span>(all_data)
+    perm_stats[i] = np.<span class="cf">mean</span>(perm[<span class="cn">25</span>:]) - np.<span class="cf">mean</span>(perm[:<span class="cn">25</span>])
+
+p_perm = (np.<span class="cf">sum</span>(np.<span class="cf">abs</span>(perm_stats) &gt;= np.<span class="cf">abs</span>(observed_stat)) + <span class="cn">1</span>) / (B_perm + <span class="cn">1</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Permutation p-value: {p_perm:.4f}&quot;</span>)
+
+<span class="cm"># Type I error simulation</span>
+n_sim = <span class="cn">2000</span>
+t_fp, perm_fp = <span class="cn">0</span>, <span class="cn">0</span>
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+    a = np.random.<span class="cf">standard_cauchy</span>(<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">50</span>
+    b = np.random.<span class="cf">standard_cauchy</span>(<span class="cn">25</span>) * <span class="cn">5</span> + <span class="cn">50</span>
+    _, p_t = stats.<span class="cf">ttest_ind</span>(a, b, equal_var=<span class="ck">False</span>)
+    t_fp += <span class="cf">int</span>(p_t &lt; <span class="cn">0.05</span>)
+    obs = np.<span class="cf">mean</span>(b) - np.<span class="cf">mean</span>(a)
+    pool = np.<span class="cf">concatenate</span>([a, b])
+    ps = np.<span class="cf">array</span>([np.<span class="cf">mean</span>(np.random.<span class="cf">permutation</span>(pool)[<span class="cn">25</span>:]) - np.<span class="cf">mean</span>(np.random.<span class="cf">permutation</span>(pool)[:<span class="cn">25</span>]) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">999</span>)])
+    p_p = (np.<span class="cf">sum</span>(np.<span class="cf">abs</span>(ps) &gt;= np.<span class="cf">abs</span>(obs)) + <span class="cn">1</span>) / <span class="cn">1000</span>
+    perm_fp += <span class="cf">int</span>(p_p &lt; <span class="cn">0.05</span>)
+
+<span class="cf">print</span>(<span class="cs">f&quot;\nType I error (H0 true):&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  t-test:      {t_fp/n_sim:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Permutation: {perm_fp/n_sim:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p09-5" onchange="up()"><label for="p09-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

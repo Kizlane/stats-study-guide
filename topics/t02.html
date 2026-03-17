@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 02: Probability Rules — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t02" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 02 of 26</div>
+  <h1>Sample Spaces, Events &amp; Probability Rules</h1>
+  <p>Addition rule · Complement rule · Mutually exclusive events</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t02">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Probability is the formal language of uncertainty. Before you can do inference, hypothesis testing, or Bayesian reasoning, you need to be comfortable with the rules probability follows. These rules are not arbitrary — they follow from a small set of axioms (Kolmogorov's axioms) that define what a valid probability measure is.</p>
+      <p>In data science you use probability constantly — every model you build is implicitly a probability distribution over outputs, and every prediction interval is a probability statement.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\Omega\) (capital omega) — the <strong>sample space</strong>: the set of all possible outcomes.</li>
+        <li>\(A, B, C\) — <strong>events</strong>: subsets of \(\Omega\).</li>
+        <li>\(P(A)\) — the probability of event \(A\). Always satisfies \(0 \leq P(A) \leq 1\).</li>
+        <li>\(A^c\) or \(\bar{A}\) — the <strong>complement</strong> of \(A\): everything in \(\Omega\) not in \(A\).</li>
+        <li>\(A \cap B\) — <strong>intersection</strong>: both \(A\) and \(B\) occur ("A AND B").</li>
+        <li>\(A \cup B\) — <strong>union</strong>: at least one of \(A\) or \(B\) occurs ("A OR B").</li>
+        <li>\(\emptyset\) — the empty set. \(P(\emptyset) = 0\).</li>
+      </ul>
+      <h4>The three core rules</h4>
+      <ul>
+        <li><strong>Complement rule:</strong> \(P(A^c) = 1 - P(A)\). Useful when "at least one" problems are hard to count directly — count the complement instead.</li>
+        <li><strong>Addition rule:</strong> \(P(A \cup B) = P(A) + P(B) - P(A \cap B)\). The subtraction removes the double-counting of the intersection.</li>
+        <li><strong>Multiplication rule (independent events):</strong> \(P(A \cap B) = P(A) \cdot P(B)\). This only holds when the events are independent — knowing one occurred gives no information about the other.</li>
+      </ul>
+      <h4>Mutually exclusive vs independent</h4>
+      <p>These are frequently confused and are very different things:</p>
+      <ul>
+        <li><strong>Mutually exclusive:</strong> \(A\) and \(B\) cannot both happen. \(P(A \cap B) = 0\). If A happens, B definitely didn't.</li>
+        <li><strong>Independent:</strong> Whether \(A\) happens has no effect on the probability of \(B\). \(P(A \cap B) = P(A) \cdot P(B)\).</li>
+      </ul>
+      <p>Two events cannot be both mutually exclusive AND independent (unless at least one has probability zero) — if A happening guarantees B didn't happen, that is very much information about B.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t02">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Die Roll — Union of Events</div>
+<div class="px"><p>Fair six-sided die. \(P(\text{even or greater than 4})\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(A=\{2,4,6\}\), \(P(A)=3/6\). \(B=\{5,6\}\), \(P(B)=2/6\). \(A\cap B=\{6\}\), \(P(A\cap B)=1/6\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\[P(A\cup B)=3/6+2/6-1/6=4/6=2/3\approx 0.667\]</div></div>
+</div></div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">Two Coin Flips — At Least One Head</div>
+<div class="px"><p>Two fair coins flipped. \(P(\text{at least one head})\)? Write out the sample space and verify using the complement rule.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(\Omega=\{HH,HT,TH,TT\}\). Favourable: \(\{HH,HT,TH\}\). Direct: \(3/4=0.75\).</div>
+  <div class="al">Complement: \(1-P(TT)=1-1/4=3/4\) ✓</div>
+  <div class="ar">P = 3/4 = 0.75</div>
+</div><div class="pb-check"><input type="checkbox" id="p02-1" onchange="up()"><label for="p02-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">Marbles — Mutually Exclusive Events</div>
+<div class="px"><p>Bag: <strong>3 red, 4 blue, 5 green</strong>. One drawn. \(P(\text{red or blue})\)? How does mutual exclusivity simplify the addition rule?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">Total: 12. \(P(R\cup B)=3/12+4/12=7/12\approx 0.583\).</div>
+  <div class="ar">Mutually exclusive → intersection term is zero. The rule simplifies to pure addition.</div>
+</div><div class="pb-check"><input type="checkbox" id="p02-2" onchange="up()"><label for="p02-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Simulate &amp; Verify Probabilities</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; np.random.seed(<span class="cn">42</span>); n=<span class="cn">100_000</span>
+<span class="cm"># TODO: Simulate n die rolls. Compute P(even OR >4) empirically. Compare to 2/3.</span>
+rolls=<span class="ct">???</span>; a=<span class="ct">???</span>; b=<span class="ct">???</span>; p_union=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"Empirical: {p_union:.4f} | Theoretical: {2/3:.4f}"</span>)
+<span class="cm"># TODO: Simulate two coin flips. Verify P(at least 1 head) ≈ 0.75.</span>
+coin1=np.random.randint(<span class="cn">0</span>,<span class="cn">2</span>,n); coin2=np.random.randint(<span class="cn">0</span>,<span class="cn">2</span>,n)
+<span class="cf">print</span>(<span class="cs">f"P(≥1 head): {np.mean(coin1|coin2):.4f} | Theoretical: 0.75"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+n = <span class="cn">100</span>_000
+
+rolls = np.random.<span class="cf">randint</span>(<span class="cn">1</span>, <span class="cn">7</span>, n)
+a = (rolls % <span class="cn">2</span> == <span class="cn">0</span>)       <span class="cm"># even</span>
+b = (rolls &gt; <span class="cn">4</span>)             <span class="cm"># &gt; 4</span>
+p_union = np.<span class="cf">mean</span>(a | b)
+<span class="cf">print</span>(<span class="cs">f&quot;Empirical: {p_union:.4f} | Theoretical: {2/3:.4f}&quot;</span>)
+
+coin1 = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">2</span>, n)
+coin2 = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">2</span>, n)
+<span class="cf">print</span>(<span class="cs">f&quot;P(≥1 head): {np.mean(coin1 | coin2):.4f} | Theoretical: 0.75&quot;</span>)</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p02-3" onchange="up()"><label for="p02-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Inclusion-Exclusion for Three Events</div>
+<div class="px"><p>Three software bugs are independently present in a codebase with probabilities:<br>
+\(P(A) = 0.40\), \(P(B) = 0.35\), \(P(C) = 0.25\).</p>
+<p>Their joint probabilities are: \(P(A \cap B) = 0.15\), \(P(A \cap C) = 0.10\),<br>
+\(P(B \cap C) = 0.08\), \(P(A \cap B \cap C) = 0.04\).</p>
+<p>a) Find \(P(A \cup B \cup C)\) — the probability that at least one bug is present.<br>
+b) Find \(P(\text{exactly one bug})\).<br>
+c) A code reviewer finds exactly one bug. Given this, what is the probability<br>
+it is Bug A?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Inclusion-exclusion for three events:
+$$P(A \cup B \cup C) = P(A)+P(B)+P(C)-P(A\cap B)-P(A\cap C)-P(B\cap C)+P(A\cap B\cap C)$$
+$$= 0.40+0.35+0.25-0.15-0.10-0.08+0.04 = 1.00-0.33+0.04 = 0.71$$</p>
+<p><strong>b)</strong> Exactly one bug requires computing P(A only), P(B only), P(C only).</p>
+<p>Using a Venn diagram approach (work inward from the triple overlap):
+<ul>
+<li>All three: \(P(A \cap B \cap C) = 0.04\)</li>
+<li>A and B only: \(P(A \cap B) - P(A \cap B \cap C) = 0.15 - 0.04 = 0.11\)</li>
+<li>A and C only: \(0.10 - 0.04 = 0.06\)</li>
+<li>B and C only: \(0.08 - 0.04 = 0.04\)</li>
+<li>A only: \(P(A) - \text{(A∩B only)} - \text{(A∩C only)} - \text{(all three)} = 0.40-0.11-0.06-0.04 = 0.19\)</li>
+<li>B only: \(0.35-0.11-0.04-0.04 = 0.16\)</li>
+<li>C only: \(0.25-0.06-0.04-0.04 = 0.11\)</li>
+</ul><br>
+Check: \(0.19+0.16+0.11+0.11+0.06+0.04+0.04 = 0.71\) ✓</p>
+<p>\(P(\text{exactly one}) = 0.19+0.16+0.11 = 0.46\)</p>
+<p><strong>c)</strong> \(P(A \mid \text{exactly one}) = P(A \text{ only})/P(\text{exactly one}) = 0.19/0.46 \approx 0.413\)</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p02-4" onchange="up()"><label for="p02-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Monte Carlo Verification of Inclusion-Exclusion</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+N = <span class="cn">1</span>_000_000
+
+<span class="cm"># The marginal probabilities and pairwise correlations determine the</span>
+<span class="cm"># joint probabilities. We need to generate correlated Bernoulli variables.</span>
+
+<span class="cm"># One way: generate multivariate normal and threshold.</span>
+<span class="cm"># But for this problem, use direct simulation with the given joint structure.</span>
+
+<span class="cm"># TODO: Simulate N trials of a system where:</span>
+<span class="cm"># - P(A) = 0.40, P(B) = 0.35, P(C) = 0.25</span>
+<span class="cm"># - P(A∩B) = 0.15, P(A∩C) = 0.10, P(B∩C) = 0.08, P(A∩B∩C) = 0.04</span>
+<span class="cm">#</span>
+<span class="cm"># Strategy: sample from the 8 disjoint regions of the Venn diagram.</span>
+<span class="cm"># Compute each region&#x27;s probability from the values above (use part b&#x27;s working).</span>
+<span class="cm"># Then sample a categorical variable over 8 outcomes and decode (A,B,C) flags.</span>
+
+<span class="cm"># Region probabilities (from the worked example):</span>
+regions = {
+    (<span class="cn">0</span>,<span class="cn">0</span>,<span class="cn">0</span>): <span class="ct">???</span>,  <span class="cm"># none   -- compute: 1 - P(A∪B∪C)</span>
+    (<span class="cn">1</span>,<span class="cn">0</span>,<span class="cn">0</span>): <span class="ct">???</span>,  <span class="cm"># A only</span>
+    (<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">0</span>): <span class="ct">???</span>,  <span class="cm"># B only</span>
+    (<span class="cn">0</span>,<span class="cn">0</span>,<span class="cn">1</span>): <span class="ct">???</span>,  <span class="cm"># C only</span>
+    (<span class="cn">1</span>,<span class="cn">1</span>,<span class="cn">0</span>): <span class="ct">???</span>,  <span class="cm"># A∩B only</span>
+    (<span class="cn">1</span>,<span class="cn">0</span>,<span class="cn">1</span>): <span class="ct">???</span>,  <span class="cm"># A∩C only</span>
+    (<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">1</span>): <span class="ct">???</span>,  <span class="cm"># B∩C only</span>
+    (<span class="cn">1</span>,<span class="cn">1</span>,<span class="cn">1</span>): <span class="cn">0.04</span>, <span class="cm"># all three</span>
+}
+<span class="cm"># Check: probabilities must sum to 1.0</span>
+
+<span class="cm"># TODO: Sample N outcomes from the 8 regions using np.random.choice</span>
+
+<span class="cm"># TODO: Verify ALL given probabilities empirically:</span>
+<span class="cm"># P(A), P(B), P(C), P(A∩B), P(A∩C), P(B∩C), P(A∩B∩C), P(A∪B∪C)</span>
+<span class="cm"># P(exactly one bug), P(A | exactly one bug)</span>
+<span class="cm"># Print results vs theoretical side by side.</span>
+
+<span class="cm"># TODO: Plot a bar chart of the 8 region probabilities (theoretical vs empirical).</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+N = <span class="cn">1</span>_000_000
+
+<span class="cm"># Region probabilities from inclusion-exclusion</span>
+<span class="cm"># P(A∪B∪C) = 0.40+0.35+0.25 - 0.15-0.10-0.08 + 0.04 = 0.71</span>
+regions = {
+    (<span class="cn">0</span>,<span class="cn">0</span>,<span class="cn">0</span>): <span class="cn">1</span> - <span class="cn">0.71</span>,                          <span class="cm"># 0.29</span>
+    (<span class="cn">1</span>,<span class="cn">0</span>,<span class="cn">0</span>): <span class="cn">0.40</span> - <span class="cn">0.15</span> - <span class="cn">0.10</span> + <span class="cn">0.04</span>,         <span class="cm"># 0.19</span>
+    (<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">0</span>): <span class="cn">0.35</span> - <span class="cn">0.15</span> - <span class="cn">0.08</span> + <span class="cn">0.04</span>,         <span class="cm"># 0.16</span>
+    (<span class="cn">0</span>,<span class="cn">0</span>,<span class="cn">1</span>): <span class="cn">0.25</span> - <span class="cn">0.10</span> - <span class="cn">0.08</span> + <span class="cn">0.04</span>,         <span class="cm"># 0.11</span>
+    (<span class="cn">1</span>,<span class="cn">1</span>,<span class="cn">0</span>): <span class="cn">0.15</span> - <span class="cn">0.04</span>,                        <span class="cm"># 0.11</span>
+    (<span class="cn">1</span>,<span class="cn">0</span>,<span class="cn">1</span>): <span class="cn">0.10</span> - <span class="cn">0.04</span>,                        <span class="cm"># 0.06</span>
+    (<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">1</span>): <span class="cn">0.08</span> - <span class="cn">0.04</span>,                        <span class="cm"># 0.04</span>
+    (<span class="cn">1</span>,<span class="cn">1</span>,<span class="cn">1</span>): <span class="cn">0.04</span>,                                <span class="cm"># 0.04</span>
+}
+<span class="cf">print</span>(<span class="cs">f&quot;Region probs sum: {sum(regions.values()):.4f}&quot;</span>)
+
+keys = <span class="cf">list</span>(regions.<span class="cf">keys</span>())
+probs = np.<span class="cf">array</span>([regions[k] <span class="ck">for</span> k <span class="ck">in</span> keys])
+indices = np.random.<span class="cf">choice</span>(<span class="cf">len</span>(keys), size=N, p=probs)
+A = np.<span class="cf">array</span>([keys[i][<span class="cn">0</span>] <span class="ck">for</span> i <span class="ck">in</span> indices], dtype=bool)
+B = np.<span class="cf">array</span>([keys[i][<span class="cn">1</span>] <span class="ck">for</span> i <span class="ck">in</span> indices], dtype=bool)
+C = np.<span class="cf">array</span>([keys[i][<span class="cn">2</span>] <span class="ck">for</span> i <span class="ck">in</span> indices], dtype=bool)
+
+<span class="cf">print</span>(<span class="cs">f&quot;P(A): {A.mean():.4f} vs 0.40&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(B): {B.mean():.4f} vs 0.35&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(C): {C.mean():.4f} vs 0.25&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(A∩B): {(A&amp;B).mean():.4f} vs 0.15&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(A∩C): {(A&amp;C).mean():.4f} vs 0.10&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(B∩C): {(B&amp;C).mean():.4f} vs 0.08&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(A∩B∩C): {(A&amp;B&amp;C).mean():.4f} vs 0.04&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(A∪B∪C): {(A|B|C).mean():.4f} vs 0.71&quot;</span>)
+exactly_one = (A.<span class="cf">astype</span>(int)+B.<span class="cf">astype</span>(int)+C.<span class="cf">astype</span>(int)) == <span class="cn">1</span>
+<span class="cf">print</span>(<span class="cs">f&quot;P(exactly one): {exactly_one.mean():.4f} vs {0.19+0.16+0.11:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(A|exactly one): {(A&amp;exactly_one).mean()/exactly_one.mean():.4f} vs {0.19/0.46:.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">10</span>,<span class="cn">4</span>))
+labels = [<span class="cf">str</span>(k) <span class="ck">for</span> k <span class="ck">in</span> keys]
+emp = [np.<span class="cf">mean</span>([keys[indices[j]]==k <span class="ck">for</span> j <span class="ck">in</span> <span class="cf">range</span>(<span class="cf">min</span>(N,<span class="cn">100000</span>))]) <span class="ck">for</span> k <span class="ck">in</span> keys]
+x = np.<span class="cf">arange</span>(<span class="cf">len</span>(keys))
+ax.<span class="cf">bar</span>(x-<span class="cn">0.15</span>, probs, <span class="cn">0.3</span>, label=&<span class="cm">#x27;Theoretical&#x27;)</span>
+ax.<span class="cf">bar</span>(x+<span class="cn">0.15</span>, [regions[k] <span class="ck">for</span> k <span class="ck">in</span> keys], <span class="cn">0.3</span>, label=&<span class="cm">#x27;Empirical&#x27;, alpha=0.7)</span>
+ax.<span class="cf">set_xticks</span>(x); ax.<span class="cf">set_xticklabels</span>(labels, rotation=<span class="cn">45</span>)
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Region Probabilities&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p02-5" onchange="up()"><label for="p02-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

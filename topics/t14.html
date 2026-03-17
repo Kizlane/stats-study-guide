@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 14: Multiple Regression — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t14" data-chapter="3">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase3.html" class="hero-breadcrumb">&larr; Ch. 3 — Regression Analysis</a>
+  <div class="hey">Topic 14 of 26</div>
+  <h1>Multiple Linear Regression</h1>
+  <p>Interpreting coefficient tables · Adjusted R² · Multicollinearity · VIF</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t14">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Multiple regression extends simple linear regression to handle multiple predictors simultaneously. It is the workhorse of applied data science: every time you control for confounders, adjust for covariates, or build a prediction model with more than one feature, you are doing multiple regression.</p>
+      <h4>Notation conventions</h4>
+      <p>\(y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip} + \varepsilon_i\)</p>
+      <ul>
+        <li>\(p\) — the number of predictors (not to be confused with the p-value, unfortunately).</li>
+        <li>\(\beta_j\) — the <strong>partial regression coefficient</strong> for predictor \(j\): the change in \(y\) for a one-unit increase in \(x_j\), <strong>holding all other predictors constant</strong>.</li>
+        <li>In matrix notation: \(\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon}\), and the OLS solution is \(\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}\).</li>
+        <li>\(\mathbf{X}\) — the <strong>design matrix</strong>: \(n \times (p+1)\) matrix with a column of ones (for the intercept) and one column per predictor.</li>
+      </ul>
+      <h4>"Holding all other predictors constant" — why this phrase matters</h4>
+      <p>A coefficient in multiple regression is not the same as a coefficient from a simple regression of \(y\) on that predictor alone. It represents the unique contribution of that predictor after accounting for all the others. This is why multiple regression is used to control for confounders.</p>
+      <h4>Multicollinearity</h4>
+      <p>When predictors are highly correlated with each other, the matrix \(\mathbf{X}^T\mathbf{X}\) becomes nearly singular (non-invertible), and small changes in the data produce huge changes in the estimated coefficients. This is multicollinearity.</p>
+      <ul>
+        <li><strong>VIF (Variance Inflation Factor):</strong> \(\text{VIF}_j = 1/(1 - R^2_j)\) where \(R^2_j\) is the \(R^2\) from regressing \(x_j\) on all other predictors. Measures how much the variance of \(\hat{\beta}_j\) is inflated by collinearity.</li>
+        <li>VIF = 1: no collinearity. VIF > 5: moderate concern. VIF > 10: severe.</li>
+      </ul>
+      <h4>Adjusted R²</h4>
+      <p>\(R^2_{\text{adj}} = 1 - \frac{(1-R^2)(n-1)}{n-p-1}\)</p>
+      <p>Penalises for the number of predictors \(p\). Adding a useless predictor increases \(R^2\) but decreases (or holds steady) \(R^2_{\text{adj}}\). Use adjusted \(R^2\) for model comparison, not raw \(R^2\).</p>
+    </div>
+  </details>
+
+<div class="topic" id="t14">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+      <div class="pt">Interpreting a Regression Output Table</div>
+      <div class="px"><p>House price ($000s) vs three features:</p>
+      <table class="dt"><thead><tr><th>Variable</th><th>Coef.</th><th>SE</th><th>t</th><th>p</th></tr></thead>
+      <tbody><tr><td>Intercept</td><td>50.0</td><td>8.2</td><td>6.10</td><td>&lt;0.001</td></tr>
+      <tr><td>Size (sq ft)</td><td>0.12</td><td>0.02</td><td>6.00</td><td>0.001</td></tr>
+      <tr><td>Bedrooms</td><td>8.5</td><td>4.1</td><td>2.07</td><td>0.041</td></tr>
+      <tr><td>Distance to city (km)</td><td>−2.3</td><td>3.8</td><td>−0.61</td><td>0.546</td></tr></tbody></table>
+      <p style="margin-top:8px">Adj. R²=0.72 | R²=0.74</p></div>
+      <div class="sts">
+        <div class="st"><span class="sn">01</span><div class="sb"><strong>Size:</strong> Each additional sq ft → $120 more, <em>holding other variables constant</em>. Highly significant.</div></div>
+        <div class="st"><span class="sn">02</span><div class="sb"><strong>Bedrooms:</strong> Each additional bedroom → $8,500 more. Marginally significant (p=0.041).</div></div>
+        <div class="st"><span class="sn">03</span><div class="sb"><strong>Distance:</strong> p=0.546 — not significant. Consider removing.</div></div>
+        <div class="st"><span class="sn">04</span><div class="sb">Adj. R² penalises for useless predictors. It dropped from 0.74 to 0.72 because distance adds noise, not signal.</div></div>
+      </div>
+    </div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+      <div class="pt">Multicollinearity</div>
+      <div class="px"><p>Predictors: \(X_1\) (income), \(X_2\) (expenses), \(X_3\) (savings). Corr(\(X_1,X_2\))=0.96, Corr(\(X_1,X_3\))=0.78, Corr(\(X_2,X_3\))=0.71. a) Which pair raises the most concern? b) What practical problems does multicollinearity cause? c) What is VIF and what value signals concern?</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans ap">
+        <div class="al">a) \(X_1\) and \(X_2\) (corr=0.96) — nearly collinear.</div>
+        <div class="al">b) Coefficient estimates become unstable — small data changes produce large swings. Standard errors inflate; p-values are unreliable. Predictions still OK but individual coefficients can't be trusted.</div>
+        <div class="ar">c) VIF=1/(1-R²_j) where R²_j regresses X_j on all others. VIF &gt; 5 is moderate; VIF &gt; 10 is severe. Remove one of the correlated predictors.</div>
+      </div>
+<div class="pb-check"><input type="checkbox" id="p14-1" onchange="up()"><label for="p14-1">done</label></div>
+    </div>
+    <div class="pb"><div class="bl lv">&#11045; Practice 2</div>
+      <div class="pt">Adjusted R² vs R² — Model Selection</div>
+      <div class="px"><p>Model 1: GPA ~ study_hours + sleep_hours. R²=0.61, Adj. R²=0.59. Model 2: adds shoe_size + eye_colour. R²=0.63, Adj. R²=0.55. a) Why does R² always increase with more predictors? b) Which model to prefer? c) What principle does this illustrate?</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans av">
+        <div class="al">a) Adding any predictor, even random noise, can slightly reduce SS_res. R² can never decrease.</div>
+        <div class="al">b) Model 1. Adj. R² penalises extra predictors — Model 2's fell despite higher R².</div>
+        <div class="ar">c) Parsimony: prefer the simpler model. A model with irrelevant predictors generalises worse to new data — it overfits.</div>
+      </div>
+<div class="pb-check"><input type="checkbox" id="p14-2" onchange="up()"><label for="p14-2">done</label></div>
+    </div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+      <div class="pt">Multiple Regression + VIF</div>
+      <div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+      <div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> pandas <span class="ci">as</span> pd; <span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">from</span> statsmodels.stats.outliers_influence <span class="ci">import</span> variance_inflation_factor
+np.random.seed(<span class="cn">5</span>); n=<span class="cn">100</span>
+x1=np.random.normal(<span class="cn">5000</span>,<span class="cn">1000</span>,n)
+x2=x1*<span class="cn">0.7</span>+np.random.normal(<span class="cn">0</span>,<span class="cn">300</span>,n)  <span class="cm"># correlated with x1</span>
+x3=np.random.normal(<span class="cn">30</span>,<span class="cn">5</span>,n)             <span class="cm"># independent</span>
+y=<span class="cn">50</span>+<span class="cn">0.01</span>*x1-<span class="cn">0.005</span>*x2+<span class="cn">2</span>*x3+np.random.normal(<span class="cn">0</span>,<span class="cn">20</span>,n)
+X_c=sm.add_constant(pd.DataFrame({<span class="cs">'x1'</span>:x1,<span class="cs">'x2'</span>:x2,<span class="cs">'x3'</span>:x3}))
+<span class="cm"># TODO: Fit OLS, print summary. Compute VIF for each predictor.
+# x1 and x2 should show high VIF due to collinearity.</span>
+result=<span class="ct">???</span>; <span class="cf">print</span>(result.summary())
+<span class="ck">for</span> i,col <span class="ck">in</span> enumerate(X_c.columns):
+    <span class="cf">print</span>(<span class="cs">f"VIF {col}: {variance_inflation_factor(X_c.values,i):.2f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> pandas <span class="ci">as</span> pd
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">from</span> statsmodels.stats.outliers_influence <span class="ci">import</span> variance_inflation_factor
+
+np.random.<span class="cf">seed</span>(<span class="cn">5</span>)
+n = <span class="cn">100</span>
+x1 = np.random.<span class="cf">normal</span>(<span class="cn">5000</span>, <span class="cn">1000</span>, n)
+x2 = x1 * <span class="cn">0.7</span> + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">300</span>, n)
+x3 = np.random.<span class="cf">normal</span>(<span class="cn">30</span>, <span class="cn">5</span>, n)
+y = <span class="cn">50</span> + <span class="cn">0.01</span>*x1 - <span class="cn">0.005</span>*x2 + <span class="cn">2</span>*x3 + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">20</span>, n)
+
+X_c = sm.<span class="cf">add_constant</span>(pd.<span class="cf">DataFrame</span>({&<span class="cm">#x27;x1&#x27;: x1, &#x27;x2&#x27;: x2, &#x27;x3&#x27;: x3}))</span>
+result = sm.<span class="cf">OLS</span>(y, X_c).<span class="cf">fit</span>()
+<span class="cf">print</span>(result.<span class="cf">summary</span>())
+
+<span class="ck">for</span> i, col <span class="ck">in</span> <span class="cf">enumerate</span>(X_c.columns):
+    <span class="cf">print</span>(<span class="cs">f&quot;VIF {col}: {variance_inflation_factor(X_c.values, i):.2f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p14-3" onchange="up()"><label for="p14-3">done</label></div>
+    </div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">VIF from a Correlation Matrix</div>
+<div class="px"><p>Three predictors have the following pairwise correlations:<br>
+\(r_{12} = 0.8\), \(r_{13} = 0.3\), \(r_{23} = 0.4\)</p>
+<p>a) Compute \(R^2_1\) — the coefficient of determination from regressing \(x_1\) on \(x_2\) and \(x_3\).<br>
+Use the formula for multiple \(R^2\) with two predictors:
+$$R^2_1 = \frac{r_{12}^2 + r_{13}^2 - 2r_{12}r_{13}r_{23}}{1 - r_{23}^2}$$</p>
+<p>b) Compute \(\text{VIF}_1 = 1/(1-R^2_1)\).</p>
+<p>c) The rule of thumb is VIF > 5 signals concern and VIF > 10 signals severe multicollinearity. Interpret the result. Does \(r_{12} = 0.8\) alone tell you whether VIF is problematic?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong>
+$$R^2_1 = \frac{r_{12}^2 + r_{13}^2 - 2r_{12}r_{13}r_{23}}{1 - r_{23}^2} = \frac{(0.8)^2 + (0.3)^2 - 2(0.8)(0.3)(0.4)}{1-(0.4)^2}$$
+$$= \frac{0.64 + 0.09 - 0.192}{1 - 0.16} = \frac{0.538}{0.84} = 0.6405$$</p>
+<p><strong>b)</strong>
+$$\text{VIF}_1 = \frac{1}{1 - 0.6405} = \frac{1}{0.3595} \approx 2.78$$</p>
+<p><strong>c)</strong> VIF = 2.78 is below the threshold of 5 — moderate collinearity but not alarming. A pairwise correlation of 0.8 sounds high, but VIF also accounts for \(x_3\)'s contribution: since \(r_{13} = 0.3\) is modest, \(x_3\) does not compound the collinearity between \(x_1\) and \(x_2\) much. This illustrates why pairwise correlations are insufficient — you need VIF (or the determinant of the correlation matrix) to properly assess multicollinearity in the presence of multiple predictors.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p14-4" onchange="up()"><label for="p14-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Ridge Regression as a Bias-Variance Tradeoff</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> Ridge, LinearRegression
+<span class="ci">from</span> sklearn.preprocessing <span class="ci">import</span> StandardScaler
+
+np.random.<span class="cf">seed</span>(<span class="cn">77</span>)
+
+<span class="cm"># Ridge regression adds a penalty λ‖β‖² to the OLS loss.</span>
+<span class="cm"># The ridge estimator: β̂_ridge = (XᵀX + λI)⁻¹Xᵀy</span>
+<span class="cm"># This introduces bias but reduces variance — potentially improving test MSE.</span>
+
+<span class="cm"># Generate data with multicollinearity</span>
+n, p = <span class="cn">100</span>, <span class="cn">10</span>
+<span class="cm"># Correlated predictors: all share a common factor</span>
+common = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">2</span>, (n, <span class="cn">1</span>))
+X = common * np.random.<span class="cf">normal</span>(<span class="cn">1</span>, <span class="cn">0.1</span>, (<span class="cn">1</span>, p)) + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">0.5</span>, (n, p))
+true_beta = np.<span class="cf">array</span>([<span class="cn">3</span>, -<span class="cn">2</span>, <span class="cn">1.5</span>, -<span class="cn">1</span>, <span class="cn">0.5</span>, -<span class="cn">0.5</span>, <span class="cn">0.2</span>, -<span class="cn">0.2</span>, <span class="cn">0.1</span>, -<span class="cn">0.1</span>])
+y = X @ true_beta + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+
+<span class="cm"># TODO: For lambda values from 0 to 100 (log scale: np.logspace(-2, 3, 200)):</span>
+<span class="cm"># 1. Fit Ridge regression (standardise X first using StandardScaler)</span>
+<span class="cm"># 2. Record: all 10 coefficients, training MSE, and test MSE on a held-out set</span>
+<span class="cm"># Use a fixed 80/20 train/test split.</span>
+
+lambdas = np.<span class="cf">logspace</span>(-<span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">200</span>)
+n_train = <span class="cn">80</span>
+X_train, X_test = X[:n_train], X[n_train:]
+y_train, y_test = y[:n_train], y[n_train:]
+
+<span class="cm"># Standardise</span>
+scaler = <span class="cf">StandardScaler</span>()
+X_train_s = scaler.<span class="cf">fit_transform</span>(X_train)
+X_test_s  = scaler.<span class="cf">transform</span>(X_test)
+
+train_mse = np.<span class="cf">zeros</span>(<span class="cf">len</span>(lambdas))
+test_mse  = np.<span class="cf">zeros</span>(<span class="cf">len</span>(lambdas))
+coefs     = np.<span class="cf">zeros</span>((<span class="cf">len</span>(lambdas), p))
+
+<span class="ck">for</span> i, lam <span class="ck">in</span> <span class="cf">enumerate</span>(lambdas):
+    ridge = <span class="cf">Ridge</span>(alpha=lam)
+    ridge.<span class="cf">fit</span>(X_train_s, y_train)
+    coefs[i] = ridge.coef_
+    train_mse[i] = np.<span class="cf">mean</span>((y_train - ridge.<span class="cf">predict</span>(X_train_s))**<span class="cn">2</span>)
+    test_mse[i]  = np.<span class="cf">mean</span>((y_test  - ridge.<span class="cf">predict</span>(X_test_s))**<span class="cn">2</span>)
+
+<span class="cm"># TODO: Identify the optimal lambda (minimises test MSE) and print it.</span>
+<span class="cm"># Compare coefficients at lambda=0 (OLS) and at optimal lambda.</span>
+
+<span class="cm"># TODO: Produce a 2-panel figure:</span>
+<span class="cm"># Panel 1 (Ridge Trace): Plot all 10 coefficient paths vs log(lambda).</span>
+<span class="cm">#   Each line is one coefficient. At lambda=0, should match OLS.</span>
+<span class="cm">#   At large lambda, all coefficients shrink toward 0.</span>
+<span class="cm"># Panel 2 (Bias-Variance): Plot training MSE and test MSE vs log(lambda).</span>
+<span class="cm">#   Mark the optimal lambda with a vertical dashed line.</span>
+<span class="cm">#   The test MSE curve should be U-shaped: first decreasing (variance reduction</span>
+<span class="cm">#   outweighs bias increase), then increasing (bias dominates).</span>
+
+<span class="cm"># TODO: Analytically compute the bias² and variance of β̂_ridge for this dataset.</span>
+<span class="cm"># For standardised X with XᵀX/n ≈ Σ (the correlation matrix):</span>
+<span class="cm"># Bias(β̂_ridge) = (Σ + λI)⁻¹ Σ β_true - β_true = -λ(Σ + λI)⁻¹ β_true</span>
+<span class="cm"># Var(β̂_ridge)  = σ²/n × Σ(Σ + λI)⁻²</span>
+<span class="cm"># MSE = Bias²+Var. Plot these decomposed vs lambda for λ from 0 to 100.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> Ridge, LinearRegression
+<span class="ci">from</span> sklearn.preprocessing <span class="ci">import</span> StandardScaler
+
+np.random.<span class="cf">seed</span>(<span class="cn">77</span>)
+
+n, p = <span class="cn">100</span>, <span class="cn">10</span>
+common = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">2</span>, (n, <span class="cn">1</span>))
+X = common * np.random.<span class="cf">normal</span>(<span class="cn">1</span>, <span class="cn">0.1</span>, (<span class="cn">1</span>, p)) + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">0.5</span>, (n, p))
+true_beta = np.<span class="cf">array</span>([<span class="cn">3</span>, -<span class="cn">2</span>, <span class="cn">1.5</span>, -<span class="cn">1</span>, <span class="cn">0.5</span>, -<span class="cn">0.5</span>, <span class="cn">0.2</span>, -<span class="cn">0.2</span>, <span class="cn">0.1</span>, -<span class="cn">0.1</span>])
+y = X @ true_beta + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+
+lambdas = np.<span class="cf">logspace</span>(-<span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">200</span>)
+n_train = <span class="cn">80</span>
+X_train, X_test = X[:n_train], X[n_train:]
+y_train, y_test = y[:n_train], y[n_train:]
+
+scaler = <span class="cf">StandardScaler</span>()
+X_train_s = scaler.<span class="cf">fit_transform</span>(X_train)
+X_test_s = scaler.<span class="cf">transform</span>(X_test)
+
+train_mse = np.<span class="cf">zeros</span>(<span class="cf">len</span>(lambdas))
+test_mse = np.<span class="cf">zeros</span>(<span class="cf">len</span>(lambdas))
+coefs = np.<span class="cf">zeros</span>((<span class="cf">len</span>(lambdas), p))
+
+<span class="ck">for</span> i, lam <span class="ck">in</span> <span class="cf">enumerate</span>(lambdas):
+    ridge = <span class="cf">Ridge</span>(alpha=lam)
+    ridge.<span class="cf">fit</span>(X_train_s, y_train)
+    coefs[i] = ridge.coef_
+    train_mse[i] = np.<span class="cf">mean</span>((y_train - ridge.<span class="cf">predict</span>(X_train_s))**<span class="cn">2</span>)
+    test_mse[i] = np.<span class="cf">mean</span>((y_test - ridge.<span class="cf">predict</span>(X_test_s))**<span class="cn">2</span>)
+
+best_idx = np.<span class="cf">argmin</span>(test_mse)
+<span class="cf">print</span>(<span class="cs">f&quot;Optimal λ = {lambdas[best_idx]:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;OLS coefs (λ≈0): {coefs[0]}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Ridge coefs (optimal): {coefs[best_idx]}&quot;</span>)
+
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">14</span>, <span class="cn">5</span>))
+<span class="ck">for</span> j <span class="ck">in</span> <span class="cf">range</span>(p):
+    ax1.<span class="cf">plot</span>(np.<span class="cf">log10</span>(lambdas), coefs[:, j])
+ax1.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;log₁₀(λ)&#x27;); ax1.set_ylabel(&#x27;Coefficient&#x27;)</span>
+ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Ridge Trace&#x27;)</span>
+ax1.<span class="cf">axvline</span>(np.<span class="cf">log10</span>(lambdas[best_idx]), color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;)</span>
+
+ax2.<span class="cf">plot</span>(np.<span class="cf">log10</span>(lambdas), train_mse, label=&<span class="cm">#x27;Train MSE&#x27;)</span>
+ax2.<span class="cf">plot</span>(np.<span class="cf">log10</span>(lambdas), test_mse, label=&<span class="cm">#x27;Test MSE&#x27;)</span>
+ax2.<span class="cf">axvline</span>(np.<span class="cf">log10</span>(lambdas[best_idx]), color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Optimal λ={lambdas[best_idx]:.2f}&#x27;)</span>
+ax2.<span class="cf">legend</span>(); ax2.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;log₁₀(λ)&#x27;); ax2.set_ylabel(&#x27;MSE&#x27;)</span>
+ax2.<span class="cf">set_title</span>(&<span class="cm">#x27;Bias-Variance Tradeoff&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p14-5" onchange="up()"><label for="p14-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

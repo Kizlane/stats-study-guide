@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 3: Regression Analysis — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-chapter="3">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="../topics/t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="../topics/t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="../topics/t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="../topics/t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="../topics/t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="../topics/t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="../topics/t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="../topics/t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="../topics/t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="../topics/t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="../topics/t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="../topics/t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="../topics/t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="../topics/t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="../topics/t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="../topics/t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="../topics/t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="../topics/t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="../topics/t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="../topics/t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="../topics/t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="../topics/t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="../topics/t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="../topics/t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="../topics/t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="../topics/t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../index.html" class="hero-breadcrumb">&larr; All Chapters</a>
+  <div class="hey">Chapter 3 of 6</div>
+  <h1>Regression Analysis</h1>
+  <p>The bridge between foundational statistics and almost everything in data science. Linear models, assumptions, extensions to multiple predictors and binary outcomes. This thread runs through the entire degree.</p>
+</div>
+<div class="cont">
+  <div class="cards">
+    <a href="../topics/t12.html" class="card">
+      <span class="card-phase b3">Topic 12</span>
+      <h3>Simple Linear Regression (OLS)</h3>
+      <div class="card-topics">4 problems</div>
+      <p>Least squares, interpreting coefficients, R², and the matrix form that generalises to every regression extension.</p>
+    </a>
+    <a href="../topics/t13.html" class="card">
+      <span class="card-phase b3">Topic 13</span>
+      <h3>Regression Assumptions (LINE)</h3>
+      <div class="card-topics">4 problems</div>
+      <p>Linearity, independence, normality of residuals, and equal variance. Diagnostic plots and what to do when assumptions fail.</p>
+    </a>
+    <a href="../topics/t14.html" class="card">
+      <span class="card-phase b3">Topic 14</span>
+      <h3>Multiple Linear Regression</h3>
+      <div class="card-topics">4 problems</div>
+      <p>Interpreting coefficient tables, adjusted R², multicollinearity, and VIF. The workhorse of applied data science.</p>
+    </a>
+    <a href="../topics/t15.html" class="card">
+      <span class="card-phase b3">Topic 15</span>
+      <h3>Logistic Regression</h3>
+      <div class="card-topics">4 problems</div>
+      <p>Log-odds, the sigmoid function, odds ratios, and why OLS fails for binary outcomes. The bridge from regression to classification.</p>
+    </a>
+  </div>
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

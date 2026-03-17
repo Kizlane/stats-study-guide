@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 26: EDA vs Confirmatory — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t26" data-chapter="6">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase6.html" class="hero-breadcrumb">&larr; Ch. 6 — Advanced Modelling</a>
+  <div class="hey">Topic 26 of 26</div>
+  <h1>Exploratory vs Confirmatory Analysis</h1>
+  <p>EDA vs CDA · Multiple comparisons · FWER · Bonferroni correction · p-hacking</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t26">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>The distinction between exploratory and confirmatory analysis is one of the most practically important — and most frequently violated — principles in applied statistics. It governs the validity of every p-value you report.</p>
+      <p>The framework was articulated by John Tukey, who distinguished between:</p>
+      <ul>
+        <li><strong>EDA (Exploratory Data Analysis):</strong> Let the data tell you what's interesting. Generate hypotheses. Pattern recognition. No formal tests required.</li>
+        <li><strong>CDA (Confirmatory Data Analysis):</strong> Test a pre-specified hypothesis on independent data. P-values are valid only here.</li>
+      </ul>
+      <h4>Why mixing them invalidates p-values</h4>
+      <p>A p-value is the probability of seeing data at least this extreme <strong>if the null hypothesis is true and the test was pre-specified</strong>. When you look at data, notice a pattern, and then test it, you have broken this assumption. The nominal p-value is no longer valid — you need to adjust for the implicit multiple comparisons.</p>
+      <h4>Family-Wise Error Rate (FWER)</h4>
+      <p>$$\text{FWER} = P(\text{at least one false positive}) = 1 - (1-\alpha)^m$$</p>
+      <p>for \(m\) independent tests at significance level \(\alpha\).</p>
+      <p>This grows rapidly: at \(m = 20\), \(\text{FWER} \approx 0.64\). Half a standard analysis, done after looking at data, has a 64% chance of producing a spurious result.</p>
+      <h4>Notation for multiple comparison corrections</h4>
+      <ul>
+        <li><strong>Bonferroni correction:</strong> Use \(\alpha^* = \alpha/m\) per test. Controls FWER but very conservative.</li>
+        <li><strong>Benjamini-Hochberg (BH) procedure:</strong> Controls the <strong>False Discovery Rate (FDR)</strong> — the expected proportion of rejected hypotheses that are false positives. Less conservative; preferred for high-dimensional data (genomics, neuroimaging).</li>
+        <li><strong>FDR</strong> = \(E[\text{false discoveries} / \text{total discoveries}]\). Allows a small proportion of false positives rather than zero tolerance.</li>
+      </ul>
+      <h4>Researcher degrees of freedom</h4>
+      <p>The term for the many small, often unconscious choices analysts make that collectively inflate false-positive rates: which covariates to include, which observations to exclude, which outcome to report, when to stop collecting data, how to handle outliers. Each choice is a hidden test. Transparency (pre-registration, reporting all analyses) is the only solution.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t26">
+    <div class="pb"><div class="bl lw">★ Example</div>
+<div class="pt">The Multiple Comparisons Problem</div>
+<div class="px"><p>A researcher runs <strong>20 independent hypothesis tests</strong>, each at \(\alpha=0.05\), on a dataset where <em>none</em> of the null hypotheses are actually false. \(P(\text{at least one spurious significant result})\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">Each test has a 5% chance of Type I error by definition of \(\alpha=0.05\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(P(\text{no Type I error in one test})=0.95\). Under independence: \(P(\text{no errors across 20 tests})=0.95^{20}\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">\(0.95^{20}\): step by step: \(0.95^2=0.9025\), \(0.95^4\approx 0.8145\), \(0.95^8\approx 0.6634\), \(0.95^{16}\approx 0.4401\), \(0.95^{20}=0.95^{16}\times 0.95^4\approx 0.4401\times 0.8145\approx 0.3585\).</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb">FWER \(=1-0.95^{20}\approx 1-0.3585=0.6415\).</div></div>
+</div>
+<div class="cal ca-w"><span class="cai">&#9888;</span><div class="cat"><strong>64% chance of a false positive</strong> when running 20 tests on null data. This is why running many tests in EDA and reporting only the "significant" ones is statistically invalid — even if each test is correctly performed.</div></div>
+</div>
+
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Bonferroni Correction</div>
+<div class="px"><p>A genomics study tests <strong>m=1,000</strong> genes, wanting FWER \(\leq 0.05\). a) Bonferroni threshold? b) Is a gene with p=0.00003 significant after correction? c) Main criticism of Bonferroni for large m?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) \(\alpha_\text{corrected}=0.05/1000=0.00005\)</div>
+  <div class="al">b) \(0.00003&lt;0.00005\) → <strong>Yes, significant</strong> after correction. (Just barely.)</div>
+  <div class="ar">c) Bonferroni is very conservative for large m — low statistical power (high Type II error). Many real associations will be missed. Benjamini-Hochberg procedure controls the False Discovery Rate (FDR) instead, allowing a small proportion of false positives in exchange for detecting more true effects.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p26-1" onchange="up()"><label for="p26-1">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">p-Hacking and Pre-Registration</div>
+<div class="px"><p>A researcher tries 8 outcome variables × 3 covariate adjustments × 2 analysis windows. She reports only the combination that gave \(p=0.031\). a) How many implicit tests? b) Approximate FWER? c) What does pre-registration solve, and what does it not solve?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) \(8\times 3\times 2=48\) implicit tests.</div>
+  <div class="al">b) FWER \(\approx 1-0.95^{48}\approx 1-0.085=0.915\). ~91.5% chance of finding at least one \(p&lt;0.05\) by chance alone. The reported \(p=0.031\) means almost nothing.</div>
+  <div class="ar">c) <strong>Pre-registration solves:</strong> Committing the analysis plan before seeing data makes the reported test the one test that was always going to be run — the p-value is valid. <strong>Does not solve:</strong> Poor study design, small n, measurement error, or violations of model assumptions. It also cannot retroactively validate exploratory analyses.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p26-2" onchange="up()"><label for="p26-2">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Simulate Multiple Comparisons Inflation</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+np.random.seed(<span class="cn">55</span>); n_sim=<span class="cn">10_000</span>; alpha=<span class="cn">0.05</span>
+m_vals=[<span class="cn">1</span>,<span class="cn">5</span>,<span class="cn">10</span>,<span class="cn">20</span>,<span class="cn">50</span>,<span class="cn">100</span>]
+fwer_emp,fwer_th=[],[]
+<span class="cm"># TODO: For each m in m_vals:
+# Simulate n_sim experiments, each running m independent t-tests on NULL data
+# (both groups from N(0,1), n=30 per group). Record proportion with at least one p&lt;0.05.
+# Also compute theoretical FWER = 1-(1-alpha)^m.</span>
+<span class="ck">for</span> m <span class="ck">in</span> m_vals:
+    fp=<span class="cn">0</span>
+    <span class="ck">for</span> _ <span class="ck">in</span> range(n_sim):
+        ps=[stats.ttest_ind(np.random.normal(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">30</span>),np.random.normal(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">30</span>))[<span class="cn">1</span>] <span class="ck">for</span> _ <span class="ck">in</span> range(m)]
+        fp+=<span class="ct">???</span>  <span class="cm"># 1 if any(p &lt; alpha) else 0</span>
+    fwer_emp.append(fp/n_sim)
+    fwer_th.append(<span class="ct">???</span>)  <span class="cm"># 1-(1-alpha)**m</span>
+
+<span class="cf">print</span>(<span class="cs">"m\tEmpirical\tTheoretical"</span>)
+<span class="ck">for</span> m,e,t <span class="ck">in</span> zip(m_vals,fwer_emp,fwer_th):
+    <span class="cf">print</span>(<span class="cs">f"{m}\t{e:.3f}\t\t{t:.3f}"</span>)
+<span class="cm"># TODO: Plot empirical FWER (dots) and theoretical FWER (line) vs m.
+# Add horizontal reference line at alpha=0.05.
+# Expected: at m=20, both ≈ 0.64; at m=100, both ≈ 0.994.</span>
+<span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">55</span>)
+n_sim = <span class="cn">10</span>_000
+alpha = <span class="cn">0.05</span>
+m_vals = [<span class="cn">1</span>, <span class="cn">5</span>, <span class="cn">10</span>, <span class="cn">20</span>, <span class="cn">50</span>, <span class="cn">100</span>]
+fwer_emp, fwer_th = [], []
+
+<span class="ck">for</span> m <span class="ck">in</span> m_vals:
+    fp = <span class="cn">0</span>
+    <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+        ps = [stats.<span class="cf">ttest_ind</span>(np.random.<span class="cf">normal</span>(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">30</span>), np.random.<span class="cf">normal</span>(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">30</span>))[<span class="cn">1</span>] <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(m)]
+        fp += <span class="cn">1</span> <span class="ck">if</span> <span class="cf">any</span>(p &lt; alpha <span class="ck">for</span> p <span class="ck">in</span> ps) <span class="ck">else</span> <span class="cn">0</span>
+    fwer_emp.<span class="cf">append</span>(fp / n_sim)
+    fwer_th.<span class="cf">append</span>(<span class="cn">1</span> - (<span class="cn">1</span>-alpha)**m)
+
+<span class="cf">print</span>(<span class="cs">&quot;m\tEmpirical\tTheoretical&quot;</span>)
+<span class="ck">for</span> m, e, t <span class="ck">in</span> <span class="cf">zip</span>(m_vals, fwer_emp, fwer_th):
+    <span class="cf">print</span>(<span class="cs">f&quot;{m}\t{e:.3f}\t\t{t:.3f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(m_vals, fwer_th, &<span class="cm">#x27;r-&#x27;, label=&#x27;Theoretical&#x27;)</span>
+ax.<span class="cf">scatter</span>(m_vals, fwer_emp, zorder=<span class="cn">5</span>, label=&<span class="cm">#x27;Empirical&#x27;)</span>
+ax.<span class="cf">axhline</span>(<span class="cn">0.05</span>, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;α=0.05&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;m (number of tests)&#x27;); ax.set_ylabel(&#x27;FWER&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Family-Wise Error Rate vs Number of Tests&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<p class="nt">Expected output at m=20: both values ≈ 0.64. At m=100: both ≈ 0.994.</p>
+<div class="pb-check"><input type="checkbox" id="p26-3" onchange="up()"><label for="p26-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Benjamini-Hochberg FDR Control</div>
+<div class="px"><p>A research team runs 20 hypothesis tests. The resulting p-values, sorted in ascending order, are:</p>
+<p>\[0.001,\ 0.003,\ 0.008,\ 0.012,\ 0.021,\ 0.031,\ 0.042,\ 0.051,\ 0.071,\ 0.089,\]<br>
+\[0.12,\ 0.15,\ 0.19,\ 0.21,\ 0.29,\ 0.34,\ 0.41,\ 0.56,\ 0.71,\ 0.88\]</p>
+<p>a) Apply the Bonferroni correction at FWER = 0.05. How many hypotheses are rejected?<br>
+b) Apply the Benjamini-Hochberg (BH) procedure at FDR = 0.05. The BH critical value for rank \(k\) is \(\alpha_k = k \times q^*/m = k \times 0.05/20 = 0.0025k\). Find the largest \(k\) where \(p_{(k)} \leq \alpha_k\), then reject all \(k\) hypotheses with rank \(\leq\) that value.<br>
+c) How many more hypotheses does BH reject compared to Bonferroni? At what cost?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Bonferroni threshold: \(\alpha^* = 0.05/20 = 0.0025\).<br>
+Only \(p_{(1)} = 0.001 \leq 0.0025\). <strong>1 hypothesis rejected.</strong></p>
+<p><strong>b)</strong> Check each rank:</p>
+<table>
+<thead><tr>
+<th>Rank \(k\)</th>
+<th>\(p_{(k)}\)</th>
+<th>BH threshold \(0.0025k\)</th>
+<th>\(p_{(k)} \leq \text{threshold}\)?</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.001</td>
+<td>0.0025</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.003</td>
+<td>0.0050</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.008</td>
+<td>0.0075</td>
+<td>✗ (0.008 > 0.0075)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.012</td>
+<td>0.010</td>
+<td>✗</td>
+</tr>
+</tbody></table>
+<p>The <strong>largest</strong> \(k\) where the condition holds is \(k = 2\) (since rank 3 fails). Reject hypotheses ranked 1 and 2. <strong>2 hypotheses rejected.</strong></p>
+<p><strong>c)</strong> BH rejects 1 additional hypothesis compared to Bonferroni (2 vs 1). The cost: BH controls the False Discovery Rate (expected proportion of false positives among all rejections) rather than the Family-Wise Error Rate (probability of any false positive). BH allows a small proportion of false discoveries — here at most 5% of the rejected hypotheses are expected to be false positives on average. Bonferroni controls the probability of even one false positive, which is more stringent but results in lower power (missing more real effects).</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p26-4" onchange="up()"><label for="p26-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Simulating the Full Multiple Testing Ecosystem</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> statsmodels.stats.multitest <span class="ci">import</span> multipletests
+
+np.random.<span class="cf">seed</span>(<span class="cn">66</span>)
+
+<span class="cm"># Simulate a realistic multiple testing scenario:</span>
+<span class="cm"># m=100 hypotheses, of which π₀=80% are truly null.</span>
+
+m       = <span class="cn">100</span>
+pi_0    = <span class="cn">0.80</span>   <span class="cm"># proportion of true nulls</span>
+n_null  = <span class="cf">int</span>(m * pi_0)       <span class="cm"># 80 null hypotheses</span>
+n_alt   = m - n_null          <span class="cm"># 20 non-null hypotheses</span>
+true_effect_size = <span class="cn">0.5</span>        <span class="cm"># Cohen&#x27;s d for non-null hypotheses</span>
+n_per_group = <span class="cn">30</span>              <span class="cm"># sample size per group</span>
+n_sim   = <span class="cn">5000</span>                <span class="cm"># simulations</span>
+alpha   = <span class="cn">0.05</span>
+
+<span class="cm"># Performance metrics collectors</span>
+methods = [&<span class="cm">#x27;bonferroni&#x27;, &#x27;fdr_bh&#x27;, &#x27;fdr_by&#x27;, &#x27;none&#x27;]</span>
+fwer  = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}   <span class="cm"># proportion with any FP (FWER estimate)</span>
+fdr   = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}   <span class="cm"># average FDP = FP/(FP+TP) among discoveries</span>
+power = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}   <span class="cm"># average TPR = TP/(TP+FN) among alternatives</span>
+
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+    p_values = np.<span class="cf">zeros</span>(m)
+    truth    = np.<span class="cf">zeros</span>(m, dtype=bool)
+    
+    <span class="cm"># Null hypotheses: both groups from N(0,1)</span>
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_null):
+        g1 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        g2 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        _, p_values[i] = stats.<span class="cf">ttest_ind</span>(g1, g2)
+    
+    <span class="cm"># Non-null hypotheses: group 2 shifted by effect size</span>
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_null, m):
+        g1 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        g2 = np.random.<span class="cf">normal</span>(true_effect_size, <span class="cn">1</span>, n_per_group)
+        _, p_values[i] = stats.<span class="cf">ttest_ind</span>(g1, g2)
+        truth[i] = <span class="ck">True</span>  <span class="cm"># non-null</span>
+    
+    <span class="ck">for</span> method <span class="ck">in</span> methods:
+        <span class="ck">if</span> method == &<span class="cm">#x27;none&#x27;:</span>
+            rejected = p_values &lt; alpha
+        <span class="ck">else</span>:
+            rejected, _, _, _ = <span class="cf">multipletests</span>(p_values, alpha=alpha, method=method)
+        
+        FP = np.<span class="cf">sum</span>(rejected &amp; ~truth)   <span class="cm"># false positives</span>
+        TP = np.<span class="cf">sum</span>(rejected &amp;  truth)   <span class="cm"># true positives</span>
+        
+        <span class="cm"># FWER: any false positive in this experiment</span>
+        fwer[method] += <span class="cf">int</span>(FP &gt; <span class="cn">0</span>)
+        
+        <span class="cm"># FDR: false discovery proportion (0 if no rejections)</span>
+        total_rejected = np.<span class="cf">sum</span>(rejected)
+        fdr[method]  += (FP / total_rejected) <span class="ck">if</span> total_rejected &gt; <span class="cn">0</span> <span class="ck">else</span> <span class="cn">0</span>
+        
+        <span class="cm"># Power: true positive rate</span>
+        power[method] += TP / n_alt
+
+<span class="cf">print</span>(f&quot;{&<span class="cm">#x27;Method&#x27;:&lt;15} {&#x27;FWER&#x27;:&gt;8} {&#x27;FDR&#x27;:&gt;8} {&#x27;Power&#x27;:&gt;8}&quot;)</span>
+<span class="cf">print</span>(<span class="cs">&quot;-&quot;</span> * <span class="cn">42</span>)
+<span class="ck">for</span> method <span class="ck">in</span> methods:
+    <span class="cf">print</span>(f&quot;{method:&lt;<span class="cn">15</span>} {fwer[method]/n_sim:&gt;<span class="cn">8.3</span>f} {fdr[method]/n_sim:&gt;<span class="cn">8.3</span>f} {power[method]/n_sim:&gt;<span class="cn">8.3</span>f}&quot;)
+
+<span class="cm"># TODO: Produce a bar chart comparing all four metrics across methods.</span>
+<span class="cm"># Expected pattern:</span>
+<span class="cm"># - &#x27;none&#x27; (raw α): FWER ≈ 1.0 (nearly always a FP), FDR high, Power high</span>
+<span class="cm"># - &#x27;bonferroni&#x27;:  FWER ≈ 0.05, FDR &lt;&lt; 0.05, Power lowest</span>
+<span class="cm"># - &#x27;fdr_bh&#x27;:      FWER &gt; 0.05, FDR ≈ 0.05, Power moderate</span>
+<span class="cm"># - &#x27;fdr_by&#x27;:      More conservative version of BH</span>
+
+<span class="cm"># TODO: Plot the p-value histogram for one simulation run.</span>
+<span class="cm"># True nulls (n=80): p-values should be Uniform(0,1) — flat histogram.</span>
+<span class="cm"># Non-nulls (n=20): p-values should be concentrated near 0.</span>
+<span class="cm"># Overlay the BH rejection threshold line.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> statsmodels.stats.multitest <span class="ci">import</span> multipletests
+
+np.random.<span class="cf">seed</span>(<span class="cn">66</span>)
+
+m = <span class="cn">100</span>
+pi_0 = <span class="cn">0.80</span>
+n_null = <span class="cf">int</span>(m * pi_0)
+n_alt = m - n_null
+true_effect_size = <span class="cn">0.5</span>
+n_per_group = <span class="cn">30</span>
+n_sim = <span class="cn">5000</span>
+alpha = <span class="cn">0.05</span>
+
+methods = [&<span class="cm">#x27;bonferroni&#x27;, &#x27;fdr_bh&#x27;, &#x27;fdr_by&#x27;, &#x27;none&#x27;]</span>
+fwer = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}
+fdr = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}
+power = {m: <span class="cn">0</span> <span class="ck">for</span> m <span class="ck">in</span> methods}
+
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+    p_values = np.<span class="cf">zeros</span>(m)
+    truth = np.<span class="cf">zeros</span>(m, dtype=bool)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_null):
+        g1 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        g2 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        _, p_values[i] = stats.<span class="cf">ttest_ind</span>(g1, g2)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_null, m):
+        g1 = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+        g2 = np.random.<span class="cf">normal</span>(true_effect_size, <span class="cn">1</span>, n_per_group)
+        _, p_values[i] = stats.<span class="cf">ttest_ind</span>(g1, g2)
+        truth[i] = <span class="ck">True</span>
+    <span class="ck">for</span> method <span class="ck">in</span> methods:
+        <span class="ck">if</span> method == &<span class="cm">#x27;none&#x27;:</span>
+            rejected = p_values &lt; alpha
+        <span class="ck">else</span>:
+            rejected, _, _, _ = <span class="cf">multipletests</span>(p_values, alpha=alpha, method=method)
+        FP = np.<span class="cf">sum</span>(rejected &amp; ~truth)
+        TP = np.<span class="cf">sum</span>(rejected &amp; truth)
+        fwer[method] += <span class="cf">int</span>(FP &gt; <span class="cn">0</span>)
+        total_rejected = np.<span class="cf">sum</span>(rejected)
+        fdr[method] += (FP / total_rejected) <span class="ck">if</span> total_rejected &gt; <span class="cn">0</span> <span class="ck">else</span> <span class="cn">0</span>
+        power[method] += TP / n_alt
+
+<span class="cf">print</span>(f&quot;{&<span class="cm">#x27;Method&#x27;:&lt;15} {&#x27;FWER&#x27;:&gt;8} {&#x27;FDR&#x27;:&gt;8} {&#x27;Power&#x27;:&gt;8}&quot;)</span>
+<span class="cf">print</span>(<span class="cs">&quot;-&quot;</span> * <span class="cn">42</span>)
+<span class="ck">for</span> method <span class="ck">in</span> methods:
+    <span class="cf">print</span>(<span class="cs">f&quot;{method:&lt;15} {fwer[method]/n_sim:&gt;8.3f} {fdr[method]/n_sim:&gt;8.3f} {power[method]/n_sim:&gt;8.3f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">10</span>, <span class="cn">5</span>))
+x = np.<span class="cf">arange</span>(<span class="cf">len</span>(methods))
+w = <span class="cn">0.25</span>
+ax.<span class="cf">bar</span>(x-w, [fwer[m]/n_sim <span class="ck">for</span> m <span class="ck">in</span> methods], w, label=&<span class="cm">#x27;FWER&#x27;)</span>
+ax.<span class="cf">bar</span>(x, [fdr[m]/n_sim <span class="ck">for</span> m <span class="ck">in</span> methods], w, label=&<span class="cm">#x27;FDR&#x27;)</span>
+ax.<span class="cf">bar</span>(x+w, [power[m]/n_sim <span class="ck">for</span> m <span class="ck">in</span> methods], w, label=&<span class="cm">#x27;Power&#x27;)</span>
+ax.<span class="cf">set_xticks</span>(x); ax.<span class="cf">set_xticklabels</span>(methods)
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Multiple Testing Correction Comparison&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p26-5" onchange="up()"><label for="p26-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

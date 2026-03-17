@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 15: Logistic Regression — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t15" data-chapter="3">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase3.html" class="hero-breadcrumb">&larr; Ch. 3 — Regression Analysis</a>
+  <div class="hey">Topic 15 of 26</div>
+  <h1>Logistic Regression</h1>
+  <p>Log-odds · Sigmoid function · Odds ratios · Why not OLS for binary outcomes</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t15">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Logistic regression is the standard method for modelling binary outcomes — events that either happen or don't. Despite its name, it is a classification model. It is the foundation of many more complex classifiers and is directly connected to neural networks (a neural network with no hidden layers and a sigmoid output is logistic regression).</p>
+      <h4>The logistic (sigmoid) function</h4>
+      <p>\(\sigma(z) = \frac{1}{1 + e^{-z}}\)</p>
+      <p>This function maps any real number to the interval (0, 1), making it suitable as a probability. It is called the sigmoid because of its S-shape. The inverse of the sigmoid is the <strong>logit</strong> function:</p>
+      <p>\(\text{logit}(p) = \log\left(\frac{p}{1-p}\right)\)</p>
+      <h4>The model — log-odds form</h4>
+      <p>\(\log\left(\frac{p}{1-p}\right) = \beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p\)</p>
+      <p>The left-hand side is the <strong>log-odds</strong> (logit). The model says: the log-odds of the outcome is a linear function of the predictors. This is linear on the log-odds scale, but nonlinear on the probability scale.</p>
+      <h4>Odds, odds ratios, and log-odds</h4>
+      <ul>
+        <li><strong>Odds:</strong> \(\text{odds} = p/(1-p)\). If \(p = 0.75\), odds = 3 (three-to-one in favour).</li>
+        <li><strong>Odds ratio (OR):</strong> the multiplicative change in odds for a one-unit increase in a predictor: \(\text{OR} = e^{\hat{\beta}_j}\).</li>
+        <li><strong>Log-odds:</strong> \(\log(\text{odds})\). The coefficient \(\hat{\beta}_j\) is a log-odds change. Exponentiate to get the odds ratio.</li>
+      </ul>
+      <p>Interpretation of \(\hat{\beta}_j = 0.3\): a one-unit increase in \(x_j\) multiplies the odds by \(e^{0.3} \approx 1.35\) — a 35% increase in odds. Note this is a statement about odds, not probabilities. The change in probability depends on the baseline.</p>
+      <h4>Estimation: MLE, not OLS</h4>
+      <p>Logistic regression coefficients are estimated by <strong>maximum likelihood estimation</strong> (T17), not OLS. There is no closed-form solution — numerical optimisation (gradient descent or Newton-Raphson) is used. This is why <code>statsmodels</code> prints an "Optimization terminated successfully" message.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t15">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+      <div class="pt">Pass/Fail — Log-Odds to Probability</div>
+      <div class="px"><p>Model: \(\log\!\left(\dfrac{p}{1-p}\right)=-4+0.08\times\text{study\_hours}\). Find \(P(\text{pass})\) at 50 and 60 study hours.</p></div>
+      <div class="sts">
+        <div class="st"><span class="sn">50 hrs</span><div class="sb">\(\log(\text{odds})=-4+0.08(50)=0\) → \(p=1/(1+e^0)=0.500\)</div></div>
+        <div class="st"><span class="sn">60 hrs</span><div class="sb">\(\log(\text{odds})=-4+0.08(60)=0.8\) → \(p=1/(1+e^{-0.8})\approx 0.690\)</div></div>
+        <div class="st"><span class="sn">OR</span><div class="sb">Per additional study hour, odds multiply by \(e^{0.08}\approx 1.083\) — an 8.3% increase.</div></div>
+      </div>
+      <div class="cal ca-i"><span class="cai">&#128161;</span><div class="cat"><strong>Key distinction:</strong> OLS coefficient = additive change in y. Logistic coefficient = additive change in log-odds. Exponentiate to get the odds ratio. Probability change is non-linear — it depends on where you are on the sigmoid.</div></div>
+    </div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+      <div class="pt">Loan Default Model</div>
+      <div class="px"><p>Model: \(\log\!\left(\dfrac{p}{1-p}\right)=2-0.05\times\text{income}_{(\$000\text{s})}\). a) P(default) at $30k income? b) At $60k? c) Odds ratio for income?</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans ap">
+        <div class="al">a) \$30k: log-odds \(=2-1.5=0.5\) → \(p=1/(1+e^{-0.5})\approx 0.622\)</div>
+        <div class="al">b) \$60k: log-odds \(=2-3=-1\) → \(p=1/(1+e^1)\approx 0.269\)</div>
+        <div class="al">c) OR \(=e^{-0.05}\approx 0.951\). Each $1,000 income increase multiplies odds of default by 0.951 — a ~4.9% decrease.</div>
+        <div class="ar">62.2% and 26.9% default probability. Income is protective against default.</div>
+      </div>
+<div class="pb-check"><input type="checkbox" id="p15-1" onchange="up()"><label for="p15-1">done</label></div>
+    </div>
+    <div class="pb"><div class="bl lv">&#11045; Practice 2</div>
+      <div class="pt">Why Not OLS for Binary Outcomes?</div>
+      <div class="px"><p>Give three concrete reasons OLS is inappropriate for a binary outcome, and explain how logistic regression addresses each.</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans av">
+        <div class="al"><strong>1. Impossible predictions:</strong> OLS can predict below 0 or above 1. The sigmoid constrains output to (0,1).</div>
+        <div class="al"><strong>2. Heteroscedastic residuals:</strong> Var(\(Y\))=\(p(1-p)\) — not constant. OLS assumptions violated; logistic uses MLE.</div>
+        <div class="al"><strong>3. Non-linear relationship:</strong> The true relationship is S-shaped. A straight line fits poorly.</div>
+        <div class="ar">Logistic models log-odds (unbounded) as linear, then applies the sigmoid to recover probabilities. All three problems solved.</div>
+      </div>
+<div class="pb-check"><input type="checkbox" id="p15-2" onchange="up()"><label for="p15-2">done</label></div>
+    </div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+      <div class="pt">Fit Logistic Regression + Plot Sigmoid</div>
+      <div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+      <div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+np.random.seed(<span class="cn">99</span>); n=<span class="cn">300</span>
+hours=np.random.uniform(<span class="cn">0</span>,<span class="cn">100</span>,n)
+prob=<span class="cn">1</span>/(<span class="cn">1</span>+np.exp(-(-<span class="cn">4</span>+<span class="cn">0.08</span>*hours))); passed=np.random.binomial(<span class="cn">1</span>,prob)
+<span class="cm"># TODO: Fit sm.Logit(passed, sm.add_constant(hours)).fit(). Print summary.
+# Verify coefficients are close to intercept≈-4 and slope≈0.08.
+# Plot scatter (jittered) + fitted sigmoid curve over 0-100 hours.
+# Print predicted probability at 50 and 60 hours (expected: 0.500, 0.690).</span>
+logit=<span class="ct">???</span>; <span class="cf">print</span>(logit.summary())
+x_r=np.linspace(<span class="cn">0</span>,<span class="cn">100</span>,<span class="cn">300</span>); <span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">99</span>)
+n = <span class="cn">300</span>
+hours = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">100</span>, n)
+prob = <span class="cn">1</span> / (<span class="cn">1</span> + np.<span class="cf">exp</span>(-(-<span class="cn">4</span> + <span class="cn">0.08</span>*hours)))
+passed = np.random.<span class="cf">binomial</span>(<span class="cn">1</span>, prob)
+
+logit = sm.<span class="cf">Logit</span>(passed, sm.<span class="cf">add_constant</span>(hours)).<span class="cf">fit</span>(disp=<span class="cn">0</span>)
+<span class="cf">print</span>(logit.<span class="cf">summary</span>())
+
+x_r = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">100</span>, <span class="cn">300</span>)
+pred = logit.<span class="cf">predict</span>(sm.<span class="cf">add_constant</span>(x_r))
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+jitter = passed + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">0.02</span>, n)
+ax.<span class="cf">scatter</span>(hours, jitter, alpha=<span class="cn">0.3</span>, s=<span class="cn">10</span>)
+ax.<span class="cf">plot</span>(x_r, pred, &<span class="cm">#x27;r-&#x27;, linewidth=2)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Hours&#x27;); ax.set_ylabel(&#x27;P(pass)&#x27;)</span>
+ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Logistic Regression&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cf">print</span>(<span class="cs">f&quot;P(pass|50h) = {logit.predict([1, 50])[0]:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(pass|60h) = {logit.predict([1, 60])[0]:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p15-3" onchange="up()"><label for="p15-3">done</label></div>
+    </div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Decision Boundary in Two-Predictor Logistic Regression</div>
+<div class="px"><p>A logistic regression model uses study hours (\(x_1\)) and attendance rate (\(x_2\), as a percentage) to predict exam pass (\(Y=1\)):</p>
+$$\log\left(\frac{p}{1-p}\right) = -12 + 0.15x_1 + 0.08x_2$$
+<p>a) Find the decision boundary (the line in the \(x_1\)–\(x_2\) plane where \(\hat{p} = 0.5\)).<br>
+b) A student studies 30 hours and has 80% attendance. Find \(\hat{p}\).<br>
+c) How many additional study hours (holding attendance constant at 80%) would increase this student's probability to at least 0.75?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Decision boundary: log-odds = 0:
+$$0 = -12 + 0.15x_1 + 0.08x_2 \implies x_2 = \frac{12 - 0.15x_1}{0.08} = 150 - 1.875x_1$$</p>
+<p>This is a straight line in the \((x_1, x_2)\) space. Students above the line pass with probability > 0.5; below it, < 0.5.</p>
+<p><strong>b)</strong>
+$$\text{log-odds} = -12 + 0.15(30) + 0.08(80) = -12 + 4.5 + 6.4 = -1.1$$
+$$\hat{p} = \frac{1}{1+e^{1.1}} = \frac{1}{1+3.004} = \frac{1}{4.004} \approx 0.250$$</p>
+<p><strong>c)</strong> Need log-odds \(\geq \log(0.75/0.25) = \log 3 \approx 1.0986\).</p>
+<p>At \(x_2 = 80\): \(-12 + 0.15x_1 + 6.4 \geq 1.0986\)
+$$0.15x_1 \geq 6.699 \implies x_1 \geq 44.66 \approx 45 \text{ hours}$$</p>
+<p>The student currently studies 30 hours, so they need at least <strong>15 additional hours</strong> of study to reach 75% probability.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p15-4" onchange="up()"><label for="p15-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Logistic Regression from Scratch via Gradient Descent</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> LogisticRegression
+<span class="ci">from</span> sklearn.datasets <span class="ci">import</span> make_classification
+
+np.random.<span class="cf">seed</span>(<span class="cn">33</span>)
+
+<span class="cm"># Implement logistic regression via gradient descent.</span>
+<span class="cm"># The log-loss (binary cross-entropy) is:</span>
+<span class="cm">#   L(β) = -1/n Σ [yᵢ log(σ(xᵢᵀβ)) + (1-yᵢ) log(1-σ(xᵀβ))]</span>
+<span class="cm"># Gradient: ∇L = -1/n Xᵀ(y - ŷ) where ŷ = σ(Xβ)</span>
+<span class="cm"># Update: β ← β - η ∇L</span>
+
+<span class="cm"># Generate binary classification data</span>
+X, y = <span class="cf">make_classification</span>(n_samples=<span class="cn">300</span>, n_features=<span class="cn">2</span>, n_redundant=<span class="cn">0</span>,
+                            n_clusters_per_class=<span class="cn">1</span>, random_state=<span class="cn">33</span>)
+
+<span class="ck">def</span> <span class="cf">sigmoid</span>(z):
+    <span class="ck">return</span> <span class="cn">1</span> / (<span class="cn">1</span> + np.<span class="cf">exp</span>(-np.<span class="cf">clip</span>(z, -<span class="cn">500</span>, <span class="cn">500</span>)))
+
+<span class="ck">def</span> <span class="cf">log_loss</span>(y, y_hat):
+    eps = <span class="cn">1e-15</span>
+    y_hat = np.<span class="cf">clip</span>(y_hat, eps, <span class="cn">1</span>-eps)
+    <span class="ck">return</span> -np.<span class="cf">mean</span>(y * np.<span class="cf">log</span>(y_hat) + (<span class="cn">1</span>-y) * np.<span class="cf">log</span>(<span class="cn">1</span>-y_hat))
+
+<span class="cm"># TODO: Implement gradient descent logistic regression</span>
+<span class="ck">def</span> <span class="cf">fit_logistic_gd</span>(X, y, lr=<span class="cn">0.1</span>, n_iter=<span class="cn">1000</span>):
+    <span class="cs">&quot;&quot;&quot;
+    Returns: beta (p+1,), loss_history (n_iter,)
+    Initialise beta to zeros. Include intercept by prepending column of 1s to X.
+    At each iteration:
+    1. Compute y_hat = sigmoid(X @ beta)
+    2. Compute gradient = -1/n * X.T @ (y - y_hat)
+    3. Update beta -= lr * gradient
+    4. Record loss = log_loss(y, y_hat)
+    &quot;&quot;&quot;</span>
+    X_aug = np.<span class="cf">column_stack</span>([np.<span class="cf">ones</span>(<span class="cf">len</span>(X)), X])
+    n, p = X_aug.shape
+    beta = np.<span class="cf">zeros</span>(p)
+    loss_history = np.<span class="cf">zeros</span>(n_iter)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_iter):
+        <span class="cm"># TODO: fill in</span>
+        <span class="ct">???</span>
+    <span class="ck">return</span> beta, loss_history
+
+beta_gd, losses = <span class="cf">fit_logistic_gd</span>(X, y, lr=<span class="cn">0.1</span>, n_iter=<span class="cn">500</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;GD intercept: {beta_gd[0]:.3f}, coef: {beta_gd[1]:.3f}, {beta_gd[2]:.3f}&quot;</span>)
+
+<span class="cm"># Verify against sklearn</span>
+sk_model = <span class="cf">LogisticRegression</span>(C=<span class="cn">1e6</span>, solver=&<span class="cm">#x27;lbfgs&#x27;)  # C large → no regularisation</span>
+sk_model.<span class="cf">fit</span>(X, y)
+<span class="cf">print</span>(<span class="cs">f&quot;sklearn intercept: {sk_model.intercept_[0]:.3f}, coefs: {sk_model.coef_[0]}&quot;</span>)
+
+<span class="cm"># TODO: Plot the loss curve (should decrease and plateau). Mark convergence.</span>
+
+<span class="cm"># TODO: Implement Newton-Raphson (Newton&#x27;s method) for logistic regression.</span>
+<span class="cm"># Newton step: β ← β - H⁻¹ ∇L where H is the Hessian.</span>
+<span class="cm"># Hessian: H = 1/n Xᵀ diag(ŷ(1-ŷ)) X</span>
+<span class="cm"># Compare convergence speed: Newton-Raphson should converge in ~5-10 iterations</span>
+<span class="cm"># vs gradient descent&#x27;s 200-500 iterations.</span>
+
+<span class="cm"># TODO: Plot the decision boundary on the scatter plot of X coloured by y.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> LogisticRegression
+<span class="ci">from</span> sklearn.datasets <span class="ci">import</span> make_classification
+
+np.random.<span class="cf">seed</span>(<span class="cn">33</span>)
+
+X, y = <span class="cf">make_classification</span>(n_samples=<span class="cn">300</span>, n_features=<span class="cn">2</span>, n_redundant=<span class="cn">0</span>,
+                            n_clusters_per_class=<span class="cn">1</span>, random_state=<span class="cn">33</span>)
+
+<span class="ck">def</span> <span class="cf">sigmoid</span>(z):
+    <span class="ck">return</span> <span class="cn">1</span> / (<span class="cn">1</span> + np.<span class="cf">exp</span>(-np.<span class="cf">clip</span>(z, -<span class="cn">500</span>, <span class="cn">500</span>)))
+
+<span class="ck">def</span> <span class="cf">log_loss</span>(y, y_hat):
+    eps = <span class="cn">1e-15</span>
+    y_hat = np.<span class="cf">clip</span>(y_hat, eps, <span class="cn">1</span>-eps)
+    <span class="ck">return</span> -np.<span class="cf">mean</span>(y * np.<span class="cf">log</span>(y_hat) + (<span class="cn">1</span>-y) * np.<span class="cf">log</span>(<span class="cn">1</span>-y_hat))
+
+<span class="ck">def</span> <span class="cf">fit_logistic_gd</span>(X, y, lr=<span class="cn">0.1</span>, n_iter=<span class="cn">1000</span>):
+    X_aug = np.<span class="cf">column_stack</span>([np.<span class="cf">ones</span>(<span class="cf">len</span>(X)), X])
+    n, p = X_aug.shape
+    beta = np.<span class="cf">zeros</span>(p)
+    loss_history = np.<span class="cf">zeros</span>(n_iter)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_iter):
+        y_hat = <span class="cf">sigmoid</span>(X_aug @ beta)
+        gradient = -<span class="cn">1</span>/n * X_aug.T @ (y - y_hat)
+        beta -= lr * gradient
+        loss_history[i] = <span class="cf">log_loss</span>(y, y_hat)
+    <span class="ck">return</span> beta, loss_history
+
+beta_gd, losses = <span class="cf">fit_logistic_gd</span>(X, y, lr=<span class="cn">0.1</span>, n_iter=<span class="cn">500</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;GD intercept: {beta_gd[0]:.3f}, coef: {beta_gd[1]:.3f}, {beta_gd[2]:.3f}&quot;</span>)
+
+sk_model = <span class="cf">LogisticRegression</span>(C=<span class="cn">1e6</span>, solver=&<span class="cm">#x27;lbfgs&#x27;)</span>
+sk_model.<span class="cf">fit</span>(X, y)
+<span class="cf">print</span>(<span class="cs">f&quot;sklearn intercept: {sk_model.intercept_[0]:.3f}, coefs: {sk_model.coef_[0]}&quot;</span>)
+
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">12</span>, <span class="cn">5</span>))
+ax1.<span class="cf">plot</span>(losses)
+ax1.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Iteration&#x27;); ax1.set_ylabel(&#x27;Log Loss&#x27;)</span>
+ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Loss Curve&#x27;)</span>
+
+<span class="cm"># Decision boundary</span>
+xx = np.<span class="cf">linspace</span>(X[:,<span class="cn">0</span>].<span class="cf">min</span>()-<span class="cn">1</span>, X[:,<span class="cn">0</span>].<span class="cf">max</span>()+<span class="cn">1</span>, <span class="cn">200</span>)
+yy = -(beta_gd[<span class="cn">0</span>] + beta_gd[<span class="cn">1</span>]*xx) / beta_gd[<span class="cn">2</span>]
+ax2.<span class="cf">scatter</span>(X[y==<span class="cn">0</span>,<span class="cn">0</span>], X[y==<span class="cn">0</span>,<span class="cn">1</span>], alpha=<span class="cn">0.5</span>, label=&<span class="cm">#x27;Class 0&#x27;)</span>
+ax2.<span class="cf">scatter</span>(X[y==<span class="cn">1</span>,<span class="cn">0</span>], X[y==<span class="cn">1</span>,<span class="cn">1</span>], alpha=<span class="cn">0.5</span>, label=&<span class="cm">#x27;Class 1&#x27;)</span>
+ax2.<span class="cf">plot</span>(xx, yy, &<span class="cm">#x27;k-&#x27;, label=&#x27;Decision boundary&#x27;)</span>
+ax2.<span class="cf">set_xlim</span>(X[:,<span class="cn">0</span>].<span class="cf">min</span>()-<span class="cn">0.5</span>, X[:,<span class="cn">0</span>].<span class="cf">max</span>()+<span class="cn">0.5</span>)
+ax2.<span class="cf">set_ylim</span>(X[:,<span class="cn">1</span>].<span class="cf">min</span>()-<span class="cn">0.5</span>, X[:,<span class="cn">1</span>].<span class="cf">max</span>()+<span class="cn">0.5</span>)
+ax2.<span class="cf">legend</span>(); ax2.<span class="cf">set_title</span>(&<span class="cm">#x27;Decision Boundary&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p15-5" onchange="up()"><label for="p15-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

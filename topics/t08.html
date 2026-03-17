@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 08: Confidence Intervals — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t08" data-chapter="2">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase2.html" class="hero-breadcrumb">&larr; Ch. 2 — Inferential Statistics</a>
+  <div class="hey">Topic 08 of 26</div>
+  <h1>Confidence Intervals</h1>
+  <p>\(\bar x\pm t^*\cdot(s/\sqrt{n})\) · What a CI actually means · t vs z · Width vs confidence</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t08">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>A confidence interval (CI) gives a range of plausible values for a population parameter, based on sample data. It is one of the most used — and most misinterpreted — tools in statistics.</p>
+      <p>The CI does not tell you where the parameter probably is. It tells you about a procedure: if you repeated the sampling and CI construction many times, a 95% CI would contain the true parameter 95% of the time.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\bar{x} \pm t^* \cdot \dfrac{s}{\sqrt{n}}\) — the standard CI formula for a mean with unknown population SD.</li>
+        <li>\(t^*\) (or \(t_{\alpha/2, n-1}\)) — the critical value from the t-distribution. The subscript \(\alpha/2\) means you're splitting the 5% (for a 95% CI) equally between both tails.</li>
+        <li>\(z^*\) — the critical value from the standard normal. Used when \(n\) is large (typically \(n \geq 100\)) or when the population SD is known. For 95%: \(z^* = 1.96\). For 99%: \(z^* = 2.576\). For 90%: \(z^* = 1.645\).</li>
+        <li><strong>Margin of error</strong> = \(t^* \cdot s/\sqrt{n}\) — the half-width of the interval.</li>
+      </ul>
+      <h4>When to use t vs z</h4>
+      <ul>
+        <li>Unknown population SD and small sample (\(n < 100\)): use <strong>t-distribution</strong> with \(df = n - 1\).</li>
+        <li>Known population SD or large sample: use <strong>z (standard normal)</strong>.</li>
+        <li>In practice: use t almost always. With large n the t-distribution is essentially identical to normal anyway, so using t is never wrong.</li>
+      </ul>
+      <h4>The correct and incorrect interpretations</h4>
+      <ul>
+        <li>&#10060; "There is a 95% probability that the true mean is between 67.87 and 76.13."</li>
+        <li>&#9989; "This interval was constructed using a procedure that captures the true mean 95% of the time in repeated sampling."</li>
+      </ul>
+      <p>The distinction matters: the true mean is a fixed (if unknown) constant. It either is or isn't in any particular interval. The 95% is a property of the method, not of this specific interval.</p>
+      <h4>Why the t-distribution has heavier tails than normal</h4>
+      <p>The t-distribution accounts for the extra uncertainty from estimating \(\sigma\) with \(s\). With small samples, your estimate of spread is itself imprecise, so you need a wider interval to maintain the 95% coverage guarantee. As \(n \to \infty\), \(t_{n-1} \to \mathcal{N}(0,1)\).</p>
+    </div>
+  </details>
+
+<div class="topic" id="t08">
+    <div class="pb">
+      <div class="bl lw">&#9733; Example</div>
+<div class="pt">95% CI for Exam Scores</div>
+<div class="px"><p>Sample: \(n=25\), \(\bar x=72\), \(s=10\). Construct a 95% CI for the true mean.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">Unknown population SD, small n → t-distribution with \(df=24\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">Critical value: \(t^*_{24,0.025}=2.064\). SE \(=10/\sqrt{25}=2\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">CI: \(72\pm 2.064\times 2=72\pm 4.13\) → \(\mathbf{(67.87,\;76.13)}\)</div></div>
+</div>
+<div class="cal ca-w"><span class="cai">&#9888;</span><div class="cat"><strong>Critical misconception:</strong> A 95% CI does NOT mean "95% probability the true mean is in this interval." Correct: if we repeated this sampling 100 times, about 95 of the resulting intervals would contain the true mean.</div></div>
+    </div>
+    <div class="pb">
+      <div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">90% CI for Household Income</div>
+<div class="px"><p>Survey: \(n=100\), \(\bar x=\$52{,}000\), \(s=\$8{,}000\). a) Construct a 90% CI using \(z^*=1.645\). b) Interpret in plain English.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">SE \(=8000/\sqrt{100}=800\). CI \(=52000\pm 1.645\times 800=52000\pm 1316\).</div>
+  <div class="ar">(\$50,684, \$53,316). We are 90% confident the true population mean household income lies in this interval.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p08-1" onchange="up()"><label for="p08-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">&#11045; Practice 2</div>
+<div class="pt">Width Trade-offs: Confidence Level and Sample Size</div>
+<div class="px"><p>Using income example. a) 99% CI using \(z^*=2.576\)? b) Width if \(n=200\)? c) Why does halving the width require quadrupling \(n\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) \(52000\pm 2.576\times 800=52000\pm 2061=(\$49{,}939,\;\$54{,}061)\) — wider.</div>
+  <div class="al">b) \(n=200\): SE \(=8000/\sqrt{200}\approx 565.7\). 90% CI: \(52000\pm 930\) — narrower.</div>
+  <div class="ar">c) SE \(\propto 1/\sqrt{n}\). Halving SE requires \(4\times n\). This is the cost of precision in survey design.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p08-2" onchange="up()"><label for="p08-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Simulate 100 Confidence Intervals</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+np.random.seed(<span class="cn">42</span>); TRUE_MEAN,TRUE_STD,n=<span class="cn">50</span>,<span class="cn">12</span>,<span class="cn">36</span>
+lowers,uppers,contains=[],[],[]
+<span class="ck">for</span> _ <span class="ck">in</span> range(<span class="cn">100</span>):
+    sample=np.random.normal(TRUE_MEAN,TRUE_STD,n)
+    ci=stats.t.interval(<span class="cn">0.95</span>,df=n-<span class="cn">1</span>,loc=sample.mean(),scale=stats.sem(sample))
+    lowers.append(ci[<span class="cn">0</span>]); uppers.append(ci[<span class="cn">1</span>])
+    contains.append(<span class="ct">???</span>)  <span class="cm"># bool: does CI contain TRUE_MEAN?</span>
+<span class="cf">print</span>(<span class="cs">f"CIs containing true mean: {sum(contains)}/100"</span>)
+<span class="cm"># TODO: Plot all 100 CIs as horizontal lines.
+# Grey if they capture TRUE_MEAN, red if they miss. Vertical line at TRUE_MEAN.</span>
+<span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+TRUE_MEAN, TRUE_STD, n = <span class="cn">50</span>, <span class="cn">12</span>, <span class="cn">36</span>
+lowers, uppers, contains = [], [], []
+
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">100</span>):
+    sample = np.random.<span class="cf">normal</span>(TRUE_MEAN, TRUE_STD, n)
+    ci = stats.t.<span class="cf">interval</span>(<span class="cn">0.95</span>, df=n-<span class="cn">1</span>, loc=sample.<span class="cf">mean</span>(), scale=stats.<span class="cf">sem</span>(sample))
+    lowers.<span class="cf">append</span>(ci[<span class="cn">0</span>])
+    uppers.<span class="cf">append</span>(ci[<span class="cn">1</span>])
+    contains.<span class="cf">append</span>(ci[<span class="cn">0</span>] &lt;= TRUE_MEAN &lt;= ci[<span class="cn">1</span>])
+
+<span class="cf">print</span>(<span class="cs">f&quot;CIs containing true mean: {sum(contains)}/100&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">10</span>))
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">100</span>):
+    color = &<span class="cm">#x27;grey&#x27; if contains[i] else &#x27;red&#x27;</span>
+    ax.<span class="cf">hlines</span>(i, lowers[i], uppers[i], colors=color, linewidth=<span class="cn">1.5</span>)
+ax.<span class="cf">axvline</span>(TRUE_MEAN, color=&<span class="cm">#x27;blue&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;True mean={TRUE_MEAN}&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Value&#x27;); ax.set_ylabel(&#x27;CI index&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;100 Confidence Intervals&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p08-3" onchange="up()"><label for="p08-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Welch CI for a Difference in Means</div>
+<div class="px"><p>Two groups of patients are given different pain medications. Outcomes on a 0–100 scale:
+<ul>
+<li><strong>Group A</strong> (new drug): \(n_A = 16\), \(\bar{x}_A = 52\), \(s_A = 8\)</li>
+<li><strong>Group B</strong> (standard): \(n_B = 25\), \(\bar{x}_B = 58\), \(s_B = 10\)</li>
+</ul><br>
+Construct a <strong>95% confidence interval for \(\mu_B - \mu_A\)</strong> using Welch's method<br>
+(does <strong>not</strong> assume equal variances). State whether the interval includes zero<br>
+and interpret.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>Standard error of the difference:</strong>
+$$\text{SE} = \sqrt{\frac{s_A^2}{n_A} + \frac{s_B^2}{n_B}} = \sqrt{\frac{64}{16} + \frac{100}{25}} = \sqrt{4 + 4} = \sqrt{8} = 2\sqrt{2} \approx 2.828$$</p>
+<p><strong>Welch-Satterthwaite degrees of freedom:</strong>
+$$df = \frac{\left(\frac{s_A^2}{n_A} + \frac{s_B^2}{n_B}\right)^2}{\frac{(s_A^2/n_A)^2}{n_A-1} + \frac{(s_B^2/n_B)^2}{n_B-1}} = \frac{(4+4)^2}{\frac{16}{15} + \frac{16}{24}} = \frac{64}{1.0667 + 0.6667} = \frac{64}{1.7333} \approx 36.9$$</p>
+<p>Use \(df = 36\). Critical value: \(t^*_{36, 0.025} \approx 2.028\).</p>
+<p><strong>Confidence interval:</strong>
+$$(\bar{x}_B - \bar{x}_A) \pm t^* \times \text{SE} = (58-52) \pm 2.028 \times 2.828 = 6 \pm 5.74$$
+$$\mathbf{CI: (0.26,\ 11.74)}$$</p>
+<p>The interval does not include zero, providing 95% confidence that the standard drug (B) produces higher scores than the new drug (A). However, the lower bound of 0.26 is practically negligible — the effect may be statistically detectable but clinically marginal.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p08-4" onchange="up()"><label for="p08-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Bootstrap vs Analytic CI — When They Diverge</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">8</span>)
+
+<span class="cm"># For normal data, the analytic t-CI and bootstrap CI should agree.</span>
+<span class="cm"># For skewed data or small samples, they can differ substantially.</span>
+
+<span class="cm"># Generate three datasets that test the limits of the analytic CI:</span>
+
+<span class="cm"># Dataset 1: Normal, n=30 — analytic and bootstrap should agree closely</span>
+d1 = np.random.<span class="cf">normal</span>(<span class="cn">50</span>, <span class="cn">10</span>, <span class="cn">30</span>)
+
+<span class="cm"># Dataset 2: Log-normal, n=30 — analytic CI uses wrong distributional assumption</span>
+d2 = np.random.<span class="cf">lognormal</span>(mean=<span class="cn">3.5</span>, sigma=<span class="cn">0.8</span>, size=<span class="cn">30</span>)
+
+<span class="cm"># Dataset 3: Small n=8 from an exponential — both CLT assumption AND normality questionable</span>
+d3 = np.random.<span class="cf">exponential</span>(scale=<span class="cn">10</span>, size=<span class="cn">8</span>)
+
+<span class="ck">def</span> <span class="cf">analytic_ci</span>(data, alpha=<span class="cn">0.05</span>):
+    <span class="cs">&quot;&quot;&quot;Return (lower, upper) using t-distribution.&quot;&quot;&quot;</span>
+    n = <span class="cf">len</span>(data)
+    xbar = np.<span class="cf">mean</span>(data)
+    se = stats.<span class="cf">sem</span>(data)
+    t_crit = stats.t.<span class="cf">ppf</span>(<span class="cn">1</span> - alpha/<span class="cn">2</span>, df=n-<span class="cn">1</span>)
+    <span class="ck">return</span> xbar - t_crit*se, xbar + t_crit*se
+
+<span class="ck">def</span> <span class="cf">bootstrap_ci</span>(data, B=<span class="cn">5000</span>, alpha=<span class="cn">0.05</span>):
+    <span class="cs">&quot;&quot;&quot;Return (lower, upper) using percentile bootstrap.&quot;&quot;&quot;</span>
+    <span class="cm"># TODO: implement bootstrap CI for the mean</span>
+    <span class="cm"># Draw B resamples, compute mean each time, take alpha/2 and 1-alpha/2 percentiles</span>
+    <span class="ct">???</span>
+
+<span class="ck">def</span> <span class="cf">bca_ci</span>(data, B=<span class="cn">5000</span>, alpha=<span class="cn">0.05</span>):
+    <span class="cs">&quot;&quot;&quot;Bias-corrected and accelerated (BCa) bootstrap CI — more accurate than percentile.&quot;&quot;&quot;</span>
+    <span class="cm"># TODO: Implement BCa CI</span>
+    <span class="cm"># Step 1: Compute B bootstrap means</span>
+    <span class="cm"># Step 2: Bias correction z0 = norm.ppf(proportion of bootstrap means &lt; observed mean)</span>
+    <span class="cm"># Step 3: Acceleration a: use jackknife influence values</span>
+    <span class="cm">#         jackknife_means = array of leave-one-out means</span>
+    <span class="cm">#         influence = (n-1) * (mean(jackknife_means) - jackknife_means)</span>
+    <span class="cm">#         a = sum(influence^3) / (6 * sum(influence^2)^1.5)</span>
+    <span class="cm"># Step 4: Adjusted quantiles:</span>
+    <span class="cm">#         alpha1 = norm.cdf(z0 + (z0 + z_alpha/2)/(1 - a*(z0 + z_alpha/2)))</span>
+    <span class="cm">#         alpha2 = norm.cdf(z0 + (z0 + z_1-alpha/2)/(1 - a*(z0 + z_1-alpha/2)))</span>
+    <span class="cm"># Step 5: Return percentile(boot_means, 100*alpha1) and percentile(boot_means, 100*alpha2)</span>
+    <span class="ct">???</span>
+
+<span class="cm"># TODO: For each of the three datasets, compute and print:</span>
+<span class="cm"># 1. Sample mean, median, SD, skewness</span>
+<span class="cm"># 2. Analytic 95% CI (lower, upper, width)</span>
+<span class="cm"># 3. Percentile bootstrap 95% CI (lower, upper, width)</span>
+<span class="cm"># 4. BCa bootstrap 95% CI (lower, upper, width)</span>
+<span class="cm"># 5. True population mean (known from simulation parameters)</span>
+
+<span class="cm"># TODO: Coverage simulation — for dataset 2 (lognormal), run 1000 repetitions of n=30.</span>
+<span class="cm"># Check whether the analytic CI and BCa CI achieve 95% coverage of the true mean.</span>
+<span class="cm"># Expected: analytic CI will be under-covered (~88-92%), BCa will be closer to 95%.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">8</span>)
+
+d1 = np.random.<span class="cf">normal</span>(<span class="cn">50</span>, <span class="cn">10</span>, <span class="cn">30</span>)
+d2 = np.random.<span class="cf">lognormal</span>(mean=<span class="cn">3.5</span>, sigma=<span class="cn">0.8</span>, size=<span class="cn">30</span>)
+d3 = np.random.<span class="cf">exponential</span>(scale=<span class="cn">10</span>, size=<span class="cn">8</span>)
+
+<span class="ck">def</span> <span class="cf">analytic_ci</span>(data, alpha=<span class="cn">0.05</span>):
+    n = <span class="cf">len</span>(data)
+    xbar = np.<span class="cf">mean</span>(data)
+    se = stats.<span class="cf">sem</span>(data)
+    t_crit = stats.t.<span class="cf">ppf</span>(<span class="cn">1</span> - alpha/<span class="cn">2</span>, df=n-<span class="cn">1</span>)
+    <span class="ck">return</span> xbar - t_crit*se, xbar + t_crit*se
+
+<span class="ck">def</span> <span class="cf">bootstrap_ci</span>(data, B=<span class="cn">5000</span>, alpha=<span class="cn">0.05</span>):
+    boot_means = np.<span class="cf">array</span>([np.<span class="cf">mean</span>(np.random.<span class="cf">choice</span>(data, <span class="cf">len</span>(data), replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(B)])
+    <span class="ck">return</span> np.<span class="cf">percentile</span>(boot_means, [<span class="cn">100</span>*alpha/<span class="cn">2</span>, <span class="cn">100</span>*(<span class="cn">1</span>-alpha/<span class="cn">2</span>)])
+
+<span class="ck">def</span> <span class="cf">bca_ci</span>(data, B=<span class="cn">5000</span>, alpha=<span class="cn">0.05</span>):
+    n = <span class="cf">len</span>(data)
+    xbar = np.<span class="cf">mean</span>(data)
+    boot_means = np.<span class="cf">array</span>([np.<span class="cf">mean</span>(np.random.<span class="cf">choice</span>(data, n, replace=<span class="ck">True</span>)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(B)])
+    z0 = stats.norm.<span class="cf">ppf</span>(np.<span class="cf">mean</span>(boot_means &lt; xbar))
+    jack_means = np.<span class="cf">array</span>([np.<span class="cf">mean</span>(np.<span class="cf">delete</span>(data, i)) <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n)])
+    influence = (n - <span class="cn">1</span>) * (np.<span class="cf">mean</span>(jack_means) - jack_means)
+    a = np.<span class="cf">sum</span>(influence**<span class="cn">3</span>) / (<span class="cn">6</span> * np.<span class="cf">sum</span>(influence**<span class="cn">2</span>)**<span class="cn">1.5</span> + <span class="cn">1e-300</span>)
+    z_lo = stats.norm.<span class="cf">ppf</span>(alpha/<span class="cn">2</span>)
+    z_hi = stats.norm.<span class="cf">ppf</span>(<span class="cn">1</span> - alpha/<span class="cn">2</span>)
+    a1 = stats.norm.<span class="cf">cdf</span>(z0 + (z0 + z_lo) / (<span class="cn">1</span> - a*(z0 + z_lo)))
+    a2 = stats.norm.<span class="cf">cdf</span>(z0 + (z0 + z_hi) / (<span class="cn">1</span> - a*(z0 + z_hi)))
+    <span class="ck">return</span> np.<span class="cf">percentile</span>(boot_means, [<span class="cn">100</span>*a1, <span class="cn">100</span>*a2])
+
+<span class="ck">for</span> name, data, true_mean <span class="ck">in</span> [(<span class="cs">&quot;Normal&quot;</span>, d1, <span class="cn">50</span>), (<span class="cs">&quot;Lognormal&quot;</span>, d2, np.<span class="cf">exp</span>(<span class="cn">3.5</span>+<span class="cn">0.8</span>**<span class="cn">2</span>/<span class="cn">2</span>)), (<span class="cs">&quot;Exponential&quot;</span>, d3, <span class="cn">10</span>)]:
+    aci = <span class="cf">analytic_ci</span>(data)
+    bci = <span class="cf">bootstrap_ci</span>(data)
+    bca = <span class="cf">bca_ci</span>(data)
+    <span class="cf">print</span>(<span class="cs">f&quot;\n{name}: mean={np.mean(data):.2f}, skew={stats.skew(data):.2f}, true={true_mean:.2f}&quot;</span>)
+    <span class="cf">print</span>(<span class="cs">f&quot;  Analytic:  ({aci[0]:.2f}, {aci[1]:.2f}), width={aci[1]-aci[0]:.2f}&quot;</span>)
+    <span class="cf">print</span>(<span class="cs">f&quot;  Bootstrap: ({bci[0]:.2f}, {bci[1]:.2f}), width={bci[1]-bci[0]:.2f}&quot;</span>)
+    <span class="cf">print</span>(<span class="cs">f&quot;  BCa:       ({bca[0]:.2f}, {bca[1]:.2f}), width={bca[1]-bca[0]:.2f}&quot;</span>)
+
+<span class="cm"># Coverage simulation for lognormal</span>
+n_rep = <span class="cn">1000</span>
+cover_analytic, cover_bca = <span class="cn">0</span>, <span class="cn">0</span>
+true_mean_ln = np.<span class="cf">exp</span>(<span class="cn">3.5</span> + <span class="cn">0.8</span>**<span class="cn">2</span>/<span class="cn">2</span>)
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_rep):
+    s = np.random.<span class="cf">lognormal</span>(<span class="cn">3.5</span>, <span class="cn">0.8</span>, <span class="cn">30</span>)
+    a = <span class="cf">analytic_ci</span>(s)
+    b = <span class="cf">bca_ci</span>(s, B=<span class="cn">1000</span>)
+    cover_analytic += <span class="cf">int</span>(a[<span class="cn">0</span>] &lt;= true_mean_ln &lt;= a[<span class="cn">1</span>])
+    cover_bca += <span class="cf">int</span>(b[<span class="cn">0</span>] &lt;= true_mean_ln &lt;= b[<span class="cn">1</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;\nLognormal coverage (n=30, 1000 reps):&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  Analytic: {cover_analytic/n_rep:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;  BCa:      {cover_bca/n_rep:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p08-5" onchange="up()"><label for="p08-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 21: Monte Carlo Estimation — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t21" data-chapter="5">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase5.html" class="hero-breadcrumb">&larr; Ch. 5 — Simulation &amp; Computation</a>
+  <div class="hey">Topic 21 of 26</div>
+  <h1>Monte Carlo Estimation</h1>
+  <p>MC integration · Error \(\propto 1/\sqrt{n}\) · MC as estimating an expectation</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t21"><summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Monte Carlo methods use random sampling to solve problems that are analytically intractable — integrals that can't be computed in closed form, expectations under complex distributions, or quantities whose exact calculation would require too much computation. They are the engine behind Bayesian MCMC inference, simulation studies, financial risk modelling, and randomised algorithms.</p>
+      <p>The name comes from the Monte Carlo casino in Monaco — a reference to the use of chance as a computational tool.</p>
+      <h4>The fundamental identity</h4>
+      <p>Any integral can be written as an expectation:</p>
+      <p>\[\int_a^b f(x)\,dx = (b-a)\,E[f(X)], \quad X \sim \text{Uniform}(a,b)\]</p>
+      <p>And expectations are estimated by sample means (Law of Large Numbers):</p>
+      <p>\[E[f(X)] \approx \frac{1}{n} \sum_{i=1}^n f(x_i), \quad x_i \overset{iid}{\sim} p(x)\]</p>
+      <p>This is the core of all Monte Carlo integration: sample from a distribution, evaluate a function at those samples, and average.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\hat{I}_n = \frac{1}{n} \sum_{i=1}^n f(x_i)\) — the Monte Carlo estimator of \(\int f(x)\,dx\).</li>
+        <li>\(\text{SE}(\hat{I}_n) = \frac{\sigma_f}{\sqrt{n}}\) where \(\sigma_f = \text{SD}(f(X))\) — the standard error of the estimate.</li>
+        <li>The error is \(O(1/\sqrt{n})\) — to halve the error, quadruple the sample size.</li>
+      </ul>
+      <h4>The curse of dimensionality — why MC matters in high dimensions</h4>
+      <p>Grid-based numerical integration in \(d\) dimensions requires \(n^d\) evaluations for a grid of \(n\) points per dimension. In 10 dimensions with 10 grid points, that's \(10^{10}\) evaluations. MC requires the same number of samples regardless of dimension — the error is always \(O(1/\sqrt{n})\). This is why Monte Carlo is the only practical integration method for high-dimensional Bayesian posteriors.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t21">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+<div class="pt">Estimating \(\pi\) via Monte Carlo</div>
+<div class="px"><p>A unit square \([0,1]^2\) contains a quarter-circle \(x^2+y^2\leq 1\). Use Monte Carlo to estimate \(\pi\).</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(P(\text{inside})=\pi/4\). Estimate: \(\hat\pi=4\times m/n\) where \(m\) is count inside.</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Error rate:</strong> SE of \(\hat\pi\approx 1.642/\sqrt{n}\). With \(n=10{,}000\): SE \(\approx 0.0164\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Deeper idea:</strong> \(\int_a^b f(x)dx=(b-a)E[f(X)]\) for \(X\sim U(a,b)\). Any integral is an expectation — estimated by a sample mean. This is the foundation of all Monte Carlo integration.</div></div>
+</div></div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Monte Carlo Integration of \(\int_0^1 x^2\,dx\)</div>
+<div class="px"><p>a) Exact value? b) Express as \(E[f(X)]\). c) Describe the MC estimator. d) How many samples for SE \(\approx 0.01\)? Use \(\text{Var}(X^2)=E[X^4]-(E[X^2])^2=1/5-1/9=4/45\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) \([x^3/3]_0^1=1/3\approx 0.3333\)</div>
+  <div class="al">b) \(E[X^2]\) where \(X\sim U(0,1)\) — the density is 1 so \(E[f(X)]=\int_0^1 f(x)dx\).</div>
+  <div class="al">c) Draw \(x_1,\ldots,x_n\sim U(0,1)\). Compute \(\hat I=(1/n)\sum x_i^2\).</div>
+  <div class="al">d) \(\text{Var}(X^2)=4/45\approx 0.0889\). For SE\(=0.01\): \(n=0.0889/0.0001=889\).</div>
+  <div class="ar">Exact=1/3. Estimator = mean of x². Need ~889 samples for SE≈0.01.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p21-1" onchange="up()"><label for="p21-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">MC Error Convergence Rate</div>
+<div class="px"><p>With \(n=100\), error \(\approx 0.05\). a) Samples needed to reduce to \(\approx 0.01\)? b) To \(0.001\)? c) What does this tell you about MC for high-precision problems?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">Error \(\propto 1/\sqrt{n}\). To reduce by factor \(k\), multiply \(n\) by \(k^2\).</div>
+  <div class="al">a) Factor 5: \(n=100\times 25=2{,}500\). b) Factor 50: \(n=100\times 2500=250{,}000\).</div>
+  <div class="ar">Halving the error requires quadrupling n. MC is excellent for moderate precision in high dimensions (where analytic methods fail). It powers Bayesian MCMC because moderate precision is sufficient there.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p21-2" onchange="up()"><label for="p21-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Estimate \(\pi\) + Plot Convergence</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">0</span>); N=<span class="cn">50_000</span>
+x,y=np.random.uniform(<span class="cn">0</span>,<span class="cn">1</span>,N),np.random.uniform(<span class="cn">0</span>,<span class="cn">1</span>,N)
+inside=<span class="ct">???</span>  <span class="cm"># x**2 + y**2 &lt;= 1</span>
+pi_est=<span class="ct">???</span>  <span class="cm"># np.cumsum(inside)/np.arange(1,N+1)*4  — running estimate</span>
+<span class="cf">print</span>(<span class="cs">f"Final estimate: π≈{pi_est[-1]:.5f} | True: {np.pi:.5f}"</span>)
+<span class="cm"># TODO: Plot 1 — convergence of pi_est vs n (log x-axis). Reference line at π.
+# TODO: Plot 2 — scatter of first 2000 points coloured by inside/outside.</span>
+<span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+N = <span class="cn">50</span>_000
+
+x, y = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, N), np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, N)
+inside = x**<span class="cn">2</span> + y**<span class="cn">2</span> &lt;= <span class="cn">1</span>
+pi_est = np.<span class="cf">cumsum</span>(inside) / np.<span class="cf">arange</span>(<span class="cn">1</span>, N+<span class="cn">1</span>) * <span class="cn">4</span>
+<span class="cf">print</span>(<span class="cs">f&quot;Final estimate: π≈{pi_est[-1]:.5f} | True: {np.pi:.5f}&quot;</span>)
+
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">12</span>, <span class="cn">5</span>))
+ax1.<span class="cf">plot</span>(np.<span class="cf">arange</span>(<span class="cn">1</span>, N+<span class="cn">1</span>), pi_est)
+ax1.<span class="cf">axhline</span>(np.pi, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;π&#x27;)</span>
+ax1.<span class="cf">set_xscale</span>(&<span class="cm">#x27;log&#x27;); ax1.set_xlabel(&#x27;n&#x27;); ax1.set_ylabel(&#x27;π estimate&#x27;)</span>
+ax1.<span class="cf">legend</span>(); ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Convergence of π Estimate&#x27;)</span>
+
+n_show = <span class="cn">2000</span>
+ax2.<span class="cf">scatter</span>(x[:n_show][inside[:n_show]], y[:n_show][inside[:n_show]], s=<span class="cn">1</span>, c=&<span class="cm">#x27;blue&#x27;, alpha=0.5)</span>
+ax2.<span class="cf">scatter</span>(x[:n_show][~inside[:n_show]], y[:n_show][~inside[:n_show]], s=<span class="cn">1</span>, c=&<span class="cm">#x27;red&#x27;, alpha=0.5)</span>
+theta = np.<span class="cf">linspace</span>(<span class="cn">0</span>, np.pi/<span class="cn">2</span>, <span class="cn">100</span>)
+ax2.<span class="cf">plot</span>(np.<span class="cf">cos</span>(theta), np.<span class="cf">sin</span>(theta), &<span class="cm">#x27;k-&#x27;)</span>
+ax2.<span class="cf">set_aspect</span>(&<span class="cm">#x27;equal&#x27;); ax2.set_title(&#x27;Quarter Circle&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p21-3" onchange="up()"><label for="p21-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Importance Sampling for a Rare Event</div>
+<div class="px"><p>Using naive Monte Carlo to estimate \(P(Z > 3)\) for \(Z \sim \mathcal{N}(0,1)\)<br>
+requires millions of samples because the event is rare.</p>
+<p>a) What is the true value of \(P(Z > 3)\)?<br>
+b) Estimate the coefficient of variation (CV) of the naive estimator with<br>
+\(n = 10{,}000\) samples. The CV measures relative uncertainty: \(\text{CV} = \text{SE}/E[\hat{p}]\).<br>
+c) Use importance sampling with proposal \(q = \mathcal{N}(4, 1)\). Describe the<br>
+weight function and explain why this proposal is effective.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> \(P(Z > 3) = 1 - \Phi(3) \approx 0.001350\)</p>
+<p><strong>b)</strong> The naive estimator \(\hat{p} = \frac{1}{n}\sum \mathbf{1}(x_i > 3)\) for \(x_i \sim \mathcal{N}(0,1)\):
+$$\text{Var}(\hat{p}) = \frac{p(1-p)}{n} \approx \frac{0.001350 \times 0.99865}{10000} = \frac{0.001348}{10000} = 1.348 \times 10^{-7}$$
+$$\text{SE}(\hat{p}) \approx 3.67 \times 10^{-4}$$
+$$\text{CV} = \frac{3.67 \times 10^{-4}}{1.35 \times 10^{-3}} \approx 0.272 = 27.2\%$$</p>
+<p>A CV of 27% is poor — the estimate has substantial relative uncertainty even with 10,000 samples.</p>
+<p><strong>c)</strong> With proposal \(q = \mathcal{N}(4, 1)\), the importance weight for a sample \(x\) drawn from \(q\) is:
+$$w(x) = \frac{\phi(x; 0, 1)}{\phi(x; 4, 1)} = \exp\!\left(\frac{-(x-4)^2}{2} + \frac{x^2}{2}\right) = \exp(-4x + 8) = e^{8-4x}$$</p>
+<p>The IS estimator: \(\hat{p}_{\text{IS}} = \frac{1}{n}\sum_{x_i \sim q} \mathbf{1}(x_i > 3) \cdot w(x_i)\)</p>
+<p>This is effective because: (1) most samples from \(\mathcal{N}(4,1)\) fall in the region \(x > 3\), so almost every sample contributes information; (2) the weights are bounded and well-behaved in the region of interest. The IS estimator achieves the same accuracy as naive MC with orders of magnitude fewer samples.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p21-4" onchange="up()"><label for="p21-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">MCMC Metropolis-Hastings Sampler</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">31</span>)
+
+<span class="cm"># Implement the Metropolis-Hastings algorithm from scratch.</span>
+<span class="cm"># Goal: sample from a target distribution π(x) that we can evaluate up to</span>
+<span class="cm"># a normalising constant.</span>
+
+<span class="cm"># Target: a bimodal distribution (mixture of two Gaussians)</span>
+<span class="cm"># π(x) ∝ 0.4 * N(x; -3, 1) + 0.6 * N(x; 3, 1)</span>
+<span class="cm"># (Normalising constant is 1 since it&#x27;s already a valid mixture — but pretend we don&#x27;t know it)</span>
+
+<span class="ck">def</span> <span class="cf">log_target</span>(x):
+    <span class="cs">&quot;&quot;&quot;Unnormalised log density of the target mixture.&quot;&quot;&quot;</span>
+    c1 = <span class="cn">0.4</span> * stats.norm.<span class="cf">pdf</span>(x, -<span class="cn">3</span>, <span class="cn">1</span>)
+    c2 = <span class="cn">0.6</span> * stats.norm.<span class="cf">pdf</span>(x,  <span class="cn">3</span>, <span class="cn">1</span>)
+    <span class="ck">return</span> np.<span class="cf">log</span>(c1 + c2 + <span class="cn">1e-300</span>)  <span class="cm"># +eps for numerical stability</span>
+
+<span class="cm"># TODO: Implement MH sampler.</span>
+<span class="ck">def</span> <span class="cf">metropolis_hastings</span>(log_target, n_samples, proposal_sd, x0=<span class="cn">0.0</span>):
+    <span class="cs">&quot;&quot;&quot;
+    Metropolis-Hastings with Normal(x_current, proposal_sd²) proposal.
+    
+    Algorithm:
+    1. Start at x_current = x0
+    2. For each iteration:
+       a. Propose x_new ~ Normal(x_current, proposal_sd²)
+       b. Compute log acceptance ratio: log_alpha = log_target(x_new) - log_target(x_current)
+       c. Accept x_new with probability min(1, exp(log_alpha)):
+          draw u ~ Uniform(0,1); if log(u) &lt; log_alpha → accept, else reject (stay at x_current)
+    3. Return chain of n_samples values (including rejected stays)
+    &quot;&quot;&quot;</span>
+    chain = np.<span class="cf">zeros</span>(n_samples)
+    x_current = x0
+    n_accepted = <span class="cn">0</span>
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_samples):
+        x_proposed = x_current + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, proposal_sd)
+        log_alpha   = <span class="cf">log_target</span>(x_proposed) - <span class="cf">log_target</span>(x_current)
+        <span class="ck">if</span> np.<span class="cf">log</span>(np.random.<span class="cf">uniform</span>()) &lt; log_alpha:
+            x_current = x_proposed
+            n_accepted += <span class="cn">1</span>
+        chain[i] = x_current
+    <span class="ck">return</span> chain, n_accepted / n_samples
+
+<span class="cm"># TODO: Run the sampler for 3 different proposal SDs: 0.1, 1.0, 10.0</span>
+<span class="cm"># Use 50,000 samples, discard first 5,000 as burn-in.</span>
+<span class="cm"># For each run, print the acceptance rate.</span>
+<span class="cm"># Expected: SD=0.1 → very high acceptance (~99%) but slow mixing (proposals tiny)</span>
+<span class="cm">#           SD=1.0 → moderate acceptance (~50%) and good mixing</span>
+<span class="cm">#           SD=10.0 → very low acceptance (~3%) and poor mixing (proposals too large)</span>
+
+<span class="ck">for</span> sd <span class="ck">in</span> [<span class="cn">0.1</span>, <span class="cn">1.0</span>, <span class="cn">10.0</span>]:
+    chain, acc_rate = <span class="cf">metropolis_hastings</span>(log_target, <span class="cn">55000</span>, proposal_sd=sd)
+    chain = chain[<span class="cn">5000</span>:]  <span class="cm"># burn-in</span>
+    <span class="cf">print</span>(<span class="cs">f&quot;SD={sd:.1f}: acceptance={acc_rate:.3f}, mean={chain.mean():.3f}, &quot;</span>
+          f&quot;fraction <span class="ck">in</span> right mode (&gt;<span class="cn">0</span>): {(chain&gt;<span class="cn">0</span>).<span class="cf">mean</span>():.<span class="cn">3</span>f}&quot;)
+
+<span class="cm"># TODO: For the SD=1.0 chain:</span>
+<span class="cm"># 1. Plot the trace (chain values vs iteration) — should show mixing between modes</span>
+<span class="cm"># 2. Plot histogram vs true density</span>
+<span class="cm"># 3. Compute autocorrelation at lags 1, 5, 10, 50</span>
+<span class="cm"># 4. Compute effective sample size (ESS) = n / (1 + 2*sum(autocorrelations))</span>
+<span class="cm">#    Low ESS means the chain is not mixing well even if it &quot;looks&quot; like it is.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">31</span>)
+
+<span class="ck">def</span> <span class="cf">log_target</span>(x):
+    c1 = <span class="cn">0.4</span> * stats.norm.<span class="cf">pdf</span>(x, -<span class="cn">3</span>, <span class="cn">1</span>)
+    c2 = <span class="cn">0.6</span> * stats.norm.<span class="cf">pdf</span>(x, <span class="cn">3</span>, <span class="cn">1</span>)
+    <span class="ck">return</span> np.<span class="cf">log</span>(c1 + c2 + <span class="cn">1e-300</span>)
+
+<span class="ck">def</span> <span class="cf">metropolis_hastings</span>(log_target, n_samples, proposal_sd, x0=<span class="cn">0.0</span>):
+    chain = np.<span class="cf">zeros</span>(n_samples)
+    x_current = x0
+    n_accepted = <span class="cn">0</span>
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_samples):
+        x_proposed = x_current + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, proposal_sd)
+        log_alpha = <span class="cf">log_target</span>(x_proposed) - <span class="cf">log_target</span>(x_current)
+        <span class="ck">if</span> np.<span class="cf">log</span>(np.random.<span class="cf">uniform</span>()) &lt; log_alpha:
+            x_current = x_proposed
+            n_accepted += <span class="cn">1</span>
+        chain[i] = x_current
+    <span class="ck">return</span> chain, n_accepted / n_samples
+
+chains = {}
+<span class="ck">for</span> sd <span class="ck">in</span> [<span class="cn">0.1</span>, <span class="cn">1.0</span>, <span class="cn">10.0</span>]:
+    chain, acc_rate = <span class="cf">metropolis_hastings</span>(log_target, <span class="cn">55000</span>, proposal_sd=sd)
+    chain = chain[<span class="cn">5000</span>:]
+    chains[sd] = chain
+    <span class="cf">print</span>(<span class="cs">f&quot;SD={sd:.1f}: acceptance={acc_rate:.3f}, mean={chain.mean():.3f}, &quot;</span>
+          <span class="cs">f&quot;fraction in right mode (&gt;0): {(chain&gt;0).mean():.3f}&quot;</span>)
+
+<span class="cm"># Plots for SD=1.0</span>
+chain = chains[<span class="cn">1.0</span>]
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">2</span>, <span class="cn">1</span>, figsize=(<span class="cn">10</span>, <span class="cn">8</span>))
+ax1.<span class="cf">plot</span>(chain[:<span class="cn">2000</span>], linewidth=<span class="cn">0.5</span>)
+ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Trace Plot (SD=1.0)&#x27;); ax1.set_xlabel(&#x27;Iteration&#x27;)</span>
+
+x = np.<span class="cf">linspace</span>(-<span class="cn">8</span>, <span class="cn">8</span>, <span class="cn">300</span>)
+true_pdf = <span class="cn">0.4</span>*stats.norm.<span class="cf">pdf</span>(x, -<span class="cn">3</span>, <span class="cn">1</span>) + <span class="cn">0.6</span>*stats.norm.<span class="cf">pdf</span>(x, <span class="cn">3</span>, <span class="cn">1</span>)
+ax2.<span class="cf">hist</span>(chain, bins=<span class="cn">80</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.5</span>, label=&<span class="cm">#x27;MCMC samples&#x27;)</span>
+ax2.<span class="cf">plot</span>(x, true_pdf, &<span class="cm">#x27;r-&#x27;, label=&#x27;True density&#x27;)</span>
+ax2.<span class="cf">legend</span>(); ax2.<span class="cf">set_title</span>(&<span class="cm">#x27;Histogram vs True Density&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># Autocorrelation and ESS</span>
+<span class="ck">for</span> lag <span class="ck">in</span> [<span class="cn">1</span>, <span class="cn">5</span>, <span class="cn">10</span>, <span class="cn">50</span>]:
+    acf = np.<span class="cf">corrcoef</span>(chain[:-lag], chain[lag:])[<span class="cn">0</span>,<span class="cn">1</span>]
+    <span class="cf">print</span>(<span class="cs">f&quot;Autocorrelation lag {lag}: {acf:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p21-5" onchange="up()"><label for="p21-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

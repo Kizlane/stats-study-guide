@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 05: Expected Value &amp; Variance — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t05" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 05 of 26</div>
+  <h1>Random Variables, Expected Value &amp; Variance</h1>
+  <p>\(E[X]=\sum x_ip_i\) · \(\text{Var}(X)=E[X^2]-(E[X])^2\) · Binomial formulas</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t05">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>A random variable is a function that assigns a numerical value to each outcome in a sample space. Expected value and variance are the two most fundamental summaries of a random variable's distribution — they are the building blocks for everything from hypothesis testing to neural network loss functions.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(X, Y, Z\) — random variables (capital letters by convention).</li>
+        <li>\(x, y, z\) — specific values the random variable can take (lowercase).</li>
+        <li>\(E[X]\) or \(\mu_X\) — <strong>expected value</strong> (population mean) of \(X\).</li>
+        <li>\(\text{Var}(X)\) or \(\sigma_X^2\) — <strong>variance</strong> of \(X\).</li>
+        <li>\(\text{SD}(X)\) or \(\sigma_X\) — standard deviation of \(X\).</li>
+      </ul>
+      <h4>Expected value — the weighted average</h4>
+      <p>For a discrete random variable: \(E[X] = \sum_x x \cdot P(X = x)\). Think of it as: each possible value, weighted by how likely it is. If you repeated the random experiment many times, \(E[X]\) is the long-run average of what you'd observe (Law of Large Numbers).</p>
+      <h4>The computational formula for variance</h4>
+      <p>\(\text{Var}(X) = E[X^2] - (E[X])^2\). This is algebraically equivalent to \(E[(X - \mu)^2]\) but much easier to compute by hand. The steps are always: (1) find \(E[X]\), (2) find \(E[X^2]\) by applying the expectation formula to \(x^2\) instead of \(x\), (3) subtract.</p>
+      <h4>Key properties (linearity of expectation)</h4>
+      <p>These are used everywhere in statistics and probability:</p>
+      <ul>
+        <li>\(E[aX + b] = aE[X] + b\) for constants \(a, b\).</li>
+        <li>\(E[X + Y] = E[X] + E[Y]\) always — even if \(X\) and \(Y\) are dependent.</li>
+        <li>\(\text{Var}(aX + b) = a^2 \text{Var}(X)\) — constants inside shift the distribution (doesn't change spread) but scaling does.</li>
+        <li>\(\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y)\) <strong>only if</strong> \(X\) and \(Y\) are independent.</li>
+      </ul>
+      <h4>Why variance, not just standard deviation?</h4>
+      <p>Variance has nicer algebraic properties (the additivity above). Standard deviation is used for interpretation because it's in the same units as \(X\). You compute in variance, report in standard deviation.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t05">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Dice Game — E[X] and Var(X)</div>
+<div class="px"><p>Roll a fair die: win <strong>$3</strong> on a 6, win <strong>$1</strong> on 4 or 5, lose <strong>$2</strong> on 1, 2, or 3. Find \(E[X]\) and \(\text{Var}(X)\).</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(P(X=-2)=3/6\), \(P(X=1)=2/6\), \(P(X=3)=1/6\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(E[X]=\tfrac{3}{6}(-2)+\tfrac{2}{6}(1)+\tfrac{1}{6}(3)=\tfrac{-6+2+3}{6}=\tfrac{-1}{6}\approx -\$0.17\)</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">\(E[X^2]=\tfrac{3}{6}(4)+\tfrac{2}{6}(1)+\tfrac{1}{6}(9)=\tfrac{12+2+9}{6}=\tfrac{23}{6}\)</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb">\(\text{Var}(X)=\tfrac{23}{6}-\left(\tfrac{-1}{6}\right)^2=\tfrac{138}{36}-\tfrac{1}{36}=\tfrac{137}{36}\approx 3.806\)</div></div>
+</div></div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">Custom Distribution</div>
+<div class="px"><p>Variable \(Y\):</p>
+<table class="dt"><thead><tr><th>\(Y\)</th><td>0</td><td>2</td><td>5</td><td>10</td></tr></thead><tbody><tr><th>\(P(Y)\)</th><td>0.4</td><td>0.3</td><td>0.2</td><td>0.1</td></tr></tbody></table>
+<p style="margin-top:9px">Verify probabilities sum to 1. Calculate \(E[Y]\), \(\text{Var}(Y)\), and \(SD(Y)\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">Check: \(0.4+0.3+0.2+0.1=1.0\) ✓</div>
+  <div class="al">\(E[Y]=0(0.4)+2(0.3)+5(0.2)+10(0.1)=0+0.6+1.0+1.0=2.6\)</div>
+  <div class="al">\(E[Y^2]=0+1.2+5.0+10.0=16.2\). \(\text{Var}(Y)=16.2-(2.6)^2=16.2-6.76=9.44\)</div>
+  <div class="ar">E[Y]=2.6, Var(Y)=9.44, SD(Y)=√9.44≈3.07</div>
+</div><div class="pb-check"><input type="checkbox" id="p05-1" onchange="up()"><label for="p05-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">Coin Flips — Derive and Verify with Binomial Formulas</div>
+<div class="px"><p>Let \(X\) = number of heads in two fair coin flips. a) Write the full distribution. b) Calculate \(E[X]\) and \(\text{Var}(X)\). c) Verify using \(E[X]=np\) and \(\text{Var}(X)=np(1-p)\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">\(P(X=0)=1/4\), \(P(X=1)=1/2\), \(P(X=2)=1/4\)</div>
+  <div class="al">\(E[X]=0+1/2+1/2=1\). \(E[X^2]=0+1/2+1=3/2\). \(\text{Var}(X)=3/2-1=1/2\)</div>
+  <div class="al">Binomial check: \(n=2,p=0.5\) → \(E=2(0.5)=1\) ✓, \(\text{Var}=2(0.5)(0.5)=0.5\) ✓</div>
+  <div class="ar">E[X]=1, Var(X)=0.5, SD(X)=√0.5≈0.707</div>
+</div><div class="pb-check"><input type="checkbox" id="p05-2" onchange="up()"><label for="p05-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Simulate the Dice Game</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; np.random.seed(<span class="cn">42</span>); n=<span class="cn">200_000</span>
+rolls=np.random.randint(<span class="cn">1</span>,<span class="cn">7</span>,n)
+<span class="cm"># TODO: Map rolls → payoffs using np.select: {1,2,3}→-2, {4,5}→1, {6}→3</span>
+payoffs=<span class="ct">???</span>
+<span class="cm"># TODO: Print empirical E[X] and Var(X). Compare to -1/6≈-0.1667 and 137/36≈3.8056</span>
+<span class="cf">print</span>(<span class="cs">f"E[X]: {payoffs.mean():.4f} | Theory: {-1/6:.4f}"</span>)
+<span class="cf">print</span>(<span class="cs">f"Var:  {payoffs.var():.4f}  | Theory: {137/36:.4f}"</span>)
+<span class="cm"># TODO: Bar chart of payoffs. Mark E[X] with a vertical dashed line.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+n = <span class="cn">200</span>_000
+rolls = np.random.<span class="cf">randint</span>(<span class="cn">1</span>, <span class="cn">7</span>, n)
+
+payoffs = np.<span class="cf">select</span>(
+    [np.<span class="cf">isin</span>(rolls, [<span class="cn">1</span>,<span class="cn">2</span>,<span class="cn">3</span>]), np.<span class="cf">isin</span>(rolls, [<span class="cn">4</span>,<span class="cn">5</span>]), rolls == <span class="cn">6</span>],
+    [-<span class="cn">2</span>, <span class="cn">1</span>, <span class="cn">3</span>]
+)
+
+<span class="cf">print</span>(<span class="cs">f&quot;E[X]: {payoffs.mean():.4f} | Theory: {-1/6:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Var:  {payoffs.var():.4f}  | Theory: {137/36:.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">6</span>, <span class="cn">4</span>))
+vals, counts = np.<span class="cf">unique</span>(payoffs, return_counts=<span class="ck">True</span>)
+ax.<span class="cf">bar</span>(vals, counts / n, width=<span class="cn">0.5</span>, edgecolor=&<span class="cm">#x27;black&#x27;)</span>
+ax.<span class="cf">axvline</span>(payoffs.<span class="cf">mean</span>(), color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;E[X]={payoffs.mean():.4f}&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Payoff&#x27;); ax.set_ylabel(&#x27;Frequency&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Dice Game Payoffs&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p05-3" onchange="up()"><label for="p05-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Law of Total Expectation and Variance</div>
+<div class="px"><p>A random variable \(X\) is generated as follows: with probability 0.3,<br>
+draw from \(\text{Uniform}(0, 10)\); with probability 0.7, draw from<br>
+\(\text{Uniform}(5, 15)\).</p>
+<p>a) Find \(E[X]\) using the Law of Total Expectation.<br>
+b) Find \(\text{Var}(X)\) using the Law of Total Variance:<br>
+   \(\text{Var}(X) = E[\text{Var}(X|\text{type})] + \text{Var}(E[X|\text{type}])\).<br>
+c) A student naively computes \(\text{Var}(X) \approx 0.3(8.33) + 0.7(8.33) = 8.33\).<br>
+   What did they compute and what did they miss?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Let \(T\) = component type (T=1 or T=2). By the Law of Total Expectation:
+$$E[X] = E[X|T=1]P(T=1) + E[X|T=2]P(T=2) = 5(0.3) + 10(0.7) = 1.5 + 7.0 = 8.5$$</p>
+<p><strong>b)</strong> Law of Total Variance: \(\text{Var}(X) = E[\text{Var}(X|T)] + \text{Var}(E[X|T])\).</p>
+<p><strong>First term</strong> — average within-component variance. For Uniform\((a,b)\), variance \(= (b-a)^2/12\):
+$$\text{Var}(X|T=1) = 10^2/12 = 8.333, \quad \text{Var}(X|T=2) = 10^2/12 = 8.333$$
+$$E[\text{Var}(X|T)] = 0.3(8.333) + 0.7(8.333) = 8.333$$</p>
+<p><strong>Second term</strong> — variance of component means:
+$$E[X|T] \text{ takes value } 5 \text{ w.p. } 0.3, \text{ and } 10 \text{ w.p. } 0.7$$
+$$E[(E[X|T])^2] = 0.3(25) + 0.7(100) = 7.5 + 70 = 77.5$$
+$$\text{Var}(E[X|T]) = 77.5 - (8.5)^2 = 77.5 - 72.25 = 5.25$$</p>
+$$\text{Var}(X) = 8.333 + 5.25 = 13.583$$
+<p><strong>c)</strong> The student computed only \(E[\text{Var}(X|T)]\) — the average within-component variance. They omitted the between-component variance term (5.25): the additional spread arising from the fact that the two uniform components are centred at different locations (5 vs 10). Whenever data comes from a mixture, total variance = average within-group variance + variance of group means.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p05-4" onchange="up()"><label for="p05-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Variance of a Stopping Time (Random Walk)</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">99</span>)
+
+<span class="cm"># A gambler starts with $50 and bets $1 each round on a fair coin flip.</span>
+<span class="cm"># They stop when they reach $0 (ruin) or $100 (goal).</span>
+<span class="cm"># Let T = the number of rounds played (the stopping time).</span>
+
+<span class="cm"># For a simple symmetric random walk with absorbing barriers at 0 and N,</span>
+<span class="cm"># starting at position k, the expected stopping time is:</span>
+<span class="cm">#   E[T | start at k] = k(N - k)</span>
+<span class="cm"># With N=100 and k=50: E[T] = 50 × 50 = 2500 rounds.</span>
+
+<span class="cm"># The variance of T is harder to derive analytically.</span>
+<span class="cm"># We&#x27;ll compute it by simulation and verify E[T].</span>
+
+<span class="ck">def</span> <span class="cf">simulate_gambler</span>(start=<span class="cn">50</span>, goal=<span class="cn">100</span>, n_simulations=<span class="cn">50</span>_000):
+    <span class="cm"># TODO: Simulate the gambler&#x27;s ruin problem.</span>
+    <span class="cm"># Each trial: run the random walk until absorption, record T (stopping time).</span>
+    <span class="cm"># Return array of stopping times of length n_simulations.</span>
+    stopping_times = []
+    <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_simulations):
+        position = start
+        t = <span class="cn">0</span>
+        <span class="ck">while</span> <span class="cn">0</span> &lt; position &lt; goal:
+            position += np.random.<span class="cf">choice</span>([-<span class="cn">1</span>, <span class="cn">1</span>])
+            t += <span class="cn">1</span>
+        stopping_times.<span class="cf">append</span>(t)
+    <span class="ck">return</span> np.<span class="cf">array</span>(stopping_times)
+
+T = <span class="cf">simulate_gambler</span>()
+
+<span class="cm"># TODO: Compute and print:</span>
+<span class="cm"># 1. Empirical E[T] — compare to theoretical 2500</span>
+<span class="cm"># 2. Empirical Var(T) — no simple closed form; report the simulation estimate</span>
+<span class="cm"># 3. Empirical P(ruin before reaching $100) — theory: for fair game starting at k=50 with N=100, P(ruin) = 1 - k/N = 0.5</span>
+<span class="cm"># 4. Conditional E[T | ruin] vs E[T | success]</span>
+
+<span class="cm"># TODO: Plot a histogram of stopping times T (should be right-skewed).</span>
+<span class="cm"># Overlay a vertical line at E[T]=2500.</span>
+
+<span class="cm"># TODO: Now repeat for an unfair game: P(win $1) = 0.49, P(lose $1) = 0.51.</span>
+<span class="cm"># For the unfair game with p≠0.5, the theoretical ruin probability from k is:</span>
+<span class="cm">#   P(ruin | start k) = (q/p)^k - (q/p)^N) / (1 - (q/p)^N)  -- wait, correct formula:</span>
+<span class="cm">#   P(ruin) = [(q/p)^k - (q/p)^N] / [1 - (q/p)^N]   -- not right</span>
+<span class="cm"># Correct: P(reach N before 0 | start k) = [1-(q/p)^k] / [1-(q/p)^N]</span>
+<span class="cm"># With p=0.49, q=0.51, k=50, N=100:</span>
+<span class="cm">#   P(success) = [1-(51/49)^50] / [1-(51/49)^100]</span>
+<span class="cm"># Compute this and verify against simulation.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">99</span>)
+
+<span class="ck">def</span> <span class="cf">simulate_gambler</span>(start=<span class="cn">50</span>, goal=<span class="cn">100</span>, p_win=<span class="cn">0.5</span>, n_simulations=<span class="cn">50</span>_000):
+    stopping_times = []
+    outcomes = []
+    <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_simulations):
+        position = start
+        t = <span class="cn">0</span>
+        <span class="ck">while</span> <span class="cn">0</span> &lt; position &lt; goal:
+            position += <span class="cn">1</span> <span class="ck">if</span> np.random.<span class="cf">random</span>() &lt; p_win <span class="ck">else</span> -<span class="cn">1</span>
+            t += <span class="cn">1</span>
+        stopping_times.<span class="cf">append</span>(t)
+        outcomes.<span class="cf">append</span>(position == goal)
+    <span class="ck">return</span> np.<span class="cf">array</span>(stopping_times), np.<span class="cf">array</span>(outcomes)
+
+T, success = <span class="cf">simulate_gambler</span>()
+<span class="cf">print</span>(<span class="cs">f&quot;E[T]: {T.mean():.0f} | Theory: 2500&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Var(T): {T.var():.0f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(ruin): {1-success.mean():.4f} | Theory: 0.5000&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;E[T|ruin]: {T[~success].mean():.0f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;E[T|success]: {T[success].mean():.0f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">4</span>))
+ax.<span class="cf">hist</span>(T, bins=<span class="cn">80</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>)
+ax.<span class="cf">axvline</span>(<span class="cn">2500</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;E[T]=2500&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Stopping Time T&#x27;); ax.set_title(&#x27;Gambler\&#x27;s Ruin Stopping Times&#x27;)</span>
+ax.<span class="cf">legend</span>()
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># Unfair game: p=0.49</span>
+T_unfair, success_unfair = <span class="cf">simulate_gambler</span>(p_win=<span class="cn">0.49</span>)
+q, p = <span class="cn">0.51</span>, <span class="cn">0.49</span>
+p_success_theory = (<span class="cn">1</span> - (q/p)**<span class="cn">50</span>) / (<span class="cn">1</span> - (q/p)**<span class="cn">100</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;\nUnfair game (p=0.49):&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(success): {success_unfair.mean():.4f} | Theory: {p_success_theory:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;E[T]: {T_unfair.mean():.0f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p05-5" onchange="up()"><label for="p05-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

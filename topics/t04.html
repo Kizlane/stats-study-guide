@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 04: Key Distributions — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t04" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 04 of 26</div>
+  <h1>Key Distributions: Binomial, Poisson, Normal</h1>
+  <p>Binomial \(B(n,p)\) · Poisson \(\text{Pois}(\lambda)\) · Normal \(\mathcal{N}(\mu,\sigma^2)\) · Z-scores</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t04">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Probability distributions are the models we use for random phenomena. Rather than memorising formulas, the goal is to understand what physical process generates each distribution — then you can recognise which one applies to a new situation.</p>
+      <h4>The Binomial distribution</h4>
+      <ul>
+        <li><strong>When to use:</strong> Counting the number of successes in \(n\) independent trials, each with the same probability \(p\) of success.</li>
+        <li><strong>Parameters:</strong> \(n\) (number of trials), \(p\) (probability of success per trial).</li>
+        <li><strong>Notation:</strong> \(X \sim \text{Binomial}(n, p)\) or \(X \sim B(n, p)\).</li>
+        <li><strong>Mean and variance:</strong> \(E[X] = np\), \(\text{Var}(X) = np(1-p)\).</li>
+        <li><strong>Examples:</strong> Number of defective items in a batch; number of heads in coin flips; number of clicks in \(n\) ad impressions.</li>
+        <li><strong>PMF notation:</strong> \(P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}\). The term \(\binom{n}{k}\) is read "n choose k" and counts the number of ways to arrange \(k\) successes in \(n\) trials.</li>
+      </ul>
+      <h4>The Poisson distribution</h4>
+      <ul>
+        <li><strong>When to use:</strong> Counting the number of events in a fixed interval of time or space, when events occur independently at a constant average rate.</li>
+        <li><strong>Parameter:</strong> \(\lambda\) (lambda) — the average number of events per interval.</li>
+        <li><strong>Notation:</strong> \(X \sim \text{Poisson}(\lambda)\) or \(X \sim \text{Pois}(\lambda)\).</li>
+        <li><strong>Mean and variance:</strong> Both equal \(\lambda\). This is a key property — if your count data has variance much larger than its mean, Poisson is the wrong model (see overdispersion in T25).</li>
+        <li><strong>Examples:</strong> Emails received per hour; customer arrivals per minute; mutations per genome.</li>
+        <li><strong>PMF notation:</strong> \(P(X = k) = \dfrac{e^{-\lambda} \lambda^k}{k!}\).</li>
+      </ul>
+      <h4>The Normal distribution</h4>
+      <ul>
+        <li><strong>When to use:</strong> Continuous measurements that arise from many small additive effects. By the Central Limit Theorem, sample means are approximately Normal regardless of the underlying distribution.</li>
+        <li><strong>Parameters:</strong> \(\mu\) (mean), \(\sigma^2\) (variance).</li>
+        <li><strong>Notation:</strong> \(X \sim \mathcal{N}(\mu, \sigma^2)\). Note: some textbooks parameterise by \((\mu, \sigma)\), others by \((\mu, \sigma^2)\) — always check which convention is being used.</li>
+        <li><strong>The standard normal:</strong> \(Z \sim \mathcal{N}(0, 1)\). Any normal can be standardised: \(Z = (X - \mu)/\sigma\).</li>
+        <li><strong>The 68-95-99.7 rule:</strong> 68% of values fall within \(1\sigma\), 95% within \(2\sigma\), 99.7% within \(3\sigma\) of the mean.</li>
+      </ul>
+      <h4>Notation clarification: PMF vs PDF</h4>
+      <ul>
+        <li><strong>PMF</strong> (Probability Mass Function) — for discrete distributions (Binomial, Poisson). Gives the probability of each exact value: \(P(X = k)\).</li>
+        <li><strong>PDF</strong> (Probability Density Function) — for continuous distributions (Normal). Gives density, not probability. \(P(X = x) = 0\) for any exact value; probability only exists over intervals: \(P(a \leq X \leq b) = \int_a^b f(x)\,dx\).</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t04">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Binomial — Defective Items</div>
+<div class="px"><p>Factory: <strong>5%</strong> defective rate, sample of <strong>20 items</strong>. \(P(\text{exactly 2 defective})\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(X\sim\text{Binomial}(20,0.05)\). PMF: \(P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(\binom{20}{2}=190\). \((0.95)^{18}\approx 0.3972\).<br>\(P(X=2)=190\times 0.0025\times 0.3972\approx 0.189\)</div></div>
+</div></div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">Poisson — Call Centre</div>
+<div class="px"><p>Average <strong>3 calls per minute</strong>. \(P(\text{exactly 5 calls in one minute})\)? Use \(P(X=k)=e^{-\lambda}\lambda^k/k!\)</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(P(X=5)=e^{-3}\cdot 3^5/5!=0.04979\times 243/120\approx 0.1008\)</div>
+  <div class="ar">P(X=5) ≈ 0.101</div>
+</div><div class="pb-check"><input type="checkbox" id="p04-1" onchange="up()"><label for="p04-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">Normal — Heights and Z-Scores</div>
+<div class="px"><p>Heights: \(\mu=175\) cm, \(\sigma=7\) cm. \(P(\text{height}>185\text{ cm})\)? Standardise using \(Z=(X-\mu)/\sigma\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">\(Z=(185-175)/7=10/7\approx 1.43\)</div>
+  <div class="al">\(P(X>185)=1-\Phi(1.43)\approx 1-0.9236=0.0764\)</div>
+  <div class="ar">~7.6% of men are taller than 185 cm. The Z-score means 185 cm is 1.43 standard deviations above the mean.</div>
+</div><div class="pb-check"><input type="checkbox" id="p04-2" onchange="up()"><label for="p04-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Plot All Three Distributions</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+fig, axes = plt.subplots(<span class="cn">1</span>,<span class="cn">3</span>,figsize=(<span class="cn">15</span>,<span class="cn">4</span>))
+<span class="cm"># TODO 1: Binomial B(20,0.05) bar chart. Highlight k=2 in a different colour.
+# print stats.binom.pmf(2,20,0.05)  →  expected: 0.1887
+# TODO 2: Poisson(λ=3) bar chart for k=0..12. Highlight k=5.
+# print stats.poisson.pmf(5,3)  →  expected: 0.1008
+# TODO 3: N(175,7) smooth PDF. Shade P(X>185). Annotate the probability.
+# print 1-stats.norm.cdf(185,175,7)  →  expected: 0.0764</span>
+<span class="ct">???</span>
+plt.tight_layout(); plt.show()</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">3</span>, figsize=(<span class="cn">15</span>, <span class="cn">4</span>))
+
+<span class="cm"># Binomial B(20, 0.05)</span>
+k = np.<span class="cf">arange</span>(<span class="cn">0</span>, <span class="cn">21</span>)
+pmf = stats.binom.<span class="cf">pmf</span>(k, <span class="cn">20</span>, <span class="cn">0.05</span>)
+colors = [&<span class="cm">#x27;salmon&#x27; if ki == 2 else &#x27;steelblue&#x27; for ki in k]</span>
+axes[<span class="cn">0</span>].<span class="cf">bar</span>(k, pmf, color=colors)
+axes[<span class="cn">0</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Binomial(20, 0.05)&#x27;)</span>
+<span class="cf">print</span>(<span class="cs">f&quot;P(X=2) = {stats.binom.pmf(2, 20, 0.05):.4f}&quot;</span>)
+
+<span class="cm"># Poisson(λ=3)</span>
+k = np.<span class="cf">arange</span>(<span class="cn">0</span>, <span class="cn">13</span>)
+pmf = stats.poisson.<span class="cf">pmf</span>(k, <span class="cn">3</span>)
+colors = [&<span class="cm">#x27;salmon&#x27; if ki == 5 else &#x27;steelblue&#x27; for ki in k]</span>
+axes[<span class="cn">1</span>].<span class="cf">bar</span>(k, pmf, color=colors)
+axes[<span class="cn">1</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Poisson(λ=3)&#x27;)</span>
+<span class="cf">print</span>(<span class="cs">f&quot;P(X=5) = {stats.poisson.pmf(5, 3):.4f}&quot;</span>)
+
+<span class="cm"># Normal N(175, 7)</span>
+x = np.<span class="cf">linspace</span>(<span class="cn">150</span>, <span class="cn">200</span>, <span class="cn">500</span>)
+pdf = stats.norm.<span class="cf">pdf</span>(x, <span class="cn">175</span>, <span class="cn">7</span>)
+axes[<span class="cn">2</span>].<span class="cf">plot</span>(x, pdf, &<span class="cm">#x27;steelblue&#x27;)</span>
+axes[<span class="cn">2</span>].<span class="cf">fill_between</span>(x, pdf, where=(x &gt; <span class="cn">185</span>), color=&<span class="cm">#x27;salmon&#x27;, alpha=0.5)</span>
+p_above = <span class="cn">1</span> - stats.norm.<span class="cf">cdf</span>(<span class="cn">185</span>, <span class="cn">175</span>, <span class="cn">7</span>)
+axes[<span class="cn">2</span>].<span class="cf">annotate</span>(f&<span class="cm">#x27;P(X&gt;185)={p_above:.4f}&#x27;, xy=(187, 0.01), fontsize=10)</span>
+axes[<span class="cn">2</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Normal(175, 7)&#x27;)</span>
+<span class="cf">print</span>(<span class="cs">f&quot;P(X&gt;185) = {p_above:.4f}&quot;</span>)
+
+plt.<span class="cf">tight_layout</span>()
+plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p04-3" onchange="up()"><label for="p04-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Compound Poisson — Defective Batches</div>
+<div class="px"><p>A factory produces batches throughout the day. The number of batches follows<br>
+a Poisson distribution with rate \(\lambda = 4\) per day. Each batch,<br>
+independently, has probability \(p = 0.15\) of containing at least one<br>
+defective item.</p>
+<p>a) Let \(D\) = number of batches containing defectives per day. State the<br>
+distribution of \(D\). (Hint: use the law of total probability and a known<br>
+property of the Poisson distribution.)<br>
+b) Find \(P(D = 2)\).<br>
+c) Find \(P(D > 2)\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Let \(N \sim \text{Poisson}(4)\). Given \(N = n\), \(D|N=n \sim \text{Binomial}(n, 0.15)\).</p>
+<p>Key result: if \(N \sim \text{Poisson}(\lambda)\) and each event is independently "type D" with probability \(p\), then \(D \sim \text{Poisson}(\lambda p)\).</p>
+<p>Therefore \(D \sim \text{Poisson}(4 \times 0.15) = \text{Poisson}(0.6)\).</p>
+<p><strong>b)</strong>
+$$P(D=2) = \frac{e^{-0.6}(0.6)^2}{2!} = \frac{0.5488 \times 0.36}{2} = \frac{0.1976}{2} \approx 0.0988$$</p>
+<p><strong>c)</strong>
+$$P(D > 2) = 1 - P(D=0) - P(D=1) - P(D=2)$$
+$$P(D=0) = e^{-0.6} \approx 0.5488$$
+$$P(D=1) = e^{-0.6}(0.6) \approx 0.5488 \times 0.6 = 0.3293$$
+$$P(D > 2) = 1 - 0.5488 - 0.3293 - 0.0988 = 0.0231$$</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p04-4" onchange="up()"><label for="p04-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Fitting Distributions to Data using MLE and KS Test</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">15</span>)
+
+<span class="cm"># You receive a dataset of inter-arrival times (seconds) at a server.</span>
+<span class="cm"># Your job: determine which distribution best fits the data.</span>
+
+<span class="cm"># Generate the &quot;mystery&quot; data (student doesn&#x27;t know the generating process)</span>
+<span class="cm"># It&#x27;s actually a mixture: 60% from Exp(0.5), 40% from Exp(0.1)</span>
+data = np.<span class="cf">concatenate</span>([
+    np.random.<span class="cf">exponential</span>(scale=<span class="cn">2.0</span>, size=<span class="cn">600</span>),
+    np.random.<span class="cf">exponential</span>(scale=<span class="cn">10.0</span>, size=<span class="cn">400</span>)
+])
+np.random.<span class="cf">shuffle</span>(data)
+
+<span class="cm"># TODO: Fit the following candidate distributions using MLE (scipy .fit() method)</span>
+<span class="cm"># and evaluate goodness of fit using the Kolmogorov-Smirnov test:</span>
+<span class="cm"># 1. Exponential</span>
+<span class="cm"># 2. Gamma</span>
+<span class="cm"># 3. Log-normal</span>
+<span class="cm"># 4. Weibull (stats.weibull_min)</span>
+
+candidates = {
+    &<span class="cm">#x27;Exponential&#x27;: stats.expon,</span>
+    &<span class="cm">#x27;Gamma&#x27;:       stats.gamma,</span>
+    &<span class="cm">#x27;Log-normal&#x27;:  stats.lognorm,</span>
+    &<span class="cm">#x27;Weibull&#x27;:     stats.weibull_min,</span>
+}
+
+<span class="cm"># TODO: For each distribution:</span>
+<span class="cm"># 1. Fit using dist.fit(data) — returns (shape params..., loc, scale)</span>
+<span class="cm"># 2. Run stats.kstest(data, dist_name, fitted_params) — returns (KS statistic, p-value)</span>
+<span class="cm"># 3. Print: distribution name | fitted parameters | KS statistic | p-value</span>
+
+<span class="cm"># TODO: Plot the empirical histogram and overlay the PDF of each fitted distribution.</span>
+<span class="cm"># Which distribution has the highest p-value (best fit)?</span>
+<span class="cm"># Expected: none fit perfectly because the data is a mixture.</span>
+
+<span class="cm"># TODO: Now fit a 2-component exponential mixture using the EM algorithm.</span>
+<span class="cm"># Implement EM from scratch:</span>
+<span class="cm">#   E-step: compute responsibilities r_i = P(component k | x_i)</span>
+<span class="cm">#           r_i1 = π₁ * Exp(x_i; λ₁) / [π₁*Exp(x_i;λ₁) + π₂*Exp(x_i;λ₂)]</span>
+<span class="cm">#   M-step: update π_k, λ_k using weighted MLE:</span>
+<span class="cm">#           λ_k = sum(r_ik) / sum(r_ik * x_i)   [MLE for exponential rate]</span>
+<span class="cm">#           π_k = mean(r_ik)</span>
+<span class="cm"># Run for 50 iterations. Plot the converged mixture PDF vs the histogram.</span>
+<span class="cm"># Print the recovered parameters (should be close to true: π₁=0.6, λ₁=0.5, λ₂=0.1)</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">15</span>)
+
+data = np.<span class="cf">concatenate</span>([
+    np.random.<span class="cf">exponential</span>(scale=<span class="cn">2.0</span>, size=<span class="cn">600</span>),
+    np.random.<span class="cf">exponential</span>(scale=<span class="cn">10.0</span>, size=<span class="cn">400</span>)
+])
+np.random.<span class="cf">shuffle</span>(data)
+
+candidates = {
+    &<span class="cm">#x27;Exponential&#x27;: stats.expon,</span>
+    &<span class="cm">#x27;Gamma&#x27;:       stats.gamma,</span>
+    &<span class="cm">#x27;Log-normal&#x27;:  stats.lognorm,</span>
+    &<span class="cm">#x27;Weibull&#x27;:     stats.weibull_min,</span>
+}
+
+<span class="cf">print</span>(f&quot;{&<span class="cm">#x27;Distribution&#x27;:&lt;14} {&#x27;KS stat&#x27;:&gt;8} {&#x27;p-value&#x27;:&gt;8}&quot;)</span>
+<span class="cf">print</span>(<span class="cs">&quot;-&quot;</span> * <span class="cn">32</span>)
+fitted_params = {}
+<span class="ck">for</span> name, dist <span class="ck">in</span> candidates.<span class="cf">items</span>():
+    params = dist.<span class="cf">fit</span>(data)
+    fitted_params[name] = params
+    ks_stat, p_val = stats.<span class="cf">kstest</span>(data, dist.cdf, args=params)
+    <span class="cf">print</span>(<span class="cs">f&quot;{name:&lt;14} {ks_stat:&gt;8.4f} {p_val:&gt;8.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">10</span>, <span class="cn">5</span>))
+ax.<span class="cf">hist</span>(data, bins=<span class="cn">50</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.5</span>, label=&<span class="cm">#x27;Data&#x27;)</span>
+x = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cf">max</span>(data), <span class="cn">500</span>)
+<span class="ck">for</span> name, dist <span class="ck">in</span> candidates.<span class="cf">items</span>():
+    ax.<span class="cf">plot</span>(x, dist.<span class="cf">pdf</span>(x, *fitted_params[name]), label=name)
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Fitted Distributions&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># EM algorithm for 2-component exponential mixture</span>
+pi1, lam1, lam2 = <span class="cn">0.5</span>, <span class="cn">1.0</span>, <span class="cn">0.2</span>
+<span class="ck">for</span> iteration <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">50</span>):
+    pdf1 = lam1 * np.<span class="cf">exp</span>(-lam1 * data)
+    pdf2 = lam2 * np.<span class="cf">exp</span>(-lam2 * data)
+    r1 = pi1 * pdf1 / (pi1 * pdf1 + (<span class="cn">1</span> - pi1) * pdf2 + <span class="cn">1e-300</span>)
+    r2 = <span class="cn">1</span> - r1
+    pi1 = np.<span class="cf">mean</span>(r1)
+    lam1 = np.<span class="cf">sum</span>(r1) / np.<span class="cf">sum</span>(r1 * data)
+    lam2 = np.<span class="cf">sum</span>(r2) / np.<span class="cf">sum</span>(r2 * data)
+
+<span class="cf">print</span>(<span class="cs">f&quot;\nEM results: π₁={pi1:.3f}, λ₁={lam1:.3f}, λ₂={lam2:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;True:       π₁=0.600, λ₁=0.500, λ₂=0.100&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p04-5" onchange="up()"><label for="p04-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

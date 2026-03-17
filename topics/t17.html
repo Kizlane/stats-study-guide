@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 17: Maximum Likelihood Estimation — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-topic="t17" data-chapter="4">
+
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+
+<div class="hero">
+  <div class="hey"><a href="../chapters/phase4.html">&larr; Ch. 4 &mdash; Statistical Estimation</a></div>
+  <h1>Maximum Likelihood Estimation (MLE)</h1>
+  <p>Likelihood · Log-likelihood · Score equation · MLE underpins logistic regression, Poisson regression, and most statistical models</p>
+</div>
+<div class="cont">
+
+<div class="topic" id="t17">
+
+<details class="bg-panel" open id="bg-t17">
+<summary>Background</summary>
+<div class="bg-content">
+<h4>What this is and why it matters</h4>
+<p>MLE is the most widely used method for estimating the parameters of a statistical model. The idea: find the parameter values that make the observed data most probable. It is the engine behind logistic regression, Poisson regression, survival models, and a huge fraction of machine learning.</p>
+
+<h4>The likelihood function</h4>
+<p>Given data \(x_1, \ldots, x_n\) and a model with parameter \(\theta\), the <strong>likelihood function</strong> is:</p>
+<p>$$L(\theta) = \prod_{i=1}^n f(x_i \mid \theta)$$</p>
+<p>where \(f(x_i \mid \theta)\) is the probability (or density) of observation \(x_i\) under parameter \(\theta\). The product assumes independence.</p>
+<p>The likelihood is viewed as a function of \(\theta\) — you're asking: "for which value of \(\theta\) is this data most probable?"</p>
+
+<h4>Notation conventions</h4>
+<ul>
+<li>\(L(\theta)\) — the likelihood function.</li>
+<li>\(\ell(\theta) = \log L(\theta)\) — the <strong>log-likelihood</strong>. Used in practice because products become sums, which are easier to differentiate.</li>
+<li>\(\hat{\theta}_{\text{MLE}}\) — the MLE estimator: the value of \(\theta\) that maximises \(L(\theta)\) (equivalently, \(\ell(\theta)\)).</li>
+<li>The <strong>score function</strong>: \(\dfrac{d\ell}{d\theta}\). Setting this to zero gives the MLE.</li>
+</ul>
+
+<h4>Why log-likelihood?</h4>
+<p>The log is a monotone increasing function, so it doesn't change where the maximum is. But it transforms the product into a sum:</p>
+<p>$$\ell(\theta) = \sum_{i=1}^n \log f(x_i \mid \theta)$$</p>
+<p>Much easier to differentiate. Numerically, products of many small probabilities underflow to zero; log-likelihoods stay numerically stable.</p>
+
+<h4>MLE properties</h4>
+<ul>
+<li><strong>Consistency:</strong> As \(n \to \infty\), \(\hat{\theta}_{\text{MLE}} \to \theta_{\text{true}}\).</li>
+<li><strong>Asymptotic normality:</strong> For large \(n\), \(\hat{\theta}_{\text{MLE}} \approx \mathcal{N}(\theta_{\text{true}}, \mathcal{I}(\theta)^{-1})\) where \(\mathcal{I}\) is the Fisher information.</li>
+<li><strong>Invariance:</strong> If \(\hat{\theta}\) is the MLE of \(\theta\), then \(g(\hat{\theta})\) is the MLE of \(g(\theta)\).</li>
+<li><strong>Not always unbiased:</strong> As shown in the Normal variance example, MLE can be biased in finite samples.</li>
+</ul>
+</div>
+</details>
+
+<div class="pb"><span class="lb lw">★ Example</span><div class="pt">Binomial MLE — Coin Flips</div>
+<div class="px"><p>Observe <strong>7 heads in 10 flips</strong>. Derive the MLE for \(p\) from first principles.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Likelihood:</strong> \(L(p)=\binom{10}{7}p^7(1-p)^3\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Log-likelihood:</strong> \(\ell(p)=\text{const}+7\log p+3\log(1-p)\)</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Score:</strong> \(d\ell/dp=7/p-3/(1-p)=0\)</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Solve:</strong> \(7(1-p)=3p\Rightarrow\hat p=7/10=0.7\). In general: \(\hat p=k/n\). ✓</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">💡</span><div class="cat"><strong>Connection to models you already know:</strong> Logistic regression (T15), Poisson regression (T25), and Normal linear regression are all estimated by MLE. OLS is a special case of MLE under Gaussian errors. The same derivative-equals-zero logic applies every time.</div></div>
+</div>
+
+<div class="pb"><span class="lb lp">◎ Practice 1</span><div class="pt">Exponential MLE</div>
+<div class="px"><p>\(x_1,\ldots,x_n\overset{iid}{\sim}\text{Exp}(\lambda)\), \(f(x|\lambda)=\lambda e^{-\lambda x}\). Sample mean \(\bar x=2.5\). Derive \(\hat\lambda\) from first principles.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al"><strong>Likelihood:</strong> \(L(\lambda)=\lambda^n e^{-\lambda\sum x_i}\)</div>
+  <div class="al"><strong>Log-likelihood:</strong> \(\ell(\lambda)=n\log\lambda-\lambda\sum x_i\)</div>
+  <div class="al"><strong>Score:</strong> \(n/\lambda-\sum x_i=0\Rightarrow\hat\lambda=n/\sum x_i=1/\bar x=1/2.5=0.4\)</div>
+  <div class="ar">λ̂=0.4. The MLE rate is the reciprocal of the sample mean — intuitive since E[X]=1/λ.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p17-1" onchange="up()"><label for="p17-1">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lv">⬡ Practice 2</span><div class="pt">Normal MLE — The Biased Variance Estimator</div>
+<div class="px"><p>For \(X_i\sim\mathcal{N}(\mu,\sigma^2)\), the MLE of \(\sigma^2\) is \(\hat\sigma^2_{\text{MLE}}=\frac{1}{n}\sum(x_i-\bar x)^2\). a) Show it is biased: compute \(E[\hat\sigma^2_{\text{MLE}}]\). b) For \(n=10\), \(\sigma^2=9\), what is the bias? c) Why does \(s^2\) divide by \(n-1\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) \(E\!\left[\sum(x_i-\bar x)^2\right]=(n-1)\sigma^2\), so \(E[\hat\sigma^2_{\text{MLE}}]=\dfrac{(n-1)\sigma^2}{n}\neq\sigma^2\). Bias \(=-\sigma^2/n\).</div>
+  <div class="al">b) Bias \(=-9/10=-0.9\). The MLE systematically underestimates by 0.9.</div>
+  <div class="ar">c) Bessel's correction: dividing by n−1 gives E[s²]=σ². Intuition: x̄ is estimated from the same data — the n deviations (xᵢ−x̄) are constrained to sum to zero, leaving only n−1 free.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p17-2" onchange="up()"><label for="p17-2">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lc">⌨ Python Challenge</span><div class="pt">Plot Log-Likelihood + Demonstrate MLE Bias</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> scipy.optimize <span class="ci">import</span> minimize_scalar
+k,n=<span class="cn">7</span>,<span class="cn">10</span>
+<span class="ck">def</span> <span class="cf">ll</span>(p):
+    <span class="ck">if</span> p&lt;=<span class="cn">0</span> <span class="ck">or</span> p&gt;=<span class="cn">1</span>: <span class="ck">return</span> -np.inf
+    <span class="ck">return</span> <span class="ct">???</span>  <span class="cm"># k*log(p)+(n-k)*log(1-p)</span>
+p_mle=minimize_scalar(<span class="ck">lambda</span> p: -ll(p),bounds=(<span class="cn">0.01</span>,<span class="cn">0.99</span>),method=<span class="cs">'bounded'</span>).x
+<span class="cf">print</span>(<span class="cs">f"Numerical MLE: {p_mle:.4f} | Analytical: {k/n:.4f}"</span>)  <span class="cm"># expected: 0.7000</span>
+<span class="cm"># TODO: Plot log-likelihood curve over [0.01,0.99]. Mark p̂=0.7 with dashed line.</span>
+<span class="ct">???</span>
+<span class="cm"># BONUS: Show MLE bias — simulate 10000 samples of n=10 from N(0,σ²=9)
+# E[σ̂²_MLE] ≈ 8.1 and E[s²] ≈ 9.0</span>
+np.random.seed(<span class="cn">0</span>); mle_v,s2v=[],[]
+<span class="ck">for</span> _ <span class="ck">in</span> range(<span class="cn">10000</span>):
+    s=np.random.normal(<span class="cn">0</span>,<span class="cn">3</span>,<span class="cn">10</span>)
+    mle_v.append(np.var(s,ddof=<span class="cn">0</span>)); s2v.append(np.var(s,ddof=<span class="cn">1</span>))
+<span class="cf">print</span>(<span class="cs">f"E[σ̂²_MLE]≈{np.mean(mle_v):.3f} (theory:8.1)  E[s²]≈{np.mean(s2v):.3f} (theory:9.0)"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> scipy.optimize <span class="ci">import</span> minimize_scalar
+
+k, n = <span class="cn">7</span>, <span class="cn">10</span>
+
+<span class="ck">def</span> <span class="cf">ll</span>(p):
+    <span class="ck">if</span> p &lt;= <span class="cn">0</span> <span class="ck">or</span> p &gt;= <span class="cn">1</span>:
+        <span class="ck">return</span> -np.inf
+    <span class="ck">return</span> k*np.<span class="cf">log</span>(p) + (n-k)*np.<span class="cf">log</span>(<span class="cn">1</span>-p)
+
+p_mle = <span class="cf">minimize_scalar</span>(<span class="ck">lambda</span> p: -<span class="cf">ll</span>(p), bounds=(<span class="cn">0.01</span>, <span class="cn">0.99</span>), method=&<span class="cm">#x27;bounded&#x27;).x</span>
+<span class="cf">print</span>(<span class="cs">f&quot;Numerical MLE: {p_mle:.4f} | Analytical: {k/n:.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">4</span>))
+ps = np.<span class="cf">linspace</span>(<span class="cn">0.01</span>, <span class="cn">0.99</span>, <span class="cn">300</span>)
+ax.<span class="cf">plot</span>(ps, [<span class="cf">ll</span>(p) <span class="ck">for</span> p <span class="ck">in</span> ps])
+ax.<span class="cf">axvline</span>(p_mle, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;p̂={p_mle:.2f}&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;p&#x27;); ax.set_ylabel(&#x27;log-likelihood&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Log-Likelihood for Binomial&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># MLE bias demo</span>
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+mle_v, s2v = [], []
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">10000</span>):
+    s = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">3</span>, <span class="cn">10</span>)
+    mle_v.<span class="cf">append</span>(np.<span class="cf">var</span>(s, ddof=<span class="cn">0</span>))
+    s2v.<span class="cf">append</span>(np.<span class="cf">var</span>(s, ddof=<span class="cn">1</span>))
+<span class="cf">print</span>(<span class="cs">f&quot;E[σ̂²_MLE]≈{np.mean(mle_v):.3f} (theory:8.1)  E[s²]≈{np.mean(s2v):.3f} (theory:9.0)&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p17-3" onchange="up()"><label for="p17-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">MLE for a Uniform Distribution — A Non-Differentiable Case</div>
+<div class="px"><p>Suppose \(X_1, \ldots, X_n \overset{iid}{\sim} \text{Uniform}(0, \theta)\) where \(\theta > 0\) is unknown.</p>
+<p>a) Write the likelihood function \(L(\theta)\). Why can the standard "set derivative to zero" approach not be used here?<br>
+b) Show that the MLE is \(\hat{\theta}_{\text{MLE}} = X_{(n)} = \max(x_1, \ldots, x_n)\).<br>
+c) Show this estimator is <strong>biased</strong>: \(E[X_{(n)}] = \frac{n\theta}{n+1}\). Compute the bias and propose an unbiased estimator.<br>
+d) For data \([1.2, 3.7, 2.1, 4.8, 3.3]\), compute \(\hat{\theta}_{\text{MLE}}\) and the unbiased estimate.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> The likelihood:
+$$L(\theta) = \prod_{i=1}^n f(x_i|\theta) = \prod_{i=1}^n \frac{1}{\theta} \cdot \mathbf{1}(x_i \leq \theta) = \frac{1}{\theta^n} \cdot \mathbf{1}(\theta \geq X_{(n)})$$</p>
+<p>This function is not differentiable with respect to \(\theta\) — it has a hard constraint (the indicator function) that makes the likelihood zero for \(\theta < X_{(n)}\). Standard calculus methods fail because the boundary of the support depends on the parameter.</p>
+<p><strong>b)</strong> For \(\theta \geq X_{(n)}\): \(L(\theta) = 1/\theta^n\), which is a decreasing function. Therefore \(L(\theta)\) is maximised at the smallest valid value of \(\theta\): \(\hat{\theta}_{\text{MLE}} = X_{(n)}\).</p>
+<p><strong>c)</strong> The CDF of the maximum order statistic \(X_{(n)}\):
+$$F_{X_{(n)}}(t) = P(\text{all } X_i \leq t) = \left(\frac{t}{\theta}\right)^n \text{ for } 0 \leq t \leq \theta$$</p>
+<p>PDF: \(f_{X_{(n)}}(t) = \dfrac{n t^{n-1}}{\theta^n}\)</p>
+$$E[X_{(n)}] = \int_0^\theta t \cdot \frac{nt^{n-1}}{\theta^n}\,dt = \frac{n}{\theta^n}\int_0^\theta t^n\,dt = \frac{n}{\theta^n} \cdot \frac{\theta^{n+1}}{n+1} = \frac{n\theta}{n+1}$$
+<p>Bias \(= \dfrac{n\theta}{n+1} - \theta = -\dfrac{\theta}{n+1}\). The MLE underestimates \(\theta\).</p>
+<p>Unbiased estimator: \(\hat{\theta}_{\text{unbiased}} = \dfrac{n+1}{n} X_{(n)}\)</p>
+<p><strong>d)</strong> Data: \([1.2, 3.7, 2.1, 4.8, 3.3]\), so \(n = 5\), \(X_{(5)} = 4.8\).
+$$\hat{\theta}_{\text{MLE}} = 4.8, \quad \hat{\theta}_{\text{unbiased}} = \frac{6}{5} \times 4.8 = 5.76$$</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p17-4" onchange="up()"><label for="p17-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Profile Likelihood and Confidence Regions</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> scipy.optimize <span class="ci">as</span> opt
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">22</span>)
+
+<span class="cm"># For a Normal distribution N(μ, σ²), both parameters are unknown.</span>
+<span class="cm"># The joint MLE: μ̂ = x̄, σ̂² = (1/n)Σ(xᵢ-x̄)²</span>
+<span class="cm"># But we can also profile out σ to get a CI for μ alone,</span>
+<span class="cm"># and profile out μ to get a CI for σ alone.</span>
+
+<span class="cm"># Profile likelihood for μ: L_p(μ) = max_{σ} L(μ, σ)</span>
+<span class="cm"># This yields the same CI as the t-distribution (for moderate n).</span>
+
+n = <span class="cn">30</span>
+true_mu, true_sigma = <span class="cn">10.0</span>, <span class="cn">3.0</span>
+data = np.random.<span class="cf">normal</span>(true_mu, true_sigma, n)
+
+<span class="cm"># Full log-likelihood for Normal</span>
+<span class="ck">def</span> <span class="cf">log_lik_normal</span>(params, data):
+    mu, log_sigma = params[<span class="cn">0</span>], params[<span class="cn">1</span>]
+    sigma = np.<span class="cf">exp</span>(log_sigma)  <span class="cm"># use log parameterisation to enforce positivity</span>
+    <span class="ck">return</span> np.<span class="cf">sum</span>(stats.norm.<span class="cf">logpdf</span>(data, mu, sigma))
+
+<span class="cm"># Joint MLE</span>
+result = opt.<span class="cf">minimize</span>(<span class="ck">lambda</span> p: -<span class="cf">log_lik_normal</span>(p, data),
+                      x0=[data.<span class="cf">mean</span>(), np.<span class="cf">log</span>(data.<span class="cf">std</span>())],
+                      method=&<span class="cm">#x27;Nelder-Mead&#x27;)</span>
+mu_hat    = result.x[<span class="cn">0</span>]
+sigma_hat = np.<span class="cf">exp</span>(result.x[<span class="cn">1</span>])
+ll_max    = -result.fun
+<span class="cf">print</span>(<span class="cs">f&quot;MLE: μ={mu_hat:.3f}, σ={sigma_hat:.3f}, log-L={ll_max:.3f}&quot;</span>)
+
+<span class="cm"># TODO: Compute the profile log-likelihood for μ.</span>
+<span class="cm"># For each candidate μ value in a grid, maximise log-L over σ.</span>
+<span class="cm"># L_p(μ) = max_{σ &gt; 0} Σ log f(xᵢ; μ, σ)</span>
+<span class="cm"># For Normal, the max over σ is achieved at σ̂(μ) = sqrt(mean((xᵢ-μ)²))</span>
+
+mu_grid = np.<span class="cf">linspace</span>(mu_hat - <span class="cn">3</span>, mu_hat + <span class="cn">3</span>, <span class="cn">200</span>)
+profile_ll = np.<span class="cf">zeros</span>(<span class="cf">len</span>(mu_grid))
+
+<span class="ck">for</span> i, mu_val <span class="ck">in</span> <span class="cf">enumerate</span>(mu_grid):
+    sigma_opt = np.<span class="cf">sqrt</span>(np.<span class="cf">mean</span>((data - mu_val)**<span class="cn">2</span>))  <span class="cm"># profile σ</span>
+    profile_ll[i] = np.<span class="cf">sum</span>(stats.norm.<span class="cf">logpdf</span>(data, mu_val, sigma_opt))
+
+<span class="cm"># TODO: Compute 95% profile likelihood CI for μ.</span>
+<span class="cm"># By Wilks&#x27; theorem: 2*(L_max - L_p(μ)) ~ χ²(1) for testing H0: μ = μ_true</span>
+<span class="cm"># 95% CI: all μ where 2*(ll_max - L_p(μ)) ≤ χ²_{0.95}(1) = 3.841</span>
+chi2_cutoff = stats.chi2.<span class="cf">ppf</span>(<span class="cn">0.95</span>, df=<span class="cn">1</span>) / <span class="cn">2</span>
+ll_cutoff = ll_max - chi2_cutoff
+ci_profile = mu_grid[(profile_ll &gt;= ll_cutoff)]
+<span class="cf">print</span>(<span class="cs">f&quot;Profile likelihood 95% CI for μ: ({ci_profile[0]:.3f}, {ci_profile[-1]:.3f})&quot;</span>)
+
+<span class="cm"># Compare to analytic t-based CI</span>
+t_ci = stats.t.<span class="cf">interval</span>(<span class="cn">0.95</span>, df=n-<span class="cn">1</span>, loc=data.<span class="cf">mean</span>(), scale=stats.<span class="cf">sem</span>(data))
+<span class="cf">print</span>(<span class="cs">f&quot;t-based 95% CI for μ:             ({t_ci[0]:.3f}, {t_ci[1]:.3f})&quot;</span>)
+<span class="cm"># They should be very similar for this sample size.</span>
+
+<span class="cm"># TODO: Plot the profile log-likelihood curve vs μ.</span>
+<span class="cm"># Draw a horizontal line at the cutoff (ll_max - 1.921).</span>
+<span class="cm"># Mark the CI bounds and the MLE.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> scipy.optimize <span class="ci">as</span> opt
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">22</span>)
+
+n = <span class="cn">30</span>
+true_mu, true_sigma = <span class="cn">10.0</span>, <span class="cn">3.0</span>
+data = np.random.<span class="cf">normal</span>(true_mu, true_sigma, n)
+
+<span class="ck">def</span> <span class="cf">log_lik_normal</span>(params, data):
+    mu, log_sigma = params[<span class="cn">0</span>], params[<span class="cn">1</span>]
+    sigma = np.<span class="cf">exp</span>(log_sigma)
+    <span class="ck">return</span> np.<span class="cf">sum</span>(stats.norm.<span class="cf">logpdf</span>(data, mu, sigma))
+
+result = opt.<span class="cf">minimize</span>(<span class="ck">lambda</span> p: -<span class="cf">log_lik_normal</span>(p, data),
+                      x0=[data.<span class="cf">mean</span>(), np.<span class="cf">log</span>(data.<span class="cf">std</span>())],
+                      method=&<span class="cm">#x27;Nelder-Mead&#x27;)</span>
+mu_hat = result.x[<span class="cn">0</span>]
+sigma_hat = np.<span class="cf">exp</span>(result.x[<span class="cn">1</span>])
+ll_max = -result.fun
+<span class="cf">print</span>(<span class="cs">f&quot;MLE: μ={mu_hat:.3f}, σ={sigma_hat:.3f}, log-L={ll_max:.3f}&quot;</span>)
+
+<span class="cm"># Profile likelihood for μ</span>
+mu_grid = np.<span class="cf">linspace</span>(mu_hat - <span class="cn">3</span>, mu_hat + <span class="cn">3</span>, <span class="cn">200</span>)
+profile_ll = np.<span class="cf">zeros</span>(<span class="cf">len</span>(mu_grid))
+<span class="ck">for</span> i, mu_val <span class="ck">in</span> <span class="cf">enumerate</span>(mu_grid):
+    sigma_opt = np.<span class="cf">sqrt</span>(np.<span class="cf">mean</span>((data - mu_val)**<span class="cn">2</span>))
+    profile_ll[i] = np.<span class="cf">sum</span>(stats.norm.<span class="cf">logpdf</span>(data, mu_val, sigma_opt))
+
+chi2_cutoff = stats.chi2.<span class="cf">ppf</span>(<span class="cn">0.95</span>, df=<span class="cn">1</span>) / <span class="cn">2</span>
+ll_cutoff = ll_max - chi2_cutoff
+ci_profile = mu_grid[(profile_ll &gt;= ll_cutoff)]
+<span class="cf">print</span>(<span class="cs">f&quot;Profile likelihood 95% CI for μ: ({ci_profile[0]:.3f}, {ci_profile[-1]:.3f})&quot;</span>)
+
+t_ci = stats.t.<span class="cf">interval</span>(<span class="cn">0.95</span>, df=n-<span class="cn">1</span>, loc=data.<span class="cf">mean</span>(), scale=stats.<span class="cf">sem</span>(data))
+<span class="cf">print</span>(<span class="cs">f&quot;t-based 95% CI for μ:             ({t_ci[0]:.3f}, {t_ci[1]:.3f})&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(mu_grid, profile_ll, &<span class="cm">#x27;b-&#x27;)</span>
+ax.<span class="cf">axhline</span>(ll_cutoff, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=&#x27;95% cutoff&#x27;)</span>
+ax.<span class="cf">axvline</span>(mu_hat, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;MLE={mu_hat:.2f}&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_profile[<span class="cn">0</span>], color=&<span class="cm">#x27;orange&#x27;, linestyle=&#x27;:&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_profile[-<span class="cn">1</span>], color=&<span class="cm">#x27;orange&#x27;, linestyle=&#x27;:&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;μ&#x27;); ax.set_ylabel(&#x27;Profile log-likelihood&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Profile Likelihood&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p17-5" onchange="up()"><label for="p17-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 22: RNG &amp; Simulation — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t22" data-chapter="5">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase5.html" class="hero-breadcrumb">&larr; Ch. 5 — Simulation &amp; Computation</a>
+  <div class="hey">Topic 22 of 26</div>
+  <h1>RNG &amp; Simulation</h1>
+  <p>Inverse CDF method · Probability Integral Transform · Seeds &amp; reproducibility</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t22"><summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>All Monte Carlo methods, bootstrap procedures, and simulation studies rely on the ability to generate random numbers. Computers are deterministic machines — they cannot generate truly random numbers (without special hardware). Instead they use <strong>pseudo-random number generators (PRNGs)</strong>: deterministic algorithms that produce sequences indistinguishable from truly random ones by standard statistical tests.</p>
+      <h4>How PRNGs work</h4>
+      <p>A PRNG maintains an internal state and applies a deterministic function to it repeatedly to produce output. The <strong>seed</strong> is the initial state. The same seed always produces the same sequence. NumPy uses the Mersenne Twister algorithm by default — a PRNG with period \(2^{19937} - 1\) (essentially never repeats in practice).</p>
+      <p>Modern NumPy (version 1.17+) recommends using <code>np.random.default_rng(seed)</code> instead of <code>np.random.seed()</code> for new code — the new API is more composable and statistically better. Either works for the exercises in this guide.</p>
+      <h4>The Probability Integral Transform (PIT)</h4>
+      <p><strong>Theorem:</strong> If \(X\) is a continuous random variable with CDF \(F\), then \(F(X) \sim \text{Uniform}(0,1)\).</p>
+      <p><strong>Corollary:</strong> If \(U \sim \text{Uniform}(0,1)\), then \(F^{-1}(U)\) has CDF \(F\).</p>
+      <p>This means: to sample from any distribution, generate \(U \sim U(0,1)\) and apply the inverse CDF. The challenge is computing \(F^{-1}\) — for many distributions (e.g., Normal) there is no closed form, so tables or numerical approximation are used. For Exponential, the inverse is \(F^{-1}(u) = -\log(u)/\lambda\), which is analytically simple.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(U \sim \text{Uniform}(0,1)\) — the building block of all simulation.</li>
+        <li>\(F^{-1}(u)\) — the <strong>quantile function</strong> (inverse CDF). Also written \(Q(u)\).</li>
+        <li>In scipy: <code>stats.distribution.ppf(u)</code> is the quantile function (ppf = percent point function).</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t22">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+<div class="pt">Inverse CDF — Exponential Distribution</div>
+<div class="px"><p>Generate samples from \(\text{Exp}(\lambda=2)\) using only a \(U(0,1)\) generator.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">CDF: \(F(x)=1-e^{-\lambda x}\). Invert: \(x=-\log(u)/\lambda\) (using \(1-U\sim U(0,1)\) also).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Examples (\(\lambda=2\)):</strong> \(U=0.5\): \(x=-\log(0.5)/2=0.693/2=0.347\). \(U=0.9\): \(x=-\log(0.1)/2=2.303/2=1.151\). \(U=0.2\): \(x=-\log(0.8)/2=0.223/2=0.112\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Why it works:</strong> Probability Integral Transform: if \(U\sim U(0,1)\) then \(F^{-1}(U)\) has CDF \(F\). Any continuous distribution can be simulated this way.</div></div>
+</div></div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Inverse CDF — Discrete Distribution</div>
+<div class="px"><p>\(P(X=1)=0.20\), \(P(X=2)=0.50\), \(P(X=3)=0.30\). a) Construct the CDF table. b) For \(u=0.15\), \(u=0.45\), \(u=0.75\), find the generated value (smallest \(x\) such that \(F(x)\geq u\)).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al"><strong>CDF:</strong> \(F(1)=0.20\), \(F(2)=0.70\), \(F(3)=1.00\)</div>
+  <div class="al">\(u=0.15\): \(F(1)=0.20\geq 0.15\) &rarr; \(X=1\). \(u=0.45\): \(F(2)=0.70\geq 0.45\) &rarr; \(X=2\). \(u=0.75\): \(F(3)=1.00\geq 0.75\) &rarr; \(X=3\).</div>
+  <div class="ar">Answers: 1, 2, 3. Intervals [0,0.20), [0.20,0.70), [0.70,1.00) have lengths 0.20, 0.50, 0.30 — matching original probabilities exactly. &#10003;</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p22-1" onchange="up()"><label for="p22-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">Seeds and Reproducibility</div>
+<div class="px"><p>a) What is a PRNG? b) Why does <span class="ic">np.random.seed(42)</span> guarantee reproducibility? c) When should you NOT fix the seed?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) A deterministic algorithm producing sequences that appear statistically random. Same starting state &rarr; same output always.</div>
+  <div class="al">b) The seed is the starting state. Resetting to 42 &rarr; same sequence every run, making simulations reproducible.</div>
+  <div class="ar">c) Do NOT fix when: generating cryptographic keys (predictability is a vulnerability); production systems requiring genuine variability. Always set and report seeds in scientific simulations.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p22-2" onchange="up()"><label for="p22-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Implement the Inverse CDF Sampler</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+np.random.seed(<span class="cn">21</span>)
+<span class="ck">def</span> <span class="cf">sample_exp</span>(lam, n):
+    u=np.random.uniform(<span class="cn">0</span>,<span class="cn">1</span>,n)
+    <span class="ck">return</span> <span class="ct">???</span>  <span class="cm"># -np.log(u)/lam</span>
+s=sample_exp(<span class="cn">2</span>,<span class="cn">10_000</span>)
+<span class="cf">print</span>(<span class="cs">f"Empirical mean: {s.mean():.4f} | Theoretical: {1/2:.4f}"</span>)
+<span class="cm"># TODO: Plot histogram + overlay true Exp(2) PDF to confirm they match.</span>
+<span class="ct">???</span>
+<span class="cm"># Discrete sampler using np.searchsorted</span>
+vals=np.array([<span class="cn">1</span>,<span class="cn">2</span>,<span class="cn">3</span>]); probs=np.array([<span class="cn">0.20</span>,<span class="cn">0.50</span>,<span class="cn">0.30</span>]); cdf=np.cumsum(probs)
+<span class="ck">def</span> <span class="cf">sample_disc</span>(vals, cdf, n):
+    u=np.random.uniform(<span class="cn">0</span>,<span class="cn">1</span>,n)
+    <span class="ck">return</span> vals[<span class="ct">???</span>]  <span class="cm"># np.searchsorted(cdf, u)</span>
+d=sample_disc(vals,cdf,<span class="cn">100_000</span>)
+<span class="ck">for</span> v,p <span class="ck">in</span> zip(vals,probs):
+    <span class="cf">print</span>(<span class="cs">f"P(X={v}): observed={np.mean(d==v):.4f} | theory={p:.4f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+
+np.random.<span class="cf">seed</span>(<span class="cn">21</span>)
+
+<span class="ck">def</span> <span class="cf">sample_exp</span>(lam, n):
+    u = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    <span class="ck">return</span> -np.<span class="cf">log</span>(u) / lam
+
+s = <span class="cf">sample_exp</span>(<span class="cn">2</span>, <span class="cn">10</span>_000)
+<span class="cf">print</span>(<span class="cs">f&quot;Empirical mean: {s.mean():.4f} | Theoretical: {1/2:.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">4</span>))
+ax.<span class="cf">hist</span>(s, bins=<span class="cn">50</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>, label=&<span class="cm">#x27;Empirical&#x27;)</span>
+x = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">4</span>, <span class="cn">200</span>)
+ax.<span class="cf">plot</span>(x, stats.expon.<span class="cf">pdf</span>(x, scale=<span class="cn">0.5</span>), &<span class="cm">#x27;r-&#x27;, label=&#x27;Exp(2) PDF&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Inverse Transform: Exponential&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+vals = np.<span class="cf">array</span>([<span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>])
+probs = np.<span class="cf">array</span>([<span class="cn">0.20</span>, <span class="cn">0.50</span>, <span class="cn">0.30</span>])
+cdf = np.<span class="cf">cumsum</span>(probs)
+
+<span class="ck">def</span> <span class="cf">sample_disc</span>(vals, cdf, n):
+    u = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    <span class="ck">return</span> vals[np.<span class="cf">searchsorted</span>(cdf, u)]
+
+d = <span class="cf">sample_disc</span>(vals, cdf, <span class="cn">100</span>_000)
+<span class="ck">for</span> v, p <span class="ck">in</span> <span class="cf">zip</span>(vals, probs):
+    <span class="cf">print</span>(<span class="cs">f&quot;P(X={v}): observed={np.mean(d==v):.4f} | theory={p:.4f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p22-3" onchange="up()"><label for="p22-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Box-Muller Transform</div>
+<div class="px"><p>Given two independent \(\text{Uniform}(0,1)\) random variables \(U_1 = 0.3\) and \(U_2 = 0.7\),<br>
+use the Box-Muller transform to generate two independent standard normal random variables.</p>
+$$Z_1 = \sqrt{-2\ln U_1}\cos(2\pi U_2), \qquad Z_2 = \sqrt{-2\ln U_1}\sin(2\pi U_2)$$
+<p>a) Compute \(Z_1\) and \(Z_2\) to 4 decimal places.<br>
+b) Verify that \(Z_1^2 + Z_2^2 = -2\ln U_1\). What distribution does \(Z_1^2 + Z_2^2\) follow?<br>
+c) Why does this transform work? Sketch the argument using the chi-squared distribution and the relationship between polar coordinates and the joint density of two independent normals.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Step by step:
+$$r = \sqrt{-2\ln(0.3)} = \sqrt{-2(-1.20397)} = \sqrt{2.40794} \approx 1.5518$$
+$$\theta = 2\pi(0.7) = 4.3982 \text{ rad} = 252.0°$$
+$$\cos(252°) = -\sin(18°) \approx -0.3090$$
+$$\sin(252°) = -\cos(18°) \approx -0.9511$$</p>
+<p>$$Z_1 = 1.5518 \times (-0.3090) \approx -0.4795$$
+$$Z_2 = 1.5518 \times (-0.9511) \approx -1.4759$$</p>
+<p><strong>b)</strong> \(Z_1^2 + Z_2^2 = r^2 = (-2\ln U_1) = 2.4079\) ✓</p>
+<p>\(Z_1^2 + Z_2^2 \sim \chi^2(2)\) — the sum of squares of two independent standard normals.</p>
+<p><strong>c)</strong> The joint density of \((Z_1, Z_2)\) is:
+$$f(z_1, z_2) = \frac{1}{2\pi}e^{-(z_1^2+z_2^2)/2}$$<br>
+In polar coordinates \((r, \theta)\) with \(r^2 = z_1^2+z_2^2\):
+$$f(r,\theta) = \frac{r}{2\pi}e^{-r^2/2}$$<br>
+The marginal density of \(r^2 = -2\ln U_1\) is Exponential(1/2) ≡ \(\chi^2(2)\), and \(\theta = 2\pi U_2\) is Uniform\((0, 2\pi)\). Setting \(r = \sqrt{-2\ln U_1}\) samples the correct radial distribution; \(\theta = 2\pi U_2\) samples uniform angle. Converting back to Cartesian coordinates via \((z_1, z_2) = r(\cos\theta, \sin\theta)\) gives two independent \(\mathcal{N}(0,1)\) variables.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p22-4" onchange="up()"><label for="p22-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Quasi-Monte Carlo vs Standard Monte Carlo</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> scipy.stats <span class="ci">import</span> norm
+
+np.random.<span class="cf">seed</span>(<span class="cn">88</span>)
+
+<span class="cm"># Quasi-Monte Carlo (QMC) uses low-discrepancy sequences instead of pseudo-random numbers.</span>
+<span class="cm"># These sequences fill the unit hypercube more uniformly, leading to faster convergence:</span>
+<span class="cm"># Error is O(log(n)^d / n) instead of O(1/sqrt(n)) for standard MC.</span>
+
+<span class="cm"># We&#x27;ll use the Halton sequence (a simple low-discrepancy sequence).</span>
+
+<span class="ck">def</span> <span class="cf">halton</span>(n, base):
+    <span class="cs">&quot;&quot;&quot;Generate n points of the Halton sequence in base `base`.&quot;&quot;&quot;</span>
+    sequence = np.<span class="cf">zeros</span>(n)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n+<span class="cn">1</span>):
+        f, r = <span class="cn">1</span>, <span class="cn">0</span>
+        j = i
+        <span class="ck">while</span> j &gt; <span class="cn">0</span>:
+            f /= base
+            r += f * (j % base)
+            j //= base
+        sequence[i-<span class="cn">1</span>] = r
+    <span class="ck">return</span> sequence
+
+<span class="cm"># Generate 2D Halton sequence (base 2 and base 3)</span>
+n_max = <span class="cn">4096</span>
+h2 = <span class="cf">halton</span>(n_max, <span class="cn">2</span>)
+h3 = <span class="cf">halton</span>(n_max, <span class="cn">3</span>)
+
+<span class="cm"># TODO: Estimate π using the quarter-circle method, comparing:</span>
+<span class="cm"># 1. Standard pseudo-random MC</span>
+<span class="cm"># 2. Quasi-MC using 2D Halton sequence</span>
+<span class="cm"># For sample sizes n = 2^k for k = 3, 4, ..., 12 (n from 8 to 4096)</span>
+
+ns = <span class="cn">2</span>**np.<span class="cf">arange</span>(<span class="cn">3</span>, <span class="cn">13</span>)
+mc_errors  = np.<span class="cf">zeros</span>(<span class="cf">len</span>(ns))
+qmc_errors = np.<span class="cf">zeros</span>(<span class="cf">len</span>(ns))
+
+<span class="ck">for</span> i, n <span class="ck">in</span> <span class="cf">enumerate</span>(ns):
+    <span class="cm"># Standard MC</span>
+    x_mc = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    y_mc = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    pi_mc = <span class="cn">4</span> * np.<span class="cf">mean</span>(x_mc**<span class="cn">2</span> + y_mc**<span class="cn">2</span> &lt;= <span class="cn">1</span>)
+    mc_errors[i] = <span class="cf">abs</span>(pi_mc - np.pi)
+    
+    <span class="cm"># Quasi-MC using Halton</span>
+    x_qmc = h2[:n]
+    y_qmc = h3[:n]
+    pi_qmc = <span class="cn">4</span> * np.<span class="cf">mean</span>(x_qmc**<span class="cn">2</span> + y_qmc**<span class="cn">2</span> &lt;= <span class="cn">1</span>)
+    qmc_errors[i] = <span class="cf">abs</span>(pi_qmc - np.pi)
+
+<span class="cm"># TODO: Plot log-log graph of error vs n for both methods.</span>
+<span class="cm"># Fit lines to both: slope should be ~-0.5 for MC (O(1/sqrt(n))) and steeper for QMC.</span>
+<span class="cm"># Print fitted slopes.</span>
+
+<span class="cm"># TODO: Scatter plot: compare how standard random points vs Halton points</span>
+<span class="cm"># fill the unit square for n=256. QMC should look more regular.</span>
+<span class="cm"># Plot side by side.</span>
+
+<span class="cm"># TODO: Higher-dimensional integration — where QMC advantage grows.</span>
+<span class="cm"># Estimate E[X₁² + X₂² + ... + X₁₀²] where each Xᵢ ~ N(0,1) (true value = 10)</span>
+<span class="cm"># Use 10D Halton sequence (bases: first 10 primes = [2,3,5,7,11,13,17,19,23,29])</span>
+<span class="cm"># and transform uniform samples to normal using norm.ppf.</span>
+<span class="cm"># Compare convergence rate to standard MC for n = 100, 1000, 10000.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> scipy.stats <span class="ci">import</span> norm
+
+np.random.<span class="cf">seed</span>(<span class="cn">88</span>)
+
+<span class="ck">def</span> <span class="cf">halton</span>(n, base):
+    sequence = np.<span class="cf">zeros</span>(n)
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n+<span class="cn">1</span>):
+        f, r = <span class="cn">1</span>, <span class="cn">0</span>
+        j = i
+        <span class="ck">while</span> j &gt; <span class="cn">0</span>:
+            f /= base
+            r += f * (j % base)
+            j //= base
+        sequence[i-<span class="cn">1</span>] = r
+    <span class="ck">return</span> sequence
+
+n_max = <span class="cn">4096</span>
+h2 = <span class="cf">halton</span>(n_max, <span class="cn">2</span>)
+h3 = <span class="cf">halton</span>(n_max, <span class="cn">3</span>)
+
+ns = <span class="cn">2</span>**np.<span class="cf">arange</span>(<span class="cn">3</span>, <span class="cn">13</span>)
+mc_errors = np.<span class="cf">zeros</span>(<span class="cf">len</span>(ns))
+qmc_errors = np.<span class="cf">zeros</span>(<span class="cf">len</span>(ns))
+
+<span class="ck">for</span> i, n <span class="ck">in</span> <span class="cf">enumerate</span>(ns):
+    x_mc = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    y_mc = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+    pi_mc = <span class="cn">4</span> * np.<span class="cf">mean</span>(x_mc**<span class="cn">2</span> + y_mc**<span class="cn">2</span> &lt;= <span class="cn">1</span>)
+    mc_errors[i] = <span class="cf">abs</span>(pi_mc - np.pi)
+
+    x_qmc = h2[:n]
+    y_qmc = h3[:n]
+    pi_qmc = <span class="cn">4</span> * np.<span class="cf">mean</span>(x_qmc**<span class="cn">2</span> + y_qmc**<span class="cn">2</span> &lt;= <span class="cn">1</span>)
+    qmc_errors[i] = <span class="cf">abs</span>(pi_qmc - np.pi)
+
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">12</span>, <span class="cn">5</span>))
+ax1.<span class="cf">loglog</span>(ns, mc_errors, &<span class="cm">#x27;bo-&#x27;, label=&#x27;MC&#x27;)</span>
+ax1.<span class="cf">loglog</span>(ns, qmc_errors, &<span class="cm">#x27;ro-&#x27;, label=&#x27;QMC (Halton)&#x27;)</span>
+ax1.<span class="cf">loglog</span>(ns, <span class="cn">1</span>/np.<span class="cf">sqrt</span>(ns), &<span class="cm">#x27;b--&#x27;, alpha=0.3, label=&#x27;O(1/√n)&#x27;)</span>
+ax1.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;n&#x27;); ax1.set_ylabel(&#x27;|π̂ - π|&#x27;)</span>
+ax1.<span class="cf">legend</span>(); ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Convergence: MC vs QMC&#x27;)</span>
+
+n_show = <span class="cn">256</span>
+ax2_1 = fig.<span class="cf">add_subplot</span>(<span class="cn">122</span>)
+ax2.<span class="cf">scatter</span>(np.random.<span class="cf">uniform</span>(<span class="cn">0</span>,<span class="cn">1</span>,n_show), np.random.<span class="cf">uniform</span>(<span class="cn">0</span>,<span class="cn">1</span>,n_show), s=<span class="cn">5</span>, alpha=<span class="cn">0.5</span>)
+ax2.<span class="cf">scatter</span>(h2[:n_show], h3[:n_show], s=<span class="cn">5</span>, alpha=<span class="cn">0.5</span>, c=&<span class="cm">#x27;red&#x27;)</span>
+ax2.<span class="cf">set_title</span>(f&<span class="cm">#x27;Random (blue) vs Halton (red), n={n_show}&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p22-5" onchange="up()"><label for="p22-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

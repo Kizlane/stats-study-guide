@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 06: Bayes' Theorem — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t06" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 06 of 26</div>
+  <h1>Bayes' Theorem</h1>
+  <p>Prior × Likelihood → Posterior · Law of Total Probability · Base rate neglect</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t06">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Bayes' theorem is the mathematically correct way to update a belief when you receive evidence. It connects three quantities: what you believed before seeing the data (the prior), how probable the data is under different hypotheses (the likelihood), and what you should believe after seeing the data (the posterior).</p>
+      <p>It is not an advanced topic — it is a direct consequence of the definition of conditional probability. But its implications are profound: it is the foundation of Bayesian statistics, spam filters, medical diagnostics, and a large fraction of modern machine learning.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(P(H)\) — <strong>prior probability</strong> of hypothesis \(H\). Your belief before seeing evidence.</li>
+        <li>\(P(E \mid H)\) — <strong>likelihood</strong>: probability of observing evidence \(E\) if \(H\) is true.</li>
+        <li>\(P(H \mid E)\) — <strong>posterior probability</strong>: your updated belief after seeing \(E\).</li>
+        <li>\(P(E)\) — <strong>marginal likelihood</strong> or <strong>evidence</strong>: total probability of observing \(E\) under all hypotheses.</li>
+      </ul>
+      <h4>The formula and its derivation</h4>
+      <p>Bayes' theorem follows directly from the definition of conditional probability: \(P(H \mid E) = \frac{P(E \mid H) \cdot P(H)}{P(E)}\)</p>
+      <p>The denominator \(P(E)\) is expanded using the <strong>Law of Total Probability</strong>: \(P(E) = P(E \mid H) \cdot P(H) + P(E \mid H^c) \cdot P(H^c)\)</p>
+      <p>This is not a separate theorem — it is just saying that the total probability of \(E\) is the weighted average of its probability under each hypothesis.</p>
+      <h4>The base rate problem</h4>
+      <p>The single most important lesson from Bayes' theorem: the prior matters enormously. When a disease is rare (low prior), even a highly sensitive test produces mostly false positives. This is the base rate fallacy — ignoring the prior and treating the likelihood as if it were the posterior. It affects doctors, judges, and data scientists alike.</p>
+      <h4>Sensitivity and specificity — clarifying the notation</h4>
+      <ul>
+        <li><strong>Sensitivity</strong> = \(P(\text{test positive} \mid \text{disease present})\) = true positive rate.</li>
+        <li><strong>Specificity</strong> = \(P(\text{test negative} \mid \text{disease absent})\) = true negative rate.</li>
+        <li><strong>False positive rate</strong> = \(1 - \text{specificity}\) = \(P(\text{test positive} \mid \text{disease absent})\).</li>
+      </ul>
+      <p>These are properties of the test itself, independent of prevalence. The posterior \(P(\text{disease} \mid \text{test positive})\) depends on all three: sensitivity, false positive rate, and prevalence.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t06">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Medical Test — Low Prevalence Disease</div>
+<div class="px"><p>Disease affects <strong>1%</strong> of population. Test is <strong>95% sensitive</strong> and <strong>90% specific</strong>. Given a positive test, \(P(\text{disease})\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(P(D)=0.01\), \(P(+|D)=0.95\), \(P(+|D^c)=0.10\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">Law of Total Probability: \(P(+)=(0.95)(0.01)+(0.10)(0.99)=0.0095+0.099=0.1085\)</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">\[P(D|+)=\frac{0.0095}{0.1085}\approx 0.088\]</div></div>
+</div>
+<div class="cal ca-w"><span class="cai">⚠</span><div class="cat"><strong>Counterintuitive:</strong> Even with a test that is 95% sensitive, a positive result means only ~8.8% chance of disease. The 1% base rate dominates — most positives are false alarms because the disease is rare.</div></div>
+</div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">Spam Filter</div>
+<div class="px"><p><strong>30%</strong> of emails are spam. Filter correctly flags spam with probability <strong>0.90</strong> and incorrectly flags legitimate email with probability <strong>0.05</strong>. If flagged, \(P(\text{actually spam})\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(P(\text{flag})=(0.90)(0.30)+(0.05)(0.70)=0.27+0.035=0.305\)</div>
+  <div class="al">\(P(\text{spam}|\text{flag})=0.27/0.305\approx 0.885\)</div>
+  <div class="ar">~88.5% chance the flagged email is spam. The high base rate (30%) produces a much higher posterior than the disease example.</div>
+</div><div class="pb-check"><input type="checkbox" id="p06-1" onchange="up()"><label for="p06-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">Effect of the Prior — 10% Prevalence</div>
+<div class="px"><p>Same test (95% sensitive, 90% specific). Disease now affects <strong>10%</strong>. Recalculate \(P(D|+)\) and explain the dramatic change from the 1% prevalence case.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">\(P(+)=(0.95)(0.10)+(0.10)(0.90)=0.095+0.090=0.185\)</div>
+  <div class="al">\(P(D|+)=0.095/0.185\approx 0.514\)</div>
+  <div class="ar">~51.4% — up from 8.8% purely by changing the base rate. The prior is not a minor input; it can completely change the conclusion. This is the engine of Bayesian inference.</div>
+</div><div class="pb-check"><input type="checkbox" id="p06-2" onchange="up()"><label for="p06-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Bayes Function + Visualise Prior Sensitivity</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ck">def</span> <span class="cf">bayes_update</span>(prior, lk_pos, lk_neg):
+    <span class="cm"># TODO: P(H|E) = P(E|H)*P(H) / [P(E|H)*P(H) + P(E|¬H)*P(¬H)]</span>
+    <span class="ck">return</span> <span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"1% prevalence:  {bayes_update(0.01,0.95,0.10):.3f}"</span>)  <span class="cm"># expected: 0.088</span>
+<span class="cf">print</span>(<span class="cs">f"10% prevalence: {bayes_update(0.10,0.95,0.10):.3f}"</span>)  <span class="cm"># expected: 0.514</span>
+<span class="cm"># TODO: Plot posterior P(D|+) as prior ranges from 0.01 to 0.99.
+# Add reference line y=x. What does the crossing point mean?</span>
+priors=np.linspace(<span class="cn">0.01</span>,<span class="cn">0.99</span>,<span class="cn">200</span>)
+posteriors=<span class="ct">???</span>
+<span class="ct">???</span>  <span class="cm"># plot</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+<span class="ck">def</span> <span class="cf">bayes_update</span>(prior, lk_pos, lk_neg):
+    <span class="ck">return</span> (lk_pos * prior) / (lk_pos * prior + lk_neg * (<span class="cn">1</span> - prior))
+
+<span class="cf">print</span>(<span class="cs">f&quot;1% prevalence:  {bayes_update(0.01, 0.95, 0.10):.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;10% prevalence: {bayes_update(0.10, 0.95, 0.10):.3f}&quot;</span>)
+
+priors = np.<span class="cf">linspace</span>(<span class="cn">0.01</span>, <span class="cn">0.99</span>, <span class="cn">200</span>)
+posteriors = np.<span class="cf">array</span>([<span class="cf">bayes_update</span>(p, <span class="cn">0.95</span>, <span class="cn">0.10</span>) <span class="ck">for</span> p <span class="ck">in</span> priors])
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(priors, posteriors, label=&<span class="cm">#x27;P(D|+)&#x27;)</span>
+ax.<span class="cf">plot</span>([<span class="cn">0</span>, <span class="cn">1</span>], [<span class="cn">0</span>, <span class="cn">1</span>], &<span class="cm">#x27;--&#x27;, color=&#x27;gray&#x27;, label=&#x27;y = x&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Prior P(D)&#x27;); ax.set_ylabel(&#x27;Posterior P(D|+)&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Posterior vs Prior&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p06-3" onchange="up()"><label for="p06-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Sequential Bayesian Updating on a Biased Coin Hypothesis</div>
+<div class="px"><p>A coin is either fair (\(P(H) = 0.5\)) or biased (\(P(H) = 0.7\)).<br>
+Prior: \(P(\text{biased}) = 0.3\).<br>
+You observe the sequence: <strong>H, H, T, H</strong>.</p>
+<p>a) Without step-by-step updating, compute \(P(\text{biased} \mid HHTH)\) directly using the full likelihood.<br>
+b) Verify this is identical to updating sequentially (flip by flip).<br>
+c) If you observed 100 flips with 65 heads, find \(P(\text{biased} \mid \text{data})\). Interpret the result.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Full likelihood approach:
+$$P(HHTH|\text{biased}) = (0.7)^3(0.3)^1 = 0.343 \times 0.3 = 0.1029$$
+$$P(HHTH|\text{fair}) = (0.5)^4 = 0.0625$$</p>
+$$P(\text{biased}|HHTH) = \frac{0.1029 \times 0.3}{0.1029 \times 0.3 + 0.0625 \times 0.7} = \frac{0.030870}{0.030870 + 0.043750} = \frac{0.030870}{0.074620} \approx 0.4137$$
+<p><strong>b)</strong> Sequential update (condensed):<br>
+After H: \(P(\text{biased}) = \frac{0.7 \times 0.3}{0.7(0.3)+0.5(0.7)} = \frac{0.21}{0.56} = \frac{3}{8}\)</p>
+<p>After H: \(\frac{0.7(3/8)}{0.7(3/8)+0.5(5/8)} = \frac{21/80}{21/80+25/80} = \frac{21}{46}\)</p>
+<p>After T: \(\frac{0.3(21/46)}{0.3(21/46)+0.5(25/46)} = \frac{6.3/46}{6.3/46+12.5/46} = \frac{6.3}{18.8} = \frac{63}{188}\)</p>
+<p>After H: \(\frac{0.7(63/188)}{0.7(63/188)+0.5(125/188)} = \frac{44.1/188}{44.1/188+62.5/188} = \frac{44.1}{106.6} = \frac{441}{1066} \approx 0.4137\) ✓</p>
+<p><strong>c)</strong> 65 heads in 100 flips:
+$$P(\text{data}|\text{biased}) = (0.7)^{65}(0.3)^{35}, \quad P(\text{data}|\text{fair}) = (0.5)^{100}$$</p>
+<p>Work in log-space to avoid underflow:
+$$\log L(\text{biased}) = 65\log(0.7)+35\log(0.3) = 65(-0.35667)+35(-1.20397) = -23.183-42.139 = -65.322$$
+$$\log L(\text{fair}) = 100\log(0.5) = -69.315$$</p>
+$$\log\frac{L(\text{biased})}{L(\text{fair})} = -65.322-(-69.315) = 3.993 \Rightarrow \frac{L(\text{biased})}{L(\text{fair})} = e^{3.993} \approx 54.14$$
+$$P(\text{biased}|\text{data}) = \frac{54.14 \times 0.3}{54.14 \times 0.3 + 1 \times 0.7} = \frac{16.24}{16.94} \approx 0.959$$
+<p>After 100 flips with 65 heads, the posterior for the biased coin is 95.9%. The data has overwhelmed the prior.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p06-4" onchange="up()"><label for="p06-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Bayesian A/B Testing</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+<span class="cm"># An e-commerce site runs an A/B test on a checkout button colour.</span>
+<span class="cm"># Control (A): blue button. Treatment (B): orange button.</span>
+<span class="cm"># Metric: conversion rate (binary — user buys or not).</span>
+<span class="cm"># Use Bayesian analysis with Beta-Binomial conjugate model.</span>
+
+<span class="cm"># Observed data (simulate arriving sequentially over 30 days)</span>
+true_p_A = <span class="cn">0.05</span>   <span class="cm"># true conversion rate A</span>
+true_p_B = <span class="cn">0.065</span>  <span class="cm"># true conversion rate B (30% relative lift)</span>
+n_per_day = <span class="cn">200</span>   <span class="cm"># visitors per variant per day</span>
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+arrivals_A = np.random.<span class="cf">binomial</span>(n_per_day, true_p_A, size=<span class="cn">30</span>)  <span class="cm"># daily conversions A</span>
+arrivals_B = np.random.<span class="cf">binomial</span>(n_per_day, true_p_B, size=<span class="cn">30</span>)  <span class="cm"># daily conversions B</span>
+
+<span class="cm"># TODO: Start with uninformative priors: Beta(1,1) for both pA and pB.</span>
+<span class="cm"># Update daily as data accumulates. Track after each day:</span>
+<span class="cm"># 1. Posterior Beta(α_A, β_A) and Beta(α_B, β_B) — update via conjugate rules</span>
+<span class="cm"># 2. P(pB &gt; pA) — estimate via Monte Carlo (draw 50,000 samples from each posterior)</span>
+<span class="cm"># 3. 95% credible intervals for both pA and pB</span>
+<span class="cm"># 4. Expected Loss: E[max(pA-pB, 0)] if you choose B — decision criterion</span>
+
+<span class="cm"># TODO: Plot two panels:</span>
+<span class="cm"># Panel 1: Posterior means (rolling) for pA and pB over 30 days with CI bands.</span>
+<span class="cm">#          Mark true values as horizontal dashed lines.</span>
+<span class="cm"># Panel 2: P(pB &gt; pA) over 30 days. Mark the 0.95 threshold.</span>
+
+<span class="cm"># TODO: Print the final day&#x27;s results:</span>
+<span class="cm"># - Posterior mean and 95% CI for pA and pB</span>
+<span class="cm"># - P(pB &gt; pA) — is this convincing evidence?</span>
+<span class="cm"># - Expected daily revenue impact if p_A customers spend $50 on avg and</span>
+<span class="cm">#   n=10,000 visitors per day: E[lift] = 10000 * (E[pB] - E[pA]) * 50</span>
+
+<span class="cm"># Expected: P(pB &gt; pA) should converge toward ~0.95+ as data accumulates</span>
+<span class="cm"># because true pB (0.065) &gt; true pA (0.05).</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+true_p_A = <span class="cn">0.05</span>
+true_p_B = <span class="cn">0.065</span>
+n_per_day = <span class="cn">200</span>
+
+arrivals_A = np.random.<span class="cf">binomial</span>(n_per_day, true_p_A, size=<span class="cn">30</span>)
+arrivals_B = np.random.<span class="cf">binomial</span>(n_per_day, true_p_B, size=<span class="cn">30</span>)
+
+alpha_A, beta_A = <span class="cn">1</span>, <span class="cn">1</span>
+alpha_B, beta_B = <span class="cn">1</span>, <span class="cn">1</span>
+prob_B_better = []
+means_A, means_B = [], []
+ci_A_lo, ci_A_hi, ci_B_lo, ci_B_hi = [], [], [], []
+
+<span class="ck">for</span> day <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">30</span>):
+    alpha_A += arrivals_A[day]
+    beta_A += n_per_day - arrivals_A[day]
+    alpha_B += arrivals_B[day]
+    beta_B += n_per_day - arrivals_B[day]
+
+    sA = np.random.<span class="cf">beta</span>(alpha_A, beta_A, <span class="cn">50</span>_000)
+    sB = np.random.<span class="cf">beta</span>(alpha_B, beta_B, <span class="cn">50</span>_000)
+    prob_B_better.<span class="cf">append</span>(np.<span class="cf">mean</span>(sB &gt; sA))
+    means_A.<span class="cf">append</span>(alpha_A / (alpha_A + beta_A))
+    means_B.<span class="cf">append</span>(alpha_B / (alpha_B + beta_B))
+    ci_A_lo.<span class="cf">append</span>(stats.beta.<span class="cf">ppf</span>(<span class="cn">0.025</span>, alpha_A, beta_A))
+    ci_A_hi.<span class="cf">append</span>(stats.beta.<span class="cf">ppf</span>(<span class="cn">0.975</span>, alpha_A, beta_A))
+    ci_B_lo.<span class="cf">append</span>(stats.beta.<span class="cf">ppf</span>(<span class="cn">0.025</span>, alpha_B, beta_B))
+    ci_B_hi.<span class="cf">append</span>(stats.beta.<span class="cf">ppf</span>(<span class="cn">0.975</span>, alpha_B, beta_B))
+
+days = np.<span class="cf">arange</span>(<span class="cn">1</span>, <span class="cn">31</span>)
+fig, (ax1, ax2) = plt.<span class="cf">subplots</span>(<span class="cn">2</span>, <span class="cn">1</span>, figsize=(<span class="cn">10</span>, <span class="cn">8</span>))
+ax1.<span class="cf">plot</span>(days, means_A, &<span class="cm">#x27;b-&#x27;, label=&#x27;pA posterior mean&#x27;)</span>
+ax1.<span class="cf">plot</span>(days, means_B, &<span class="cm">#x27;r-&#x27;, label=&#x27;pB posterior mean&#x27;)</span>
+ax1.<span class="cf">fill_between</span>(days, ci_A_lo, ci_A_hi, alpha=<span class="cn">0.2</span>, color=&<span class="cm">#x27;blue&#x27;)</span>
+ax1.<span class="cf">fill_between</span>(days, ci_B_lo, ci_B_hi, alpha=<span class="cn">0.2</span>, color=&<span class="cm">#x27;red&#x27;)</span>
+ax1.<span class="cf">axhline</span>(true_p_A, color=&<span class="cm">#x27;blue&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5)</span>
+ax1.<span class="cf">axhline</span>(true_p_B, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5)</span>
+ax1.<span class="cf">legend</span>(); ax1.<span class="cf">set_title</span>(&<span class="cm">#x27;Posterior Means with 95% CI&#x27;)</span>
+
+ax2.<span class="cf">plot</span>(days, prob_B_better, &<span class="cm">#x27;g-&#x27;)</span>
+ax2.<span class="cf">axhline</span>(<span class="cn">0.95</span>, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;)</span>
+ax2.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Day&#x27;); ax2.set_ylabel(&#x27;P(pB &gt; pA)&#x27;)</span>
+ax2.<span class="cf">set_title</span>(&<span class="cm">#x27;Probability B is Better&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cf">print</span>(<span class="cs">f&quot;Final: pA={means_A[-1]:.4f} [{ci_A_lo[-1]:.4f}, {ci_A_hi[-1]:.4f}]&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Final: pB={means_B[-1]:.4f} [{ci_B_lo[-1]:.4f}, {ci_B_hi[-1]:.4f}]&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;P(pB &gt; pA) = {prob_B_better[-1]:.4f}&quot;</span>)
+lift = <span class="cn">10000</span> * (means_B[-<span class="cn">1</span>] - means_A[-<span class="cn">1</span>]) * <span class="cn">50</span>
+<span class="cf">print</span>(<span class="cs">f&quot;Expected daily revenue lift: ${lift:.0f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p06-5" onchange="up()"><label for="p06-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

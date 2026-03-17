@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 10: Effect Size &amp; Power — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t10" data-chapter="2">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase2.html" class="hero-breadcrumb">&larr; Ch. 2 — Inferential Statistics</a>
+  <div class="hey">Topic 10 of 26</div>
+  <h1>Effect Size &amp; Statistical Power</h1>
+  <p>Cohen's \(d\) · Statistical vs practical significance · Power \(=1-\beta\) · Sample size planning</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t10">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Statistical significance tells you whether an effect probably exists. Effect size tells you whether it's worth caring about. These are completely different questions that p-values alone cannot distinguish.</p>
+      <p>With a large enough sample, even a trivially small effect will be statistically significant. With a small sample, even a large, important effect might not reach significance. Effect size and power are how you reason about this.</p>
+      <h4>Cohen's d — the standardised mean difference</h4>
+      <p>\[d = \frac{\mu_1 - \mu_2}{\sigma_{\text{pooled}}}\]</p>
+      <p>Cohen's d expresses the difference between two means in units of standard deviations — removing the dependency on measurement scale. A difference of 6 points on a 0–100 scale and a difference of 0.6 points on a 0–10 scale are both \(d = 0.6\) if the SD is 10 in the first case and 1 in the second.</p>
+      <h4>Cohen's conventional benchmarks (1988)</h4>
+      <p>These are rough guides, not laws:</p>
+      <ul>
+        <li>\(d = 0.2\) — small</li>
+        <li>\(d = 0.5\) — medium</li>
+        <li>\(d = 0.8\) — large</li>
+      </ul>
+      <p>In medical contexts, a "small" effect can still be clinically important (a drug that reduces mortality by 0.2 SDs across millions of patients matters). In UX, a "large" effect might still be economically negligible. Always interpret effect size in context.</p>
+      <h4>Statistical power</h4>
+      <p><strong>Power</strong> = \(1 - \beta\) = the probability of correctly rejecting \(H_0\) when it is false (i.e., detecting a real effect when one exists).</p>
+      <p>Power depends on four quantities — change any one and the others shift:</p>
+      <ul>
+        <li><strong>Effect size</strong> \(d\) — larger effects are easier to detect.</li>
+        <li><strong>Sample size</strong> \(n\) — more data → more power.</li>
+        <li><strong>Significance level</strong> \(\alpha\) — less stringent threshold → more power (but more Type I errors).</li>
+        <li><strong>Variance</strong> \(\sigma^2\) — less noisy data → more power.</li>
+      </ul>
+      <h4>The 80% convention</h4>
+      <p>By convention, studies aim for 80% power — meaning if the true effect exists at the specified size, you'd detect it 80% of the time. This implies a 20% chance of a Type II error (missing a real effect). The convention is arbitrary but widely used for sample size planning.</p>
+      <h4>Power analysis must be done before data collection</h4>
+      <p>Running a power analysis after seeing your data (post-hoc power) is circular and invalid — it just reframes your p-value in different units. Power analysis is a design tool, not an analysis tool.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t10">
+    <div class="pb">
+      <div class="bl lw">&#9733; Example</div>
+<div class="pt">Drug vs Placebo — Cohen's d</div>
+<div class="px"><p>Drug trial: Group A (drug, \(n=40\), \(\bar x=74\)) vs Group B (placebo, \(n=40\), \(\bar x=68\)). Both have \(s=10\). Two-sample t-test yields \(p=0.009\). How big is the effect?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Cohen's d:</strong> \[d=\frac{\bar x_{\text{drug}}-\bar x_{\text{placebo}}}{s_{\text{pooled}}}=\frac{74-68}{10}=0.6\]</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Benchmarks (Cohen 1988):</strong> Small \(d=0.2\), Medium \(d=0.5\), Large \(d=0.8\). Our \(d=0.6\) is medium-to-large.</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Verify t-stat:</strong> SE \(=10\sqrt{2/40}=10/\sqrt{20}\approx 2.236\). \(t=(74-68)/2.236\approx 2.683\), \(df=78\), \(p\approx 0.009\). &#10003;</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Interpretation:</strong> The 6-point improvement is real and moderately large. Whether it's clinically meaningful depends on the scale — statistical significance and practical importance are separate questions.</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">&#128161;</span><div class="cat"><strong>Always report effect sizes alongside p-values.</strong> A p-value says whether an effect exists; Cohen's d says whether it matters. A study can be significant and practically useless, or practically important but underpowered.</div></div>
+    </div>
+    <div class="pb">
+      <div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Large n, Tiny Effect — The Big Data Paradox</div>
+<div class="px"><p>A/B test: Group A (\(n=10{,}000\)) averages \(\$50.50\) per order; Group B (\(n=10{,}000\)) averages \(\$50.00\). Both \(\sigma=10\). a) Cohen's d? b) z-statistic and p-value? c) Highly significant — should you roll out the change?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) \(d=(50.50-50.00)/10=0.05\) — negligible (one-quarter of "small").</div>
+  <div class="al">b) SE \(=10\sqrt{2/10000}=0.1414\). \(z=0.50/0.1414\approx 3.54\). p-value \(\approx 0.0004\) — highly significant.</div>
+  <div class="al">c) Think carefully. The effect is real but the gain is only \$0.50 per order. Ask: what is the cost of implementing vs expected revenue uplift?</div>
+  <div class="ar">d=0.05 (negligible), p=0.0004 (highly significant). With n=10,000, even trivial effects are detectable. Statistical significance ≠ business significance.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p10-1" onchange="up()"><label for="p10-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">&#11045; Practice 2</div>
+<div class="pt">Sample Size Planning for 80% Power</div>
+<div class="px"><p>You want to detect \(d=0.5\) (medium effect) with 80% power at \(\alpha=0.05\) two-tailed. Formula: \[n=\dfrac{2(z_{\alpha/2}+z_\beta)^2}{d^2}\] where \(z_{\alpha/2}=1.96\) and \(z_\beta=0.842\) (since \(\Phi(0.842)=0.80\)). How many per group? What if \(d=0.2\) (small effect)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al"><strong>d=0.5:</strong> \(n=\dfrac{2(1.96+0.842)^2}{0.25}=\dfrac{2\times(2.802)^2}{0.25}=\dfrac{2\times 7.851}{0.25}=\dfrac{15.702}{0.25}=62.8\) → \(n=64\) per group.</div>
+  <div class="al"><strong>d=0.2:</strong> \(n=\dfrac{15.702}{0.04}=392.6\) → \(n=393\) per group.</div>
+  <div class="ar">Detecting a small effect requires ~393 per group vs 64 for medium. Effect size assumptions drive sample size more than almost any other design choice. Estimate expected effect size before collecting data.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p10-2" onchange="up()"><label for="p10-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Power Curve + Cohen's d Calculator</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ck">def</span> <span class="cf">cohens_d</span>(m1, m2, s):
+    <span class="ck">return</span> <span class="ct">???</span>  <span class="cm"># abs(m1-m2)/s</span>
+<span class="cf">print</span>(<span class="cs">f"Drug trial d: {cohens_d(74,68,10):.3f}"</span>)   <span class="cm"># expected: 0.600</span>
+<span class="cf">print</span>(<span class="cs">f"A/B test d:   {cohens_d(50.5,50,10):.3f}"</span>)  <span class="cm"># expected: 0.050</span>
+
+<span class="cm"># TODO: Plot power curve — power vs n per group for d in [0.2, 0.5, 0.8].
+# Power (normal approx): 1 - Φ(z_crit - d*√(n/2)) where z_crit = 1.96
+# Add horizontal reference lines at power=0.80 and power=0.90.
+# Mark where each curve crosses 0.80 (minimum n for 80% power).</span>
+n_vals=np.arange(<span class="cn">10</span>,<span class="cn">201</span>)
+<span class="ck">for</span> d <span class="ck">in</span> [<span class="cn">0.2</span>,<span class="cn">0.5</span>,<span class="cn">0.8</span>]:
+    power=<span class="ct">???</span>  <span class="cm"># 1 - stats.norm.cdf(1.96 - d*np.sqrt(n_vals/2))</span>
+    plt.plot(n_vals, power, label=<span class="cs">f"d={d}"</span>)
+<span class="ct">???</span>  <span class="cm"># reference lines, legend, labels</span>
+plt.show()</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+<span class="ck">def</span> <span class="cf">cohens_d</span>(m1, m2, s):
+    <span class="ck">return</span> <span class="cf">abs</span>(m1 - m2) / s
+
+<span class="cf">print</span>(<span class="cs">f&quot;Drug trial d: {cohens_d(74, 68, 10):.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;A/B test d:   {cohens_d(50.5, 50, 10):.3f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+n_vals = np.<span class="cf">arange</span>(<span class="cn">10</span>, <span class="cn">201</span>)
+<span class="ck">for</span> d <span class="ck">in</span> [<span class="cn">0.2</span>, <span class="cn">0.5</span>, <span class="cn">0.8</span>]:
+    power = <span class="cn">1</span> - stats.norm.<span class="cf">cdf</span>(<span class="cn">1.96</span> - d * np.<span class="cf">sqrt</span>(n_vals / <span class="cn">2</span>))
+    ax.<span class="cf">plot</span>(n_vals, power, label=f&<span class="cm">#x27;d={d}&#x27;)</span>
+    idx80 = np.<span class="cf">argmax</span>(power &gt;= <span class="cn">0.80</span>)
+    <span class="ck">if</span> power[idx80] &gt;= <span class="cn">0.80</span>:
+        ax.<span class="cf">plot</span>(n_vals[idx80], <span class="cn">0.80</span>, &<span class="cm">#x27;ko&#x27;, markersize=6)</span>
+        ax.<span class="cf">annotate</span>(f&<span class="cm">#x27;n={n_vals[idx80]}&#x27;, xy=(n_vals[idx80], 0.82))</span>
+
+ax.<span class="cf">axhline</span>(<span class="cn">0.80</span>, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5, label=&#x27;80% power&#x27;)</span>
+ax.<span class="cf">axhline</span>(<span class="cn">0.90</span>, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;:&#x27;, alpha=0.5, label=&#x27;90% power&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;n per group&#x27;); ax.set_ylabel(&#x27;Power&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Power Curves&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p10-3" onchange="up()"><label for="p10-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Power Analysis Under an Underpowered Study</div>
+<div class="px"><p>A published study reports: \(n = 30\) per group, \(\alpha = 0.05\) two-tailed,<br>
+observed \(p = 0.047\), concluded "significant effect with \(d = 0.45\)."</p>
+<p>a) What was the actual power of this study to detect \(d = 0.45\)?<br>
+b) Given this power, what is the probability the finding is a true positive<br>
+(positive predictive value, PPV)? Assume a prior probability of 0.20 that<br>
+any tested hypothesis is true.<br>
+c) What sample size would be required for 90% power at \(d = 0.45\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Using the normal approximation for power:
+$$\delta = d \times \sqrt{n/2} = 0.45 \times \sqrt{15} = 0.45 \times 3.873 = 1.743$$
+$$\text{Power} = \Phi(\delta - z_{\alpha/2}) = \Phi(1.743 - 1.960) = \Phi(-0.217) \approx 1 - 0.586 = 0.414$$</p>
+<p>The study had only <strong>41.4% power</strong>. It would miss the effect it was trying to detect 58.6% of the time.</p>
+<p><strong>b)</strong> Positive Predictive Value using Bayes' theorem on the testing framework:
+<ul>
+<li>\(P(\text{true hypothesis}) = 0.20\), \(P(\text{null true}) = 0.80\)</li>
+<li>Power = \(P(\text{significant} \mid \text{true effect}) = 0.414\)</li>
+<li>\(\alpha = P(\text{significant} \mid \text{null true}) = 0.05\)</li>
+</ul>
+$$PPV = \frac{\text{Power} \times P(\text{true})}{(\text{Power} \times P(\text{true})) + (\alpha \times P(\text{null}))}$$
+$$= \frac{0.414 \times 0.20}{0.414(0.20) + 0.05(0.80)} = \frac{0.0828}{0.0828 + 0.040} = \frac{0.0828}{0.1228} \approx 0.674$$</p>
+<p>Despite a "significant" p-value, there is only a 67.4% chance the effect is real, given the low power and base rate of true hypotheses.</p>
+<p><strong>c)</strong> For 90% power (\(z_\beta = 1.282\)) at \(\alpha = 0.05\):
+$$n = \frac{2(z_{\alpha/2} + z_\beta)^2}{d^2} = \frac{2(1.960 + 1.282)^2}{(0.45)^2} = \frac{2(3.242)^2}{0.2025} = \frac{2 \times 10.511}{0.2025} = \frac{21.022}{0.2025} \approx 103.8$$</p>
+<p>Required: <strong>\(n = 104\) per group</strong> (208 total). The published study used 30 per group — severely underpowered.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p10-4" onchange="up()"><label for="p10-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">The Winner's Curse and Publication Bias Simulation</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">55</span>)
+
+<span class="cm"># The Winner&#x27;s Curse: in underpowered studies, effect sizes that reach significance</span>
+<span class="cm"># are systematically overestimated. This is because only the most extreme samples</span>
+<span class="cm"># exceed the significance threshold.</span>
+
+<span class="cm"># Simulation setup:</span>
+<span class="cm"># - True effect: d = 0.3 (small, real)</span>
+<span class="cm"># - Run 10,000 studies, each with n=20 per group, alpha=0.05</span>
+<span class="cm"># - Collect the effect size estimate from EVERY study</span>
+<span class="cm"># - Collect the effect size estimate from only SIGNIFICANT studies</span>
+
+n_per_group = <span class="cn">20</span>
+true_d = <span class="cn">0.3</span>
+n_studies = <span class="cn">10</span>_000
+alpha = <span class="cn">0.05</span>
+
+<span class="cm"># TODO: Simulate n_studies two-sample t-tests.</span>
+<span class="cm"># For each study:</span>
+<span class="cm">#   - Draw group A: n=20 from N(0, 1)</span>
+<span class="cm">#   - Draw group B: n=20 from N(0.3, 1)  [true effect d=0.3]</span>
+<span class="cm">#   - Compute Cohen&#x27;s d estimate: (mean_B - mean_A) / pooled_SD</span>
+<span class="cm">#   - Run ttest_ind, record p-value</span>
+
+all_d_estimates = np.<span class="cf">zeros</span>(n_studies)
+sig_d_estimates = []
+p_values = np.<span class="cf">zeros</span>(n_studies)
+
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_studies):
+    A = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+    B = np.random.<span class="cf">normal</span>(true_d, <span class="cn">1</span>, n_per_group)
+    pooled_sd = <span class="ct">???</span>  <span class="cm"># sqrt(((n-1)*var(A) + (n-1)*var(B)) / (2n-2))</span>
+    d_est = <span class="ct">???</span>
+    _, p = stats.<span class="cf">ttest_ind</span>(A, B)
+    all_d_estimates[i] = d_est
+    p_values[i] = p
+    <span class="ck">if</span> p &lt; alpha:
+        sig_d_estimates.<span class="cf">append</span>(d_est)
+
+sig_d_estimates = np.<span class="cf">array</span>(sig_d_estimates)
+
+<span class="cm"># TODO: Compute and print:</span>
+<span class="cm"># 1. True power at d=0.3, n=20, alpha=0.05 (use formula: Phi(delta - 1.96) where delta = d*sqrt(n/2))</span>
+<span class="cm"># 2. Empirical power: proportion of studies with p &lt; 0.05</span>
+<span class="cm"># 3. Mean d estimate from ALL studies (should be close to 0.3 — unbiased)</span>
+<span class="cm"># 4. Mean d estimate from SIGNIFICANT studies ONLY — the Winner&#x27;s Curse</span>
+<span class="cm"># 5. Ratio: (mean significant d) / (true d) — this is the inflation factor</span>
+
+<span class="cm"># TODO: Plot two overlapping histograms:</span>
+<span class="cm"># - All d estimates (light, labelled &quot;All studies&quot;)</span>
+<span class="cm"># - Significant d estimates only (darker, labelled &quot;Published studies&quot;)</span>
+<span class="cm"># - Vertical lines at true d=0.3 and at mean of significant d estimates</span>
+<span class="cm"># - Title: &quot;Winner&#x27;s Curse: Published Effects Are Inflated&quot;</span>
+
+<span class="cm"># TODO: Repeat for n=100 per group (well-powered study).</span>
+<span class="cm"># The Winner&#x27;s Curse should be much smaller when power is high.</span>
+<span class="cm"># Print inflation factor for both n=20 and n=100.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">55</span>)
+
+n_per_group = <span class="cn">20</span>
+true_d = <span class="cn">0.3</span>
+n_studies = <span class="cn">10</span>_000
+alpha = <span class="cn">0.05</span>
+
+all_d_estimates = np.<span class="cf">zeros</span>(n_studies)
+sig_d_estimates = []
+p_values = np.<span class="cf">zeros</span>(n_studies)
+
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_studies):
+    A = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_per_group)
+    B = np.random.<span class="cf">normal</span>(true_d, <span class="cn">1</span>, n_per_group)
+    pooled_sd = np.<span class="cf">sqrt</span>(((n_per_group-<span class="cn">1</span>)*np.<span class="cf">var</span>(A,ddof=<span class="cn">1</span>) + (n_per_group-<span class="cn">1</span>)*np.<span class="cf">var</span>(B,ddof=<span class="cn">1</span>)) / (<span class="cn">2</span>*n_per_group-<span class="cn">2</span>))
+    d_est = (np.<span class="cf">mean</span>(B) - np.<span class="cf">mean</span>(A)) / pooled_sd
+    _, p = stats.<span class="cf">ttest_ind</span>(A, B)
+    all_d_estimates[i] = d_est
+    p_values[i] = p
+    <span class="ck">if</span> p &lt; alpha:
+        sig_d_estimates.<span class="cf">append</span>(d_est)
+
+sig_d_estimates = np.<span class="cf">array</span>(sig_d_estimates)
+delta = true_d * np.<span class="cf">sqrt</span>(n_per_group / <span class="cn">2</span>)
+theory_power = <span class="cn">1</span> - stats.norm.<span class="cf">cdf</span>(<span class="cn">1.96</span> - delta)
+
+<span class="cf">print</span>(<span class="cs">f&quot;Theoretical power: {theory_power:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Empirical power:   {len(sig_d_estimates)/n_studies:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Mean d (all):      {all_d_estimates.mean():.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Mean d (sig only): {sig_d_estimates.mean():.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Inflation factor:  {sig_d_estimates.mean()/true_d:.2f}x&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">hist</span>(all_d_estimates, bins=<span class="cn">50</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.4</span>, label=&<span class="cm">#x27;All studies&#x27;)</span>
+ax.<span class="cf">hist</span>(sig_d_estimates, bins=<span class="cn">30</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.6</span>, label=&<span class="cm">#x27;Published (p&lt;0.05)&#x27;)</span>
+ax.<span class="cf">axvline</span>(true_d, color=&<span class="cm">#x27;blue&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;True d={true_d}&#x27;)</span>
+ax.<span class="cf">axvline</span>(sig_d_estimates.<span class="cf">mean</span>(), color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Mean published d={sig_d_estimates.mean():.2f}&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&quot;Winner&<span class="cm">#x27;s Curse: Published Effects Are Inflated&quot;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># Repeat for n=100</span>
+sig100 = []
+<span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_studies):
+    A = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">100</span>)
+    B = np.random.<span class="cf">normal</span>(true_d, <span class="cn">1</span>, <span class="cn">100</span>)
+    ps = np.<span class="cf">sqrt</span>(((<span class="cn">99</span>)*np.<span class="cf">var</span>(A,ddof=<span class="cn">1</span>)+(<span class="cn">99</span>)*np.<span class="cf">var</span>(B,ddof=<span class="cn">1</span>))/<span class="cn">198</span>)
+    d_e = (np.<span class="cf">mean</span>(B)-np.<span class="cf">mean</span>(A))/ps
+    _, p = stats.<span class="cf">ttest_ind</span>(A, B)
+    <span class="ck">if</span> p &lt; alpha: sig100.<span class="cf">append</span>(d_e)
+sig100 = np.<span class="cf">array</span>(sig100)
+<span class="cf">print</span>(<span class="cs">f&quot;\nn=100: inflation = {sig100.mean()/true_d:.2f}x (vs {sig_d_estimates.mean()/true_d:.2f}x for n=20)&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p10-5" onchange="up()"><label for="p10-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

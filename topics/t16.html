@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 16: Sampling &amp; Data Quality — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-topic="t16" data-chapter="4">
+
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+
+<div class="hero">
+  <div class="hey"><a href="../chapters/phase4.html">&larr; Ch. 4 &mdash; Statistical Estimation</a></div>
+  <h1>Sampling &amp; Data Quality</h1>
+  <p>SRS · Stratified sampling · Sampling bias · Required sample size formula</p>
+</div>
+<div class="cont">
+
+<div class="topic" id="t16">
+
+<details class="bg-panel" open id="bg-t16">
+<summary>Background</summary>
+<div class="bg-content">
+<h4>What this is and why it matters</h4>
+<p>All of statistical inference rests on the assumption that your sample is representative of the population you want to make claims about. If the sampling process is biased, no amount of sophisticated modelling will produce valid conclusions. Garbage in, garbage out — and biased data is worse than garbage because the bias is invisible in the numbers.</p>
+
+<h4>Key sampling designs</h4>
+<ul>
+<li><strong>Simple Random Sample (SRS):</strong> Every member of the population has an equal probability of being selected. The gold standard for avoiding selection bias.</li>
+<li><strong>Stratified random sample:</strong> Divide the population into strata (subgroups), then take an SRS within each stratum. Guarantees representation of each subgroup; reduces variance if strata differ in the outcome.</li>
+<li><strong>Cluster sample:</strong> Randomly select entire groups (clusters), then sample within selected clusters. Cheaper when the population is geographically dispersed; less efficient than SRS.</li>
+<li><strong>Convenience sample:</strong> Use whoever is easily available. Cheap but almost always biased. Fine for exploratory work; not valid for inference.</li>
+</ul>
+
+<h4>Notation for the sample size formula</h4>
+<p>$$n = \left(\frac{z^* \sigma}{E}\right)^2$$</p>
+<p>Where:</p>
+<ul>
+<li>\(z^*\) — critical value for the desired confidence level (1.96 for 95%).</li>
+<li>\(\sigma\) — population SD (use a pilot estimate if unknown).</li>
+<li>\(E\) — desired margin of error (half the CI width).</li>
+<li>Always <strong>round up</strong> — rounding down gives a margin of error slightly larger than specified.</li>
+</ul>
+
+<h4>Types of bias to know</h4>
+<ul>
+<li><strong>Selection bias:</strong> The probability of being included in the sample is related to the outcome being measured.</li>
+<li><strong>Non-response bias:</strong> The people who don't respond differ systematically from those who do.</li>
+<li><strong>Undercoverage:</strong> Part of the population has no chance of being sampled.</li>
+<li><strong>Measurement bias:</strong> The measurement instrument systematically over- or under-records the true value.</li>
+</ul>
+</div>
+</details>
+
+<div class="pb"><span class="lb lw">★ Example</span><div class="pt">SRS vs Stratified — Hospital Study</div>
+<div class="px"><p>500 patients: 200 in-patients, 300 out-patients. Sample 50. Compare SRS and proportional stratified sampling.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>SRS:</strong> Each patient has \(50/500=0.10\) probability. Typically ~20 in-patients and ~30 out-patients, but not guaranteed.</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Stratified:</strong> In-patients: \(200\times 0.10=20\). Out-patients: \(300\times 0.10=30\). The 200:300 ratio is exactly preserved.</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>When to stratify:</strong> When strata differ substantially in the outcome being measured. Stratification reduces variance of the overall estimate.</div></div>
+</div></div>
+
+<div class="pb"><span class="lb lp">◎ Practice 1</span><div class="pt">Required Sample Size</div>
+<div class="px"><p>Estimate mean daily screen time. Pilot: \(\sigma\approx 45\) min. Want 95% CI with margin of error \(\leq 10\) min. Use \(n=\left(\dfrac{z^*\sigma}{E}\right)^2\), \(z^*=1.96\). Always round up.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(n=\left(\dfrac{1.96\times 45}{10}\right)^2=(8.82)^2=77.79\)</div>
+  <div class="ar">Round up: n=78. Rounding down gives margin of error slightly above 10.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p16-1" onchange="up()"><label for="p16-1">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lv">⬡ Practice 2</span><div class="pt">Identifying Sampling Bias</div>
+<div class="px"><p>A tech company posts a survey on Twitter and Instagram to understand "how often Australians use social media." It receives 4,200 responses. Identify two distinct forms of sampling bias and state what population the results can and cannot be generalised to.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al"><strong>1. Self-selection bias:</strong> Only motivated people responded — likely those with strong opinions. Non-users are underrepresented.</div>
+  <div class="al"><strong>2. Undercoverage bias:</strong> Survey distributed via Twitter/Instagram entirely excludes those who don't use those platforms.</div>
+  <div class="ar">Can generalise to: active Twitter/Instagram users who chose to respond. Cannot generalise to: Australians generally. 4,200 biased responses are still biased — sample size does not fix bias.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p16-2" onchange="up()"><label for="p16-2">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lc">⌨ Python Challenge</span><div class="pt">Simulate SRS vs Stratified Sampling</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">42</span>)
+inpt=np.random.normal(<span class="cn">7</span>,<span class="cn">2</span>,<span class="cn">200</span>); outpt=np.random.normal(<span class="cn">1</span>,<span class="cn">0.5</span>,<span class="cn">300</span>)
+pop=np.concatenate([inpt,outpt]); true_mean=pop.mean()
+<span class="cm"># TODO: Simulate 2000 iterations of:
+# SRS — sample 50 from full population
+# Stratified — 20 from inpt + 30 from outpt
+# Compare variance of sample means (stratified variance should be lower).</span>
+srs_m,strat_m=[],[]
+<span class="ck">for</span> _ <span class="ck">in</span> range(<span class="cn">2000</span>):
+    srs_m.append(<span class="ct">???</span>)
+    strat_m.append(np.concatenate([<span class="ct">???</span>,<span class="ct">???</span>]).mean())
+<span class="cf">print</span>(<span class="cs">f"SRS variance:        {np.var(srs_m):.4f}"</span>)
+<span class="cf">print</span>(<span class="cs">f"Stratified variance: {np.var(strat_m):.4f}"</span>)
+<span class="cm"># TODO: Overlapping histograms of both sets of means. Mark true_mean.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+inpt = np.random.<span class="cf">normal</span>(<span class="cn">7</span>, <span class="cn">2</span>, <span class="cn">200</span>)
+outpt = np.random.<span class="cf">normal</span>(<span class="cn">1</span>, <span class="cn">0.5</span>, <span class="cn">300</span>)
+pop = np.<span class="cf">concatenate</span>([inpt, outpt])
+true_mean = pop.<span class="cf">mean</span>()
+
+srs_m, strat_m = [], []
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">2000</span>):
+    srs_m.<span class="cf">append</span>(np.random.<span class="cf">choice</span>(pop, <span class="cn">50</span>, replace=<span class="ck">False</span>).<span class="cf">mean</span>())
+    s1 = np.random.<span class="cf">choice</span>(inpt, <span class="cn">20</span>, replace=<span class="ck">False</span>)
+    s2 = np.random.<span class="cf">choice</span>(outpt, <span class="cn">30</span>, replace=<span class="ck">False</span>)
+    strat_m.<span class="cf">append</span>(np.<span class="cf">concatenate</span>([s1, s2]).<span class="cf">mean</span>())
+
+<span class="cf">print</span>(<span class="cs">f&quot;SRS variance:        {np.var(srs_m):.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Stratified variance: {np.var(strat_m):.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">4</span>))
+ax.<span class="cf">hist</span>(srs_m, bins=<span class="cn">40</span>, alpha=<span class="cn">0.5</span>, density=<span class="ck">True</span>, label=&<span class="cm">#x27;SRS&#x27;)</span>
+ax.<span class="cf">hist</span>(strat_m, bins=<span class="cn">40</span>, alpha=<span class="cn">0.5</span>, density=<span class="ck">True</span>, label=&<span class="cm">#x27;Stratified&#x27;)</span>
+ax.<span class="cf">axvline</span>(true_mean, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;True mean={true_mean:.2f}&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;SRS vs Stratified Sampling&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p16-3" onchange="up()"><label for="p16-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Neyman Optimal Allocation</div>
+<div class="px"><p>A population of 900 voters is divided into three strata:
+<ul>
+<li>Stratum 1: \(N_1 = 400\), estimated \(\sigma_1 = 10\) (homogeneous area)</li>
+<li>Stratum 2: \(N_2 = 300\), estimated \(\sigma_2 = 25\) (diverse area)</li>
+<li>Stratum 3: \(N_3 = 200\), estimated \(\sigma_3 = 5\) (very homogeneous)</li>
+</ul><br>
+Total sample budget: \(n = 100\).</p>
+<p>a) Compute the <strong>Neyman optimal allocation</strong>: \(n_h = n \times \dfrac{N_h\sigma_h}{\sum N_j\sigma_j}\)<br>
+b) Compare to <strong>proportional allocation</strong>: \(n_h = n \times N_h/N\).<br>
+c) Compute the variance of the stratified estimator under both allocations. The variance formula is \(\text{Var}(\bar{y}_{\text{st}}) = \sum_h \left(\dfrac{N_h}{N}\right)^2 \dfrac{\sigma_h^2}{n_h}\).</p>
+<p>Which allocation is more efficient and by how much?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Compute \(N_h\sigma_h\) for each stratum:
+<ul>
+<li>\(N_1\sigma_1 = 400 \times 10 = 4000\)</li>
+<li>\(N_2\sigma_2 = 300 \times 25 = 7500\)</li>
+<li>\(N_3\sigma_3 = 200 \times 5 = 1000\)</li>
+<li>Total: \(\sum N_h\sigma_h = 12{,}500\)</li>
+</ul><br>
+Neyman allocation:
+$$n_1 = 100 \times \frac{4000}{12500} = 32, \quad n_2 = 100 \times \frac{7500}{12500} = 60, \quad n_3 = 100 \times \frac{1000}{12500} = 8$$</p>
+<p>Check: \(32 + 60 + 8 = 100\) ✓</p>
+<p><strong>b)</strong> Proportional allocation (\(N = 900\)):
+$$n_1 = 100 \times \frac{400}{900} \approx 44.4 \to 44, \quad n_2 = 100 \times \frac{300}{900} \approx 33.3 \to 34, \quad n_3 = 100 \times \frac{200}{900} \approx 22.2 \to 22$$</p>
+<p>(Rounded to 100 total: 44+34+22 = 100 ✓)</p>
+<p><strong>c)</strong> Variance with weights \(W_h = N_h/N\): \(W_1 = 4/9\), \(W_2 = 3/9 = 1/3\), \(W_3 = 2/9\).</p>
+<p><strong>Neyman:</strong> \(\text{Var} = (4/9)^2(100/32) + (1/3)^2(625/60) + (2/9)^2(25/8)\)<br>
+\(= (16/81)(3.125) + (1/9)(10.417) + (4/81)(3.125)\)<br>
+\(= 0.6173 + 1.1574 + 0.1543 = 1.929\)</p>
+<p>Wait, let me redo this properly.<br>
+\(\text{Var}_{\text{Neyman}} = \sum W_h^2 \sigma_h^2/n_h\)</p>
+<p>\(= (4/9)^2(100/32) + (3/9)^2(625/60) + (2/9)^2(25/8)\)<br>
+\(= (16/81)(3.125) + (9/81)(10.4167) + (4/81)(3.125)\)<br>
+\(= (16 \times 3.125 + 9 \times 10.4167 + 4 \times 3.125)/81\)<br>
+\(= (50 + 93.75 + 12.5)/81 = 156.25/81 \approx 1.929\)</p>
+<p><strong>Proportional:</strong><br>
+\(= (16/81)(100/44) + (9/81)(625/34) + (4/81)(25/22)\)<br>
+\(= (16 \times 2.273 + 9 \times 18.382 + 4 \times 1.136)/81\)<br>
+\(= (36.36 + 165.44 + 4.55)/81 = 206.35/81 \approx 2.548\)</p>
+<p>Efficiency gain: \(2.548/1.929 \approx 1.32\) — Neyman is 32% more efficient. The savings come from allocating more to the high-variance Stratum 2 (which is undersampled under proportional allocation).</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p16-4" onchange="up()"><label for="p16-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Bootstrap Confidence Interval for a Population Total</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">18</span>)
+
+<span class="cm"># Estimating a population TOTAL from a stratified sample is harder than estimating a mean.</span>
+<span class="cm"># The estimator: T̂ = Σ_h N_h * ȳ_h</span>
+<span class="cm"># Its variance requires careful accounting.</span>
+
+<span class="cm"># True population (we know this for simulation verification purposes)</span>
+N1, N2, N3 = <span class="cn">400</span>, <span class="cn">300</span>, <span class="cn">200</span>
+true_means = [<span class="cn">50</span>, <span class="cn">120</span>, <span class="cn">30</span>]  <span class="cm"># true mean per stratum</span>
+true_sds   = [<span class="cn">10</span>, <span class="cn">25</span>, <span class="cn">5</span>]    <span class="cm"># true SD per stratum</span>
+
+<span class="cm"># &quot;True&quot; total</span>
+true_total = N1*true_means[<span class="cn">0</span>] + N2*true_means[<span class="cn">1</span>] + N3*true_means[<span class="cn">2</span>]
+<span class="cf">print</span>(<span class="cs">f&quot;True population total: {true_total}&quot;</span>)  <span class="cm"># 400*50 + 300*120 + 200*30 = 62000</span>
+
+<span class="cm"># Neyman optimal sample (from the worked problem)</span>
+n1, n2, n3 = <span class="cn">32</span>, <span class="cn">60</span>, <span class="cn">8</span>
+
+<span class="cm"># TODO: Draw one stratified sample using Neyman allocation.</span>
+sample1 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">0</span>], true_sds[<span class="cn">0</span>], n1)
+sample2 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">1</span>], true_sds[<span class="cn">1</span>], n2)
+sample3 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">2</span>], true_sds[<span class="cn">2</span>], n3)
+
+<span class="cm"># TODO: Compute the stratified total estimator: T̂ = Σ N_h * ȳ_h</span>
+T_hat = <span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f&quot;Estimated total: {T_hat:.1f}&quot;</span>)
+
+<span class="cm"># TODO: Compute the analytic 95% CI for the total.</span>
+<span class="cm"># Var(T̂) = Σ N_h² * s_h²/n_h * (1 - n_h/N_h)   [with finite population correction]</span>
+<span class="cm"># SE(T̂) = sqrt(Var(T̂))</span>
+<span class="cm"># CI: T̂ ± t* * SE(T̂) using t with appropriate df</span>
+
+<span class="cm"># TODO: Compute a bootstrap 95% CI for the total.</span>
+<span class="cm"># Bootstrap within strata: resample n_h observations from stratum h with replacement.</span>
+<span class="cm"># B = 5000 bootstrap resamples.</span>
+B = <span class="cn">5000</span>
+boot_totals = np.<span class="cf">zeros</span>(B)
+<span class="ck">for</span> b <span class="ck">in</span> <span class="cf">range</span>(B):
+    s1_b = np.random.<span class="cf">choice</span>(sample1, n1, replace=<span class="ck">True</span>)
+    s2_b = np.random.<span class="cf">choice</span>(sample2, n2, replace=<span class="ck">True</span>)
+    s3_b = np.random.<span class="cf">choice</span>(sample3, n3, replace=<span class="ck">True</span>)
+    boot_totals[b] = <span class="ct">???</span>  <span class="cm"># compute T̂ for this bootstrap resample</span>
+
+ci_boot = np.<span class="cf">percentile</span>(boot_totals, [<span class="cn">2.5</span>, <span class="cn">97.5</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;Bootstrap 95% CI: ({ci_boot[0]:.1f}, {ci_boot[1]:.1f})&quot;</span>)
+
+<span class="cm"># TODO: Coverage simulation — repeat 2000 times, check whether true total (62000)</span>
+<span class="cm"># falls in both the analytic CI and bootstrap CI.</span>
+<span class="cm"># Print empirical coverage for each.</span>
+
+<span class="cm"># TODO: Plot histogram of boot_totals. Mark T_hat, true_total, and CI bounds.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">18</span>)
+
+N1, N2, N3 = <span class="cn">400</span>, <span class="cn">300</span>, <span class="cn">200</span>
+true_means = [<span class="cn">50</span>, <span class="cn">120</span>, <span class="cn">30</span>]
+true_sds = [<span class="cn">10</span>, <span class="cn">25</span>, <span class="cn">5</span>]
+true_total = N1*true_means[<span class="cn">0</span>] + N2*true_means[<span class="cn">1</span>] + N3*true_means[<span class="cn">2</span>]
+<span class="cf">print</span>(<span class="cs">f&quot;True population total: {true_total}&quot;</span>)
+
+n1, n2, n3 = <span class="cn">32</span>, <span class="cn">60</span>, <span class="cn">8</span>
+sample1 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">0</span>], true_sds[<span class="cn">0</span>], n1)
+sample2 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">1</span>], true_sds[<span class="cn">1</span>], n2)
+sample3 = np.random.<span class="cf">normal</span>(true_means[<span class="cn">2</span>], true_sds[<span class="cn">2</span>], n3)
+
+T_hat = N1*sample1.<span class="cf">mean</span>() + N2*sample2.<span class="cf">mean</span>() + N3*sample3.<span class="cf">mean</span>()
+<span class="cf">print</span>(<span class="cs">f&quot;Estimated total: {T_hat:.1f}&quot;</span>)
+
+<span class="cm"># Analytic CI</span>
+var_T = (N1**<span class="cn">2</span> * np.<span class="cf">var</span>(sample1, ddof=<span class="cn">1</span>)/n1 * (<span class="cn">1</span>-n1/N1) +
+         N2**<span class="cn">2</span> * np.<span class="cf">var</span>(sample2, ddof=<span class="cn">1</span>)/n2 * (<span class="cn">1</span>-n2/N2) +
+         N3**<span class="cn">2</span> * np.<span class="cf">var</span>(sample3, ddof=<span class="cn">1</span>)/n3 * (<span class="cn">1</span>-n3/N3))
+se_T = np.<span class="cf">sqrt</span>(var_T)
+ci_analytic = (T_hat - <span class="cn">1.96</span>*se_T, T_hat + <span class="cn">1.96</span>*se_T)
+<span class="cf">print</span>(<span class="cs">f&quot;Analytic 95% CI: ({ci_analytic[0]:.1f}, {ci_analytic[1]:.1f})&quot;</span>)
+
+<span class="cm"># Bootstrap CI</span>
+B = <span class="cn">5000</span>
+boot_totals = np.<span class="cf">zeros</span>(B)
+<span class="ck">for</span> b <span class="ck">in</span> <span class="cf">range</span>(B):
+    s1_b = np.random.<span class="cf">choice</span>(sample1, n1, replace=<span class="ck">True</span>)
+    s2_b = np.random.<span class="cf">choice</span>(sample2, n2, replace=<span class="ck">True</span>)
+    s3_b = np.random.<span class="cf">choice</span>(sample3, n3, replace=<span class="ck">True</span>)
+    boot_totals[b] = N1*s1_b.<span class="cf">mean</span>() + N2*s2_b.<span class="cf">mean</span>() + N3*s3_b.<span class="cf">mean</span>()
+
+ci_boot = np.<span class="cf">percentile</span>(boot_totals, [<span class="cn">2.5</span>, <span class="cn">97.5</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;Bootstrap 95% CI: ({ci_boot[0]:.1f}, {ci_boot[1]:.1f})&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">4</span>))
+ax.<span class="cf">hist</span>(boot_totals, bins=<span class="cn">40</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>)
+ax.<span class="cf">axvline</span>(T_hat, color=&<span class="cm">#x27;blue&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;T̂={T_hat:.0f}&#x27;)</span>
+ax.<span class="cf">axvline</span>(true_total, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;True={true_total}&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_boot[<span class="cn">0</span>], color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;:&#x27;)</span>
+ax.<span class="cf">axvline</span>(ci_boot[<span class="cn">1</span>], color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;:&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Bootstrap Distribution of T̂&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p16-5" onchange="up()"><label for="p16-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

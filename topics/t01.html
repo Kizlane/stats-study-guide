@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 01: Descriptive Statistics — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t01" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 01 of 26</div>
+  <h1>Descriptive Statistics</h1>
+  <p>Mean · Median · Mode · Sample variance · SD · Skewness · Effect of outliers</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t01">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Descriptive statistics are the first thing you do with any dataset — before any modelling, before any inference. They tell you what you have. In data science this step is called exploratory data analysis (EDA) and it is not optional: models trained on data you haven't properly examined fail in ways that are completely avoidable.</p>
+      <p>The central question descriptive stats answer is: what does a typical value look like, and how spread out are the other values around it? The mean and median answer the first question; variance and standard deviation answer the second. Skewness answers a third: is the distribution symmetric, or does it have a long tail pulling in one direction?</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\bar{x}\) (x-bar) — the <strong>sample</strong> mean. Computed from data you actually have.</li>
+        <li>\(\mu\) (mu) — the <strong>population</strong> mean. The true value you are trying to estimate. You almost never know this directly.</li>
+        <li>\(s^2\) — <strong>sample</strong> variance. Divides by \(n-1\) (Bessel's correction).</li>
+        <li>\(\sigma^2\) (sigma-squared) — <strong>population</strong> variance. Divides by \(N\).</li>
+        <li>\(s\) vs \(\sigma\) — same distinction: sample SD vs population SD.</li>
+        <li>\(n\) — sample size (the data you have). \(N\) — population size (everyone/everything).</li>
+      </ul>
+      <h4>The n−1 thing</h4>
+      <p>Dividing by \(n-1\) instead of \(n\) when computing sample variance is called Bessel's correction. The reason: when you compute \(\bar{x}\) from the same data, you've already used one "degree of freedom" — the deviations \((x_i - \bar{x})\) must sum to zero, so only \(n-1\) of them are truly independent. Dividing by \(n-1\) corrects for this and makes the estimator unbiased. In practice: always use \(n-1\) (ddof=1 in numpy) unless you are computing the variance of the entire population, which is rare.</p>
+      <h4>Common confusion: standard deviation vs standard error</h4>
+      <p>These are completely different things that look similar. Standard deviation (\(s\)) describes the spread of individual data points. Standard error (\(s/\sqrt{n}\)) describes the spread of sample means across repeated samples. You will confuse these at some point — everyone does. The fix: ask yourself "am I describing individual measurements or the behaviour of a statistic across samples?"</p>
+    </div>
+  </details>
+
+<div class="topic" id="t01">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Full Descriptive Analysis</div>
+<div class="px"><p>Dataset: <span class="ic">[2, 4, 4, 5, 7, 9, 9, 10, 12]</span>. Calculate mean, median, mode, sample variance, and SD.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Mean:</strong> \(\bar{x}=62/9\approx 6.89\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Median:</strong> 5th of 9 sorted values = <strong>7</strong></div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Mode:</strong> 4 and 9 (each appear twice) — bimodal</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Sample Variance</strong> (divide by \(n-1=8\)): Squared deviations sum \(=88.89\), so \(s^2=88.89/8\approx 11.11\)</div></div>
+  <div class="st"><span class="sn">05</span><div class="sb"><strong>SD:</strong> \(s=\sqrt{11.11}\approx 3.33\)</div></div>
+</div></div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">New Dataset</div>
+<div class="px"><p>Dataset: <span class="ic">[15, 22, 22, 28, 30, 35, 40, 42]</span>. Calculate mean, median, mode, sample variance (\(n-1\)), and SD. Show all working.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al"><strong>Mean:</strong> \(234/8=29.25\)</div>
+  <div class="al"><strong>Median:</strong> \((28+30)/2=29\) | <strong>Mode:</strong> 22</div>
+  <div class="al">Squared deviations: \(203.06+52.56+52.56+1.56+0.56+33.06+115.56+162.56=621.50\)</div>
+  <div class="al">\(s^2=621.50/7\approx 88.79\), \(s\approx 9.42\)</div>
+  <div class="ar">Mean=29.25, Median=29, Mode=22, s²≈88.79, s≈9.42</div>
+</div><div class="pb-check"><input type="checkbox" id="p01-1" onchange="up()"><label for="p01-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">The Effect of an Outlier</div>
+<div class="px"><p>Add outlier: <span class="ic">[2, 4, 4, 5, 7, 9, 9, 10, 12, <strong>100</strong>]</span>. a) New mean? b) New median? c) Which better represents a typical value? d) What does mean &gt;&gt; median tell you about distribution shape?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) New mean: \((62+100)/10=16.2\) — jumped from 6.89</div>
+  <div class="al">b) New median: average of 5th and 6th sorted values: \((7+9)/2=8\) — barely changed from 7</div>
+  <div class="al">c) Median (8) is more representative. The mean has been pulled toward the outlier.</div>
+  <div class="ar">Mean &gt;&gt; Median → positive (right) skew. Common in income, house prices, response times. Report the median in such cases.</div>
+</div><div class="pb-check"><input type="checkbox" id="p01-2" onchange="up()"><label for="p01-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Compute &amp; Visualise Descriptive Stats</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+data_n = np.array([<span class="cn">2</span>,<span class="cn">4</span>,<span class="cn">4</span>,<span class="cn">5</span>,<span class="cn">7</span>,<span class="cn">9</span>,<span class="cn">9</span>,<span class="cn">10</span>,<span class="cn">12</span>])
+data_o = np.array([<span class="cn">2</span>,<span class="cn">4</span>,<span class="cn">4</span>,<span class="cn">5</span>,<span class="cn">7</span>,<span class="cn">9</span>,<span class="cn">9</span>,<span class="cn">10</span>,<span class="cn">12</span>,<span class="cn">100</span>])
+<span class="cm"># TODO: For BOTH datasets compute and print: mean, median, mode (stats.mode),
+# sample variance (ddof=1), std dev, skewness (stats.skew).
+# Plot side-by-side histograms with mean (red dashed) and median (green dashed).</span>
+<span class="ck">for</span> label, d <span class="ck">in</span> [(<span class="cs">"Normal"</span>, data_n), (<span class="cs">"Outlier"</span>, data_o)]:
+    mean=<span class="ct">???</span>; median=<span class="ct">???</span>; var=<span class="ct">???</span>; skew=<span class="ct">???</span>
+    <span class="cf">print</span>(<span class="cs">f"{label}: mean={mean:.2f}, median={median}, var={var:.2f}, skew={skew:.2f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+data_n = np.<span class="cf">array</span>([<span class="cn">2</span>,<span class="cn">4</span>,<span class="cn">4</span>,<span class="cn">5</span>,<span class="cn">7</span>,<span class="cn">9</span>,<span class="cn">9</span>,<span class="cn">10</span>,<span class="cn">12</span>])
+data_o = np.<span class="cf">array</span>([<span class="cn">2</span>,<span class="cn">4</span>,<span class="cn">4</span>,<span class="cn">5</span>,<span class="cn">7</span>,<span class="cn">9</span>,<span class="cn">9</span>,<span class="cn">10</span>,<span class="cn">12</span>,<span class="cn">100</span>])
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">12</span>, <span class="cn">4</span>))
+<span class="ck">for</span> ax, (label, d) <span class="ck">in</span> <span class="cf">zip</span>(axes, [(<span class="cs">&quot;Normal&quot;</span>, data_n), (<span class="cs">&quot;Outlier&quot;</span>, data_o)]):
+    mean = np.<span class="cf">mean</span>(d)
+    median = np.<span class="cf">median</span>(d)
+    var = np.<span class="cf">var</span>(d, ddof=<span class="cn">1</span>)
+    skew = stats.<span class="cf">skew</span>(d)
+    <span class="cf">print</span>(<span class="cs">f&quot;{label}: mean={mean:.2f}, median={median}, var={var:.2f}, skew={skew:.2f}&quot;</span>)
+    ax.<span class="cf">hist</span>(d, bins=<span class="cn">8</span>, edgecolor=&<span class="cm">#x27;black&#x27;, alpha=0.7)</span>
+    ax.<span class="cf">axvline</span>(mean, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Mean={mean:.1f}&#x27;)</span>
+    ax.<span class="cf">axvline</span>(median, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Median={median}&#x27;)</span>
+    ax.<span class="cf">set_title</span>(label)
+    ax.<span class="cf">legend</span>()
+plt.<span class="cf">tight_layout</span>()
+plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p01-3" onchange="up()"><label for="p01-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Combining Sample Statistics Across Groups</div>
+<div class="px"><p>Two independent study groups completed the same exam.
+<ul>
+<li><strong>Group A:</strong> \(n_A = 15\), \(\bar{x}_A = 82\), \(s_A = 12\)</li>
+<li><strong>Group B:</strong> \(n_B = 25\), \(\bar{x}_B = 74\), \(s_B = 8\)</li>
+</ul><br>
+a) Find the combined sample mean \(\bar{x}_{\text{combined}}\).<br>
+b) Find the combined sample variance \(s^2_{\text{combined}}\) using the pooling formula. Do <strong>not</strong> simply average the two variances — that is incorrect.<br>
+c) A student claims \(s^2_{\text{combined}} \approx (s_A^2 + s_B^2)/2 = (144+64)/2 = 104\). Compute the correct value and explain why averaging variances fails here.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> The combined mean weights each group mean by its sample size:
+$$\bar{x}_{\text{combined}} = \frac{n_A \bar{x}_A + n_B \bar{x}_B}{n_A + n_B} = \frac{15(82) + 25(74)}{40} = \frac{1230 + 1850}{40} = \frac{3080}{40} = 77$$</p>
+<p><strong>b)</strong> The correct formula accounts for both within-group spread and between-group displacement:
+$$s^2_{\text{combined}} = \frac{(n_A-1)s_A^2 + (n_B-1)s_B^2 + n_A(\bar{x}_A - \bar{x})^2 + n_B(\bar{x}_B - \bar{x})^2}{n_A + n_B - 1}$$</p>
+<p>Computing each term:
+<ul>
+<li>\((n_A-1)s_A^2 = 14 \times 144 = 2016\)</li>
+<li>\((n_B-1)s_B^2 = 24 \times 64 = 1536\)</li>
+<li>\(n_A(\bar{x}_A - \bar{x})^2 = 15(82-77)^2 = 15 \times 25 = 375\)</li>
+<li>\(n_B(\bar{x}_B - \bar{x})^2 = 25(74-77)^2 = 25 \times 9 = 225\)</li>
+</ul>
+$$s^2_{\text{combined}} = \frac{2016 + 1536 + 375 + 225}{39} = \frac{4152}{39} \approx 106.46$$</p>
+<p>So \(s_{\text{combined}} \approx 10.32\).</p>
+<p><strong>c)</strong> The student's answer of 104 ignores the between-group displacement terms (375 + 225 = 600 extra). Even if both groups had identical spread (\(s_A = s_B\)), the combined variance would be inflated by the fact that the two group means (82 and 74) are 8 points apart. Averaging variances is only valid when all groups have the same mean — which defeats the purpose of having separate groups.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p01-4" onchange="up()"><label for="p01-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Chebyshev's Inequality vs the Normal Approximation</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+<span class="cm"># Chebyshev&#x27;s inequality states: for ANY distribution with mean μ and variance σ²,</span>
+<span class="cm"># P(|X - μ| ≥ kσ) ≤ 1/k²  (equivalently, P(|X - μ| &lt; kσ) ≥ 1 - 1/k²)</span>
+<span class="cm"># This is distribution-free — it makes no normality assumption.</span>
+
+<span class="cm"># TODO: For each of the following distributions, compare:</span>
+<span class="cm"># (A) the Chebyshev lower bound on P(|X-μ| &lt; kσ) for k = 1, 1.5, 2, 2.5, 3</span>
+<span class="cm"># (B) the exact theoretical probability (use scipy)</span>
+<span class="cm"># (C) the empirical probability from 500,000 simulated draws</span>
+
+distributions = {
+    <span class="cs">&quot;Normal(0,1)&quot;</span>:     stats.<span class="cf">norm</span>(<span class="cn">0</span>, <span class="cn">1</span>),
+    <span class="cs">&quot;Exponential(1)&quot;</span>:  stats.<span class="cf">expon</span>(<span class="cn">0</span>, <span class="cn">1</span>),     <span class="cm"># mean=1, SD=1</span>
+    <span class="cs">&quot;Uniform(0,1)&quot;</span>:    stats.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>),   <span class="cm"># mean=0.5, SD=1/√12</span>
+    <span class="cs">&quot;t(df=3)&quot;</span>:         stats.<span class="cf">t</span>(df=<span class="cn">3</span>),         <span class="cm"># heavy-tailed; variance = 3</span>
+}
+
+k_values = np.<span class="cf">array</span>([<span class="cn">1.0</span>, <span class="cn">1.5</span>, <span class="cn">2.0</span>, <span class="cn">2.5</span>, <span class="cn">3.0</span>])
+
+<span class="cm"># TODO: For each distribution:</span>
+<span class="cm"># 1. Compute μ and σ using dist.mean() and dist.std()</span>
+<span class="cm"># 2. Compute Chebyshev bound: 1 - 1/k² (lower bound on coverage)</span>
+<span class="cm"># 3. Compute exact probability: dist.cdf(μ + k*σ) - dist.cdf(μ - k*σ)</span>
+<span class="cm"># 4. Draw 500,000 samples and compute empirical coverage</span>
+
+<span class="cm"># TODO: Produce a 4-row, 1-column figure. In each subplot:</span>
+<span class="cm"># - Plot Chebyshev bound (dashed, label it)</span>
+<span class="cm"># - Plot exact theoretical probability (solid, label it)</span>
+<span class="cm"># - Mark empirical estimates as scatter points</span>
+<span class="cm"># - Title each subplot with the distribution name</span>
+
+<span class="cm"># TODO: Print a summary table with columns: Distribution | k | Chebyshev | Exact | Empirical</span>
+<span class="cm"># Expected finding: The Normal distribution&#x27;s exact probability far exceeds the</span>
+<span class="cm"># Chebyshev bound (Chebyshev is very loose for normal). The t(df=3) distribution</span>
+<span class="cm"># has exact probabilities close to the Chebyshev bound — heavy tails make the</span>
+<span class="cm"># bound tight.</span>
+
+<span class="cm"># EXTENSION: For the Exponential distribution, at which value of k does the</span>
+<span class="cm"># exact probability first exceed 0.99? How many standard deviations is that?</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+
+distributions = {
+    <span class="cs">&quot;Normal(0,1)&quot;</span>:     stats.<span class="cf">norm</span>(<span class="cn">0</span>, <span class="cn">1</span>),
+    <span class="cs">&quot;Exponential(1)&quot;</span>:  stats.<span class="cf">expon</span>(<span class="cn">0</span>, <span class="cn">1</span>),
+    <span class="cs">&quot;Uniform(0,1)&quot;</span>:    stats.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>),
+    <span class="cs">&quot;t(df=3)&quot;</span>:         stats.<span class="cf">t</span>(df=<span class="cn">3</span>),
+}
+k_values = np.<span class="cf">array</span>([<span class="cn">1.0</span>, <span class="cn">1.5</span>, <span class="cn">2.0</span>, <span class="cn">2.5</span>, <span class="cn">3.0</span>])
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">4</span>, <span class="cn">1</span>, figsize=(<span class="cn">8</span>, <span class="cn">12</span>))
+<span class="cf">print</span>(f&quot;{&<span class="cm">#x27;Distribution&#x27;:&lt;18} {&#x27;k&#x27;:&gt;4} {&#x27;Chebyshev&#x27;:&gt;10} {&#x27;Exact&#x27;:&gt;10} {&#x27;Empirical&#x27;:&gt;10}&quot;)</span>
+<span class="cf">print</span>(<span class="cs">&quot;-&quot;</span> * <span class="cn">56</span>)
+
+<span class="ck">for</span> ax, (name, dist) <span class="ck">in</span> <span class="cf">zip</span>(axes, distributions.<span class="cf">items</span>()):
+    mu = dist.<span class="cf">mean</span>()
+    sigma = dist.<span class="cf">std</span>()
+    samples = dist.<span class="cf">rvs</span>(<span class="cn">500</span>_000)
+    cheb, exact, emp = [], [], []
+    <span class="ck">for</span> k <span class="ck">in</span> k_values:
+        c = <span class="cf">max</span>(<span class="cn">0</span>, <span class="cn">1</span> - <span class="cn">1</span>/k**<span class="cn">2</span>)
+        e = dist.<span class="cf">cdf</span>(mu + k*sigma) - dist.<span class="cf">cdf</span>(mu - k*sigma)
+        em = np.<span class="cf">mean</span>(np.<span class="cf">abs</span>(samples - mu) &lt; k*sigma)
+        cheb.<span class="cf">append</span>(c); exact.<span class="cf">append</span>(e); emp.<span class="cf">append</span>(em)
+        <span class="cf">print</span>(<span class="cs">f&quot;{name:&lt;18} {k:&gt;4.1f} {c:&gt;10.4f} {e:&gt;10.4f} {em:&gt;10.4f}&quot;</span>)
+    ax.<span class="cf">plot</span>(k_values, cheb, &<span class="cm">#x27;--&#x27;, label=&#x27;Chebyshev bound&#x27;)</span>
+    ax.<span class="cf">plot</span>(k_values, exact, &<span class="cm">#x27;-&#x27;, label=&#x27;Exact&#x27;)</span>
+    ax.<span class="cf">scatter</span>(k_values, emp, zorder=<span class="cn">5</span>, label=&<span class="cm">#x27;Empirical&#x27;)</span>
+    ax.<span class="cf">set_title</span>(name); ax.<span class="cf">legend</span>(); ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;k&#x27;); ax.set_ylabel(&#x27;P(|X-μ|&lt;kσ)&#x27;)</span>
+plt.<span class="cf">tight_layout</span>()
+plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p01-5" onchange="up()"><label for="p01-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 03: Conditional Probability — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t03" data-chapter="1">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase1.html" class="hero-breadcrumb">← Ch. 1 — Probability &amp; Descriptive Statistics</a>
+  <div class="hey">Topic 03 of 26</div>
+  <h1>Conditional Probability &amp; Independence</h1>
+  <p>\(P(A|B)=P(A\cap B)/P(B)\) · Independence test: \(P(A\cap B)=P(A)\cdot P(B)\)</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t03">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Conditional probability formalises the act of updating your beliefs when you receive new information. It is arguably the single most important concept in applied statistics — Bayes' theorem, logistic regression, Naive Bayes classifiers, and Hidden Markov Models all rest on it.</p>
+      <p>The notation \(P(A|B)\) is read "the probability of A <strong>given</strong> B" — meaning: restricting your attention to only the cases where B occurred, what fraction of those also have A?</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(P(A \mid B)\) — probability of A given B (the vertical bar means "given").</li>
+        <li>\(P(A \mid B) = \dfrac{P(A \cap B)}{P(B)}\) — this is the definition, not a derived result.</li>
+        <li>The formula requires \(P(B) > 0\) — conditioning on an impossible event is undefined.</li>
+      </ul>
+      <h4>Independence — the formal definition</h4>
+      <p>Events \(A\) and \(B\) are independent if and only if: \(P(A \mid B) = P(A)\), which is equivalent to: \(P(A \cap B) = P(A) \cdot P(B)\).</p>
+      <p>The first form is intuitive: knowing B occurred doesn't change your assessment of A. The second form is easier to test computationally — compute both sides and check they're equal.</p>
+      <h4>Why this matters for modelling</h4>
+      <p>The "Naive" in Naive Bayes classifier refers to the assumption that all features are conditionally independent given the class label — a strong assumption that is almost never literally true but often works surprisingly well in practice. Understanding conditional independence is essential for understanding why this works and when it breaks down.</p>
+      <h4>A subtle point about causality</h4>
+      <p>Conditional probability is not causation. \(P(\text{cancer} \mid \text{smoking}) > P(\text{cancer})\) tells you smoking and cancer are statistically dependent — it does not, by itself, tell you that smoking causes cancer. Establishing causality requires additional assumptions beyond the data.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t03">
+    <div class="pb">
+      <div class="bl lw">★ Example</div>
+<div class="pt">Exam Results — Conditional Probability</div>
+<div class="px"><p>30 students: 12 female, 18 male. 8 females and 6 males passed. Given a student <strong>passed</strong>, \(P(\text{female})\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">Total passed: \(8+6=14\). \(P(\text{pass})=14/30\). \(P(\text{female}\cap\text{pass})=8/30\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\[P(\text{female}\mid\text{pass})=\frac{8/30}{14/30}=\frac{8}{14}=\frac{4}{7}\approx 0.571\]</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">💡</span><div class="cat"><strong>Intuition:</strong> You restrict the universe to the 14 who passed. The denominator changes from 30 to 14.</div></div>
+</div>
+    <div class="pb">
+      <div class="bl lp">◎ Practice 1</div>
+<div class="pt">Card Deck — Conditional Probability</div>
+<div class="px"><p>52-card deck. Given the card is a <strong>face card</strong> (J, Q, K — 12 total), \(P(\text{King})\)? There are 4 Kings.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(P(\text{King}\mid\text{face})=\dfrac{4/52}{12/52}=\dfrac{4}{12}=\dfrac{1}{3}\approx 0.333\)</div>
+  <div class="ar">P = 1/3 ≈ 0.333. Of the 12 face cards, exactly 4 are Kings.</div>
+</div><div class="pb-check"><input type="checkbox" id="p03-1" onchange="up()"><label for="p03-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">⬡ Practice 2</div>
+<div class="pt">Testing Independence — Hearts and Face Cards</div>
+<div class="px"><p>Are "drawing a heart" and "drawing a face card" independent? Test using \(P(A\cap B)=P(A)\cdot P(B)\). Calculate each quantity and state your conclusion.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">\(P(\text{heart})=13/52=1/4\). \(P(\text{face})=12/52=3/13\). \(P(\text{heart}\cap\text{face})=3/52\).</div>
+  <div class="al">Test: \((1/4)\times(3/13)=3/52\) ✓ — equals the intersection.</div>
+  <div class="ar">Independent. Knowing a card is a face card gives no information about its suit.</div>
+</div><div class="pb-check"><input type="checkbox" id="p03-2" onchange="up()"><label for="p03-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">⌨ Python Challenge</div>
+<div class="pt">Simulate a Card Deck</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; np.random.seed(<span class="cn">0</span>); n=<span class="cn">100_000</span>
+suits=np.array([<span class="cs">'H'</span>,<span class="cs">'D'</span>,<span class="cs">'C'</span>,<span class="cs">'S'</span>]*<span class="cn">13</span>); ranks=np.array([<span class="cs">'2'</span>,<span class="cs">'3'</span>,<span class="cs">'4'</span>,<span class="cs">'5'</span>,<span class="cs">'6'</span>,<span class="cs">'7'</span>,<span class="cs">'8'</span>,<span class="cs">'9'</span>,<span class="cs">'10'</span>,<span class="cs">'J'</span>,<span class="cs">'Q'</span>,<span class="cs">'K'</span>,<span class="cs">'A'</span>]*<span class="cn">4</span>)
+<span class="cm"># TODO: Draw n cards with replacement. Verify P(King|face) ≈ 1/3.
+# Verify independence: compare P(heart ∩ face) vs P(heart)*P(face).</span>
+draws=np.random.randint(<span class="cn">0</span>,<span class="cn">52</span>,n)
+is_face=np.isin(ranks[draws],[<span class="cs">'J'</span>,<span class="cs">'Q'</span>,<span class="cs">'K'</span>]); is_king=<span class="ct">???</span>; is_heart=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"P(King|face): {np.sum(is_king&is_face)/np.sum(is_face):.4f} | Theory: {1/3:.4f}"</span>)
+<span class="cf">print</span>(<span class="cs">f"Independent: {abs(np.mean(is_heart&is_face)-np.mean(is_heart)*np.mean(is_face))<0.005}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+n = <span class="cn">100</span>_000
+
+suits = np.<span class="cf">array</span>([&<span class="cm">#x27;H&#x27;,&#x27;D&#x27;,&#x27;C&#x27;,&#x27;S&#x27;]*13)</span>
+ranks = np.<span class="cf">array</span>([&<span class="cm">#x27;2&#x27;,&#x27;3&#x27;,&#x27;4&#x27;,&#x27;5&#x27;,&#x27;6&#x27;,&#x27;7&#x27;,&#x27;8&#x27;,&#x27;9&#x27;,&#x27;10&#x27;,&#x27;J&#x27;,&#x27;Q&#x27;,&#x27;K&#x27;,&#x27;A&#x27;]*4)</span>
+draws = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">52</span>, n)
+
+is_face = np.<span class="cf">isin</span>(ranks[draws], [&<span class="cm">#x27;J&#x27;,&#x27;Q&#x27;,&#x27;K&#x27;])</span>
+is_king = ranks[draws] == &<span class="cm">#x27;K&#x27;</span>
+is_heart = suits[draws] == &<span class="cm">#x27;H&#x27;</span>
+
+<span class="cf">print</span>(<span class="cs">f&quot;P(King|face): {np.sum(is_king &amp; is_face)/np.sum(is_face):.4f} | Theory: {1/3:.4f}&quot;</span>)
+p_joint = np.<span class="cf">mean</span>(is_heart &amp; is_face)
+p_prod = np.<span class="cf">mean</span>(is_heart) * np.<span class="cf">mean</span>(is_face)
+<span class="cf">print</span>(<span class="cs">f&quot;P(heart∩face)={p_joint:.4f}, P(heart)*P(face)={p_prod:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Independent: {abs(p_joint - p_prod) &lt; 0.005}&quot;</span>)</pre></div></div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p03-3" onchange="up()"><label for="p03-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Multi-Factory Defect Attribution</div>
+<div class="px"><p>Three factories supply components:
+<ul>
+<li>Factory A: 50% of supply, 2% defect rate</li>
+<li>Factory B: 30% of supply, 3% defect rate</li>
+<li>Factory C: 20% of supply, 5% defect rate</li>
+</ul><br>
+A quality inspector finds a defective component in a batch of mixed supply.</p>
+<p>a) What is the total probability of a defective component?<br>
+b) Calculate the posterior probability that it came from each factory.<br>
+c) The result for factories A and C is surprising — explain the intuition for why two factories with different defect rates can have equal posterior probability.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Law of Total Probability:
+$$P(D) = P(D|A)P(A)+P(D|B)P(B)+P(D|C)P(C)$$
+$$= (0.02)(0.50)+(0.03)(0.30)+(0.05)(0.20) = 0.010+0.009+0.010 = 0.029$$</p>
+<p><strong>b)</strong> Applying Bayes' theorem to each factory:
+$$P(A|D) = \frac{0.010}{0.029} = \frac{10}{29} \approx 0.345$$
+$$P(B|D) = \frac{0.009}{0.029} = \frac{9}{29} \approx 0.310$$
+$$P(C|D) = \frac{0.010}{0.029} = \frac{10}{29} \approx 0.345$$</p>
+<p>Check: \(10/29 + 9/29 + 10/29 = 29/29 = 1\) ✓</p>
+<p><strong>c)</strong> The posterior is proportional to \(P(D|F) \times P(F)\) — the product of the defect rate and the supply fraction. Factory A has a low defect rate (0.02) but high supply (0.50): contribution = 0.010. Factory C has a high defect rate (0.05) but low supply (0.20): contribution = 0.010. These products are identical, so after a defect is observed, both factories are equally probable. Factory B is least likely despite being "in the middle" because \(0.03 \times 0.30 = 0.009 < 0.010\). Prior probability and likelihood trade off exactly.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p03-4" onchange="up()"><label for="p03-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Simulating the Monty Hall Problem with Generalised Doors</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">7</span>)
+
+<span class="cm"># The classic Monty Hall problem: 3 doors, 1 car, 2 goats.</span>
+<span class="cm"># Monty always reveals a goat. Should you switch?</span>
+<span class="cm"># Classic answer: switch wins 2/3, stay wins 1/3.</span>
+
+<span class="cm"># TODO Part A: Simulate the classic 3-door problem (100,000 trials).</span>
+<span class="cm"># Verify P(win | switch) ≈ 2/3 and P(win | stay) ≈ 1/3.</span>
+
+<span class="cm"># TODO Part B: Generalise to n doors (n from 3 to 20).</span>
+<span class="cm"># In the n-door version: there is 1 car and n-1 goats.</span>
+<span class="cm"># Monty opens (n-2) doors revealing goats, leaving your original door and one other.</span>
+<span class="cm"># You may switch to the one remaining door.</span>
+<span class="cm"># Compute P(win | switch) and P(win | stay) for each n.</span>
+<span class="cm"># Theoretical values:</span>
+<span class="cm">#   P(win | stay)  = 1/n</span>
+<span class="cm">#   P(win | switch) = (n-1)/n × 1/(n-2) × (n-2) = (n-1)/(n(n-2)) ... </span>
+<span class="cm"># Wait — be careful. After Monty opens (n-2) doors, there are 2 doors left.</span>
+<span class="cm"># P(win | switch) = 1 - P(win | stay) IF no other information... </span>
+<span class="cm"># Actually:</span>
+<span class="cm">#   P(win | switch) = (n-1)/n × 1/1 = ... let me think.</span>
+<span class="cm">#</span>
+<span class="cm"># With n doors: P(car behind original door) = 1/n.</span>
+<span class="cm"># P(car behind one of the other n-1 doors) = (n-1)/n.</span>
+<span class="cm"># Monty reveals n-2 goats from those n-1 doors, leaving 1 door.</span>
+<span class="cm"># All (n-1)/n probability collapses onto that 1 remaining door.</span>
+<span class="cm"># So P(win | switch) = (n-1)/n.</span>
+<span class="cm">#</span>
+<span class="cm"># Verify this empirically for each n. Plot theoretical vs empirical.</span>
+
+<span class="cm"># TODO Part C: Now consider a &quot;confused Monty&quot; who opens a door at random</span>
+<span class="cm"># (might accidentally reveal the car). If Monty reveals a goat by chance:</span>
+<span class="cm"># Does the conditional probability of winning by switching change?</span>
+<span class="cm"># Simulate and compare to the original Monty Hall probabilities.</span>
+<span class="cm"># (Hint: condition on Monty revealing a goat — filter out trials where he</span>
+<span class="cm"># accidentally reveals the car. Does switching still win 2/3 of the time?)</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">7</span>)
+N = <span class="cn">100</span>_000
+
+<span class="cm"># Part A: Classic 3-door Monty Hall</span>
+car = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">3</span>, N)
+choice = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">3</span>, N)
+stay_wins = np.<span class="cf">mean</span>(choice == car)
+switch_wins = np.<span class="cf">mean</span>(choice != car)
+<span class="cf">print</span>(<span class="cs">f&quot;3-door: P(win|stay)={stay_wins:.4f}, P(win|switch)={switch_wins:.4f}&quot;</span>)
+
+<span class="cm"># Part B: Generalise to n doors</span>
+door_range = <span class="cf">range</span>(<span class="cn">3</span>, <span class="cn">21</span>)
+stay_emp, switch_emp = [], []
+<span class="ck">for</span> n_doors <span class="ck">in</span> door_range:
+    car = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, n_doors, N)
+    choice = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, n_doors, N)
+    stay_emp.<span class="cf">append</span>(np.<span class="cf">mean</span>(choice == car))
+    switch_emp.<span class="cf">append</span>(np.<span class="cf">mean</span>(choice != car))
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ns = <span class="cf">list</span>(door_range)
+ax.<span class="cf">plot</span>(ns, [<span class="cn">1</span>/n <span class="ck">for</span> n <span class="ck">in</span> ns], &<span class="cm">#x27;b--&#x27;, label=&#x27;Theory: stay = 1/n&#x27;)</span>
+ax.<span class="cf">plot</span>(ns, [(n-<span class="cn">1</span>)/n <span class="ck">for</span> n <span class="ck">in</span> ns], &<span class="cm">#x27;r--&#x27;, label=&#x27;Theory: switch = (n-1)/n&#x27;)</span>
+ax.<span class="cf">scatter</span>(ns, stay_emp, c=&<span class="cm">#x27;blue&#x27;, s=20, label=&#x27;Empirical: stay&#x27;)</span>
+ax.<span class="cf">scatter</span>(ns, switch_emp, c=&<span class="cm">#x27;red&#x27;, s=20, label=&#x27;Empirical: switch&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Number of doors&#x27;); ax.set_ylabel(&#x27;P(win)&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Monty Hall: n doors&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+<span class="cm"># Part C: Confused Monty (random door opening)</span>
+car = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">3</span>, N)
+choice = np.random.<span class="cf">randint</span>(<span class="cn">0</span>, <span class="cn">3</span>, N)
+<span class="cm"># Monty opens a random OTHER door</span>
+monty = np.<span class="cf">array</span>([np.random.<span class="cf">choice</span>([d <span class="ck">for</span> d <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">3</span>) <span class="ck">if</span> d != c]) <span class="ck">for</span> c <span class="ck">in</span> choice])
+<span class="cm"># Filter: only keep trials where Monty revealed a goat</span>
+goat_revealed = monty != car
+car_f, choice_f = car[goat_revealed], choice[goat_revealed]
+stay_confused = np.<span class="cf">mean</span>(choice_f == car_f)
+switch_confused = np.<span class="cf">mean</span>(choice_f != car_f)
+<span class="cf">print</span>(<span class="cs">f&quot;Confused Monty (given goat shown): stay={stay_confused:.4f}, switch={switch_confused:.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;With confused Monty, switching wins 1/2 of the time (not 2/3)&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p03-5" onchange="up()"><label for="p03-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

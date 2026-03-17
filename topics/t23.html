@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 23: Bayesian Framework — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t23" data-chapter="6">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase6.html" class="hero-breadcrumb">&larr; Ch. 6 — Advanced Modelling</a>
+  <div class="hey">Topic 23 of 26</div>
+  <h1>Bayesian Inference Framework</h1>
+  <p>Prior · Likelihood · Posterior · Beta-Binomial conjugate model · Credible intervals vs confidence intervals</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t23">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Bayesian inference is a complete alternative to the frequentist framework that underlies everything in Phases 1–4. Where frequentist statistics treats parameters as fixed (unknown) constants and probability as long-run frequency, Bayesian statistics treats parameters as random variables with probability distributions representing our uncertainty about them.</p>
+      <p>The payoff: you get probability statements about parameters directly, which is what people actually want. The cost: you must specify a prior distribution, which introduces subjectivity.</p>
+      <h4>The Bayesian framework</h4>
+      <p>$$\underbrace{P(\theta \mid \text{data})}_{\text{posterior}} \propto \underbrace{P(\text{data} \mid \theta)}_{\text{likelihood}} \times \underbrace{P(\theta)}_{\text{prior}}$$</p>
+      <ul>
+        <li><strong>Prior</strong> \(P(\theta)\): your distribution over \(\theta\) before seeing data. Encodes existing knowledge.</li>
+        <li><strong>Likelihood</strong> \(P(\text{data} \mid \theta)\): the probability of the observed data under parameter \(\theta\). Same as in MLE.</li>
+        <li><strong>Posterior</strong> \(P(\theta \mid \text{data})\): your updated distribution over \(\theta\) after seeing data.</li>
+        <li>The \(\propto\) (proportional to) means we drop the normalising constant \(P(\text{data})\).</li>
+      </ul>
+      <h4>Conjugate priors</h4>
+      <p>A prior is <strong>conjugate</strong> to a likelihood if the posterior is in the same family as the prior. This gives a closed-form posterior — no numerical integration needed.</p>
+      <p>Key conjugate pairs to know:</p>
+      <table>
+        <thead><tr><th>Likelihood</th><th>Conjugate prior</th><th>Posterior</th></tr></thead>
+        <tbody>
+          <tr><td>Binomial</td><td>Beta</td><td>Beta</td></tr>
+          <tr><td>Poisson</td><td>Gamma</td><td>Gamma</td></tr>
+          <tr><td>Normal (known \(\sigma\))</td><td>Normal</td><td>Normal</td></tr>
+        </tbody>
+      </table>
+      <p>The Beta-Binomial is the most important: \(\text{Beta}(\alpha, \beta)\) prior updated with \(k\) successes in \(n\) trials gives \(\text{Beta}(\alpha + k, \beta + n - k)\) posterior.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\text{Beta}(\alpha, \beta)\): the Beta distribution. Mean \(= \alpha/(\alpha+\beta)\). Think of \(\alpha\) as pseudo-successes and \(\beta\) as pseudo-failures.</li>
+        <li>A uniform prior on \([0,1]\) is \(\text{Beta}(1,1)\) — flat, expressing no prior knowledge.</li>
+        <li><strong>Credible interval</strong> (not confidence interval): \(P(\theta \in [L,U] \mid \text{data}) = 0.95\). A direct probability statement about \(\theta\).</li>
+        <li><strong>MAP estimate</strong> (Maximum A Posteriori): the mode of the posterior. With a flat prior, MAP = MLE.</li>
+        <li><strong>Posterior mean</strong>: usually preferred over MAP as a point estimate because it minimises expected squared error.</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t23">
+    <div class="pb"><div class="bl lw">★ Example</div>
+<div class="pt">The Beta-Binomial Conjugate Model</div>
+<div class="px"><p>Estimating coin bias \(p\). Prior belief: \(p\sim\text{Beta}(2,2)\) (weak belief around 0.5). You flip 10 times and observe <strong>7 heads</strong>. Derive the posterior and compare to the MLE.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Prior:</strong> \(p\sim\text{Beta}(2,2)\). Prior mean \(=2/(2+2)=0.5\). Beta is the natural prior for a probability — it lives on (0,1) and its parameters encode pseudo-counts of successes and failures.</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Likelihood:</strong> \(k=7\) successes in \(n=10\). \(L(p)\propto p^7(1-p)^3\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Posterior</strong> (conjugate update — add observed counts to prior parameters):
+    \[\text{Beta}(2,2)\times\text{Binomial}(10,p)\;\Rightarrow\; p|k\sim\text{Beta}(\alpha+k,\;\beta+n-k)=\text{Beta}(9,\,5)\]
+  </div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Posterior mean:</strong> \(9/(9+5)=9/14\approx 0.643\). <strong>MLE:</strong> \(7/10=0.70\). <strong>Prior mean:</strong> \(0.50\).</div></div>
+  <div class="st"><span class="sn">05</span><div class="sb"><strong>Interpretation:</strong> The posterior (0.643) is a compromise between prior (0.50) and data (0.70), weighted by their relative information content.</div></div>
+  <div class="st"><span class="sn">06</span><div class="sb"><strong>95% Credible Interval</strong> for Beta(9,5): the interval \([L,U]\) such that \(P(L\leq p\leq U\mid\text{data})=0.95\). Computed numerically (e.g., from the Beta CDF): approximately \((0.386,\; 0.861)\).</div></div>
+</div>
+<div class="cal ca-p"><span class="cai">&#127919;</span><div class="cat"><strong>Credible interval vs confidence interval:</strong> The 95% credible interval <em>does</em> have a direct probability interpretation — there is a 95% probability that \(p\) lies in \((0.386, 0.861)\), given the data and prior. The frequentist 95% CI does not have this interpretation. This is the key practical difference between Bayesian and frequentist frameworks.</div></div>
+</div>
+
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Sequential Bayesian Updating</div>
+<div class="px"><p>Start with a uniform prior \(p\sim\text{Beta}(1,1)\) (no prior knowledge about the coin). Update sequentially with the following observations: a) First flip: Heads. b) Second flip: Tails. c) Third flip: Heads. d) After all three flips, state the posterior distribution and its mean. e) Compare the posterior mean to the MLE from 3 flips.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) After 1 Head: \(\text{Beta}(1+1,\,1+0)=\text{Beta}(2,1)\). Mean \(=2/3\approx 0.667\).</div>
+  <div class="al">b) After 1 Tail: \(\text{Beta}(2,\,1+1)=\text{Beta}(2,2)\). Mean \(=2/4=0.500\).</div>
+  <div class="al">c) After 1 Head: \(\text{Beta}(2+1,\,2)=\text{Beta}(3,2)\). Mean \(=3/5=0.600\).</div>
+  <div class="al">d) Posterior: \(\text{Beta}(3,2)\). Posterior mean \(=3/(3+2)=0.600\).</div>
+  <div class="al">e) MLE: 2 heads in 3 flips = \(2/3\approx 0.667\). Posterior mean (0.60) is shrunk toward 0.5 compared to MLE — the uniform prior is pulling estimates toward the centre.</div>
+  <div class="ar">Key property: Bayesian updating is sequential — you get the same posterior whether you update one flip at a time or all at once. The Beta(3,2) posterior from 3 flips with Beta(1,1) prior is identical to Beta(1+2,1+1)=Beta(3,2) computed in one step. &#10003;</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p23-1" onchange="up()"><label for="p23-1">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">Bayesian vs Frequentist — What Each Framework Actually Asks</div>
+<div class="px"><p>For the coin problem, the two frameworks ask fundamentally different questions. a) What does the frequentist framework say about the probability that the true \(p\) is in your 95% CI? b) What does the Bayesian framework say about the probability that \(p\) is in your 95% credible interval? c) If you need to make a decision about the coin (e.g., whether to bet on heads), which framework gives you more directly useful output? d) What is the role of the prior in Bayesian inference, and why might this be both a strength and a criticism?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) <strong>Frequentist:</strong> The true \(p\) is a fixed constant — it either is or isn't in the interval. The 95% refers to the long-run coverage of the procedure, not the probability of this specific interval.</div>
+  <div class="al">b) <strong>Bayesian:</strong> Given the data and prior, there is a 95% probability that \(p\) is in the credible interval. \(p\) is treated as a random variable with a distribution.</div>
+  <div class="al">c) Bayesian gives more directly useful output for decision-making — you get a full probability distribution over \(p\) that you can use directly. Frequentist output requires careful interpretation to avoid the "95% probability" misreading.</div>
+  <div class="ar">d) The prior encodes existing knowledge and is updated by data. Strength: leverages domain expertise, produces stable estimates in small samples, and enables coherent decision-making. Criticism: two analysts with different priors will get different posteriors from the same data — the prior is a subjective input. In large samples, the prior is overwhelmed by data and posteriors converge regardless.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p23-2" onchange="up()"><label for="p23-2">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Visualise the Beta-Binomial Update</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+p_vals=np.linspace(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">500</span>)
+
+<span class="cm"># TODO: Plot three Beta distributions on the same axes:
+# 1. Prior:     Beta(2, 2)      — prior mean 0.5
+# 2. Likelihood: proportional to p^7*(1-p)^3 (normalise for plotting)
+# 3. Posterior: Beta(9, 5)      — posterior mean 9/14 ≈ 0.643
+# Use stats.beta.pdf(p_vals, a, b). Add vertical lines for prior mean, MLE, and posterior mean.</span>
+prior=<span class="ct">???</span>; likelihood=<span class="ct">???</span>; posterior=<span class="ct">???</span>
+<span class="ct">???</span>  <span class="cm"># plot all three</span>
+
+<span class="cm"># TODO: Compute and print the 95% credible interval for Beta(9,5)
+# Use stats.beta.ppf([0.025, 0.975], 9, 5)</span>
+ci=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"95% Credible Interval: ({ci[0]:.3f}, {ci[1]:.3f})"</span>)  <span class="cm"># expected: ~(0.386, 0.861)</span>
+
+<span class="cm"># BONUS: Sequential updating animation/plot
+# Start with Beta(1,1), flip a coin 20 times (true p=0.6), update after each flip.
+# Plot the posterior distribution at steps 1, 5, 10, 20.</span>
+np.random.seed(<span class="cn">42</span>); flips=np.random.binomial(<span class="cn">1</span>, <span class="cn">0.6</span>, <span class="cn">20</span>)
+alpha, beta_param = <span class="cn">1</span>, <span class="cn">1</span>  <span class="cm"># start with uniform prior</span>
+<span class="ck">for</span> i, flip <span class="ck">in</span> enumerate(flips, <span class="cn">1</span>):
+    alpha+=flip; beta_param+=(<span class="cn">1</span>-flip)
+    <span class="ck">if</span> i <span class="ck">in</span> [<span class="cn">1</span>,<span class="cn">5</span>,<span class="cn">10</span>,<span class="cn">20</span>]:
+        post_mean=<span class="ct">???</span>  <span class="cm"># alpha/(alpha+beta_param)</span>
+        <span class="cf">print</span>(<span class="cs">f"After {i:2d} flips: Beta({alpha},{beta_param}), mean={post_mean:.3f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+p_vals = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">500</span>)
+
+prior = stats.beta.<span class="cf">pdf</span>(p_vals, <span class="cn">2</span>, <span class="cn">2</span>)
+likelihood = p_vals**<span class="cn">7</span> * (<span class="cn">1</span>-p_vals)**<span class="cn">3</span>
+likelihood = likelihood / np.<span class="cf">trapz</span>(likelihood, p_vals)
+posterior = stats.beta.<span class="cf">pdf</span>(p_vals, <span class="cn">9</span>, <span class="cn">5</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(p_vals, prior, &<span class="cm">#x27;b-&#x27;, label=&#x27;Prior Beta(2,2)&#x27;)</span>
+ax.<span class="cf">plot</span>(p_vals, likelihood, &<span class="cm">#x27;g--&#x27;, label=&#x27;Likelihood (normalised)&#x27;)</span>
+ax.<span class="cf">plot</span>(p_vals, posterior, &<span class="cm">#x27;r-&#x27;, label=&#x27;Posterior Beta(9,5)&#x27;)</span>
+ax.<span class="cf">axvline</span>(<span class="cn">0.5</span>, color=&<span class="cm">#x27;blue&#x27;, linestyle=&#x27;:&#x27;, alpha=0.5, label=&#x27;Prior mean&#x27;)</span>
+ax.<span class="cf">axvline</span>(<span class="cn">0.7</span>, color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;:&#x27;, alpha=0.5, label=&#x27;MLE&#x27;)</span>
+ax.<span class="cf">axvline</span>(<span class="cn">9</span>/<span class="cn">14</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;:&#x27;, alpha=0.5, label=&#x27;Posterior mean&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Bayesian Update&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+ci = stats.beta.<span class="cf">ppf</span>([<span class="cn">0.025</span>, <span class="cn">0.975</span>], <span class="cn">9</span>, <span class="cn">5</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;95% Credible Interval: ({ci[0]:.3f}, {ci[1]:.3f})&quot;</span>)
+
+np.random.<span class="cf">seed</span>(<span class="cn">42</span>)
+flips = np.random.<span class="cf">binomial</span>(<span class="cn">1</span>, <span class="cn">0.6</span>, <span class="cn">20</span>)
+alpha, beta_param = <span class="cn">1</span>, <span class="cn">1</span>
+<span class="ck">for</span> i, flip <span class="ck">in</span> <span class="cf">enumerate</span>(flips, <span class="cn">1</span>):
+    alpha += flip
+    beta_param += (<span class="cn">1</span> - flip)
+    <span class="ck">if</span> i <span class="ck">in</span> [<span class="cn">1</span>, <span class="cn">5</span>, <span class="cn">10</span>, <span class="cn">20</span>]:
+        post_mean = alpha / (alpha + beta_param)
+        <span class="cf">print</span>(<span class="cs">f&quot;After {i:2d} flips: Beta({alpha},{beta_param}), mean={post_mean:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p23-3" onchange="up()"><label for="p23-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Posterior Predictive Distribution</div>
+<div class="px"><p>Given the Beta(9, 5) posterior for coin bias \(p\) (from 7 heads in 10 flips with Beta(2,2) prior):</p>
+<p>a) Find the <strong>posterior predictive probability</strong> that the next 3 flips are all heads.<br>
+This requires evaluating:
+$$P(\text{HHH} \mid \text{data}) = \int_0^1 p^3 \cdot \text{Beta}(p; 9, 5)\,dp$$</p>
+<p>b) Compare to the "plug-in" estimate using the posterior mean: \((\hat{p})^3 = (9/14)^3\). Which is larger, and why?<br>
+c) What is the posterior predictive probability that exactly 2 of the next 5 flips are heads?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Using the Beta integral identity \(\int_0^1 p^{k+a-1}(1-p)^{b-1}dp = B(a+k, b)\):</p>
+$$P(\text{HHH}|\text{data}) = \int_0^1 p^3 \cdot \frac{p^8(1-p)^4}{B(9,5)}\,dp = \frac{B(12,5)}{B(9,5)}$$
+<p>Using \(B(a,b) = (a-1)!(b-1)!/(a+b-1)!\):</p>
+$$\frac{B(12,5)}{B(9,5)} = \frac{11!\cdot 4!/16!}{8!\cdot 4!/13!} = \frac{11!}{8!} \cdot \frac{13!}{16!} = \frac{9\times 10\times 11}{14\times 15\times 16} = \frac{990}{3360} = \frac{33}{112} \approx 0.2946$$
+<p><strong>b)</strong> Plug-in: \((9/14)^3 = 729/2744 \approx 0.2657\)</p>
+<p>The posterior predictive (0.2946) is larger. Averaging over the posterior distribution gives a higher probability than using the mean because we account for the full uncertainty in \(p\) — values of \(p\) above 9/14 contribute relatively more to the cube. This is <strong>Jensen's inequality</strong>: \(E[p^3] \geq (E[p])^3\) since \(p^3\) is a convex function.</p>
+<p><strong>c)</strong> For exactly 2 heads in 5 flips:
+$$P(X=2|\text{data}) = \binom{5}{2}\int_0^1 p^2(1-p)^3 \cdot \frac{p^8(1-p)^4}{B(9,5)}\,dp = 10\cdot\frac{B(11,8)}{B(9,5)}$$</p>
+$$\frac{B(11,8)}{B(9,5)} = \frac{10!\cdot 7!/18!}{8!\cdot 4!/13!} = \frac{9\times 10}{14\times 15\times 16\times 17\times 18} \cdot \frac{7!}{4!} = \frac{10!\cdot 7!\cdot 13!}{8!\cdot 4!\cdot 18!}$$
+<p>More cleanly: \(B(11,8) = \dfrac{10!\cdot 7!}{18!}\), \(B(9,5) = \dfrac{8!\cdot 4!}{13!}\)</p>
+$$\frac{B(11,8)}{B(9,5)} = \frac{10!\cdot 7!\cdot 13!}{8!\cdot 4!\cdot 18!} = \frac{9\times 10 \times 5\times 6\times 7}{14\times 15\times 16\times 17\times 18} = \frac{18900}{1028160} = \frac{18900}{1028160} \approx 0.01839$$
+$$P(X=2|\text{data}) = 10 \times 0.01839 \approx 0.1839$$
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p23-4" onchange="up()"><label for="p23-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Bayesian Linear Regression vs OLS</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">77</span>)
+
+<span class="cm"># Bayesian linear regression: instead of a point estimate β̂, we get a</span>
+<span class="cm"># full posterior distribution over β given the data.</span>
+<span class="cm"># For Normal prior and Normal likelihood, the posterior is analytically tractable.</span>
+
+<span class="cm"># Model: y = Xβ + ε, ε ~ N(0, σ²I)</span>
+<span class="cm"># Prior:  β ~ N(0, τ²I)  (zero-mean, vague)</span>
+<span class="cm"># Posterior: β | y ~ N(μ_post, Σ_post) where:</span>
+<span class="cm">#   Σ_post = σ² (XᵀX + (σ²/τ²)I)⁻¹</span>
+<span class="cm">#   μ_post = (1/σ²) Σ_post Xᵀy</span>
+
+<span class="cm"># Generate small dataset (n=15 — prior will matter here)</span>
+n, p = <span class="cn">15</span>, <span class="cn">3</span>
+true_beta = np.<span class="cf">array</span>([<span class="cn">2.0</span>, -<span class="cn">1.5</span>, <span class="cn">0.5</span>])
+sigma = <span class="cn">1.5</span>  <span class="cm"># known noise SD</span>
+tau   = <span class="cn">5.0</span>  <span class="cm"># prior SD (vague but not flat)</span>
+
+X = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, (n, p))
+y = X @ true_beta + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma, n)
+
+<span class="cm"># TODO: Compute OLS estimate (no prior)</span>
+beta_ols = np.linalg.<span class="cf">solve</span>(X.T @ X, X.T @ y)
+se_ols   = sigma * np.<span class="cf">sqrt</span>(np.<span class="cf">diag</span>(np.linalg.<span class="cf">inv</span>(X.T @ X)))
+
+<span class="cm"># TODO: Compute Bayesian posterior (analytical)</span>
+sigma2 = sigma**<span class="cn">2</span>
+tau2   = tau**<span class="cn">2</span>
+Sigma_post = sigma2 * np.linalg.<span class="cf">inv</span>(X.T @ X + (sigma2/tau2)*np.<span class="cf">eye</span>(p))
+mu_post    = (<span class="cn">1</span>/sigma2) * Sigma_post @ X.T @ y
+se_post    = np.<span class="cf">sqrt</span>(np.<span class="cf">diag</span>(Sigma_post))  <span class="cm"># posterior SD</span>
+
+<span class="cf">print</span>(<span class="cs">&quot;           OLS      Bayes (post mean)&quot;</span>)
+<span class="ck">for</span> j <span class="ck">in</span> <span class="cf">range</span>(p):
+    <span class="cf">print</span>(<span class="cs">f&quot;β_{j+1}: {beta_ols[j]:.3f}±{se_ols[j]:.3f}   {mu_post[j]:.3f}±{se_post[j]:.3f}  (true: {true_beta[j]})&quot;</span>)
+
+<span class="cm"># TODO: Posterior predictive distribution.</span>
+<span class="cm"># For a new point x_new, the posterior predictive is:</span>
+<span class="cm"># p(y_new | y) = N(x_new.T @ mu_post, x_new.T @ Sigma_post @ x_new + sigma²)</span>
+x_new = np.<span class="cf">array</span>([<span class="cn">1.0</span>, -<span class="cn">0.5</span>, <span class="cn">0.3</span>])
+pred_mean = x_new @ mu_post
+pred_var  = x_new @ Sigma_post @ x_new + sigma2
+<span class="cf">print</span>(<span class="cs">f&quot;\nPrediction at x_new: {pred_mean:.3f} ± {np.sqrt(pred_var):.3f} (95% PI)&quot;</span>)
+ols_pred = x_new @ beta_ols
+<span class="cf">print</span>(<span class="cs">f&quot;OLS prediction:      {ols_pred:.3f}&quot;</span>)
+
+<span class="cm"># TODO: Coverage simulation — repeat 1000 times with n=15.</span>
+<span class="cm"># Compare 95% CI coverage for OLS vs 95% credible interval coverage for Bayesian.</span>
+<span class="cm"># With small n and informative data, both should be close to 95%.</span>
+<span class="cm"># Try with n=5: OLS CIs may undercover, Bayesian CIs may over/undercover depending on prior.</span>
+
+<span class="cm"># TODO: Visualise the posterior for β₁.</span>
+<span class="cm"># Plot: N(0, τ²) prior, posterior N(μ_post[0], Σ_post[0,0]), vertical line at true β₁ and OLS.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">77</span>)
+
+n, p = <span class="cn">15</span>, <span class="cn">3</span>
+true_beta = np.<span class="cf">array</span>([<span class="cn">2.0</span>, -<span class="cn">1.5</span>, <span class="cn">0.5</span>])
+sigma = <span class="cn">1.5</span>
+tau = <span class="cn">5.0</span>
+
+X = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, (n, p))
+y = X @ true_beta + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma, n)
+
+<span class="cm"># OLS</span>
+beta_ols = np.linalg.<span class="cf">solve</span>(X.T @ X, X.T @ y)
+se_ols = sigma * np.<span class="cf">sqrt</span>(np.<span class="cf">diag</span>(np.linalg.<span class="cf">inv</span>(X.T @ X)))
+
+<span class="cm"># Bayesian posterior</span>
+sigma2 = sigma**<span class="cn">2</span>
+tau2 = tau**<span class="cn">2</span>
+Sigma_post = sigma2 * np.linalg.<span class="cf">inv</span>(X.T @ X + (sigma2/tau2)*np.<span class="cf">eye</span>(p))
+mu_post = (<span class="cn">1</span>/sigma2) * Sigma_post @ X.T @ y
+se_post = np.<span class="cf">sqrt</span>(np.<span class="cf">diag</span>(Sigma_post))
+
+<span class="cf">print</span>(<span class="cs">&quot;           OLS      Bayes (post mean)&quot;</span>)
+<span class="ck">for</span> j <span class="ck">in</span> <span class="cf">range</span>(p):
+    <span class="cf">print</span>(<span class="cs">f&quot;β_{j+1}: {beta_ols[j]:.3f}±{se_ols[j]:.3f}   {mu_post[j]:.3f}±{se_post[j]:.3f}  (true: {true_beta[j]})&quot;</span>)
+
+<span class="cm"># Posterior predictive</span>
+x_new = np.<span class="cf">array</span>([<span class="cn">1.0</span>, -<span class="cn">0.5</span>, <span class="cn">0.3</span>])
+pred_mean = x_new @ mu_post
+pred_var = x_new @ Sigma_post @ x_new + sigma2
+<span class="cf">print</span>(<span class="cs">f&quot;\nPrediction at x_new: {pred_mean:.3f} ± {np.sqrt(pred_var):.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;OLS prediction:      {x_new @ beta_ols:.3f}&quot;</span>)
+
+<span class="cm"># Visualise posterior for β₁</span>
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+x_range = np.<span class="cf">linspace</span>(-<span class="cn">2</span>, <span class="cn">6</span>, <span class="cn">300</span>)
+ax.<span class="cf">plot</span>(x_range, stats.norm.<span class="cf">pdf</span>(x_range, <span class="cn">0</span>, tau), &<span class="cm">#x27;b--&#x27;, label=f&#x27;Prior N(0,{tau}²)&#x27;)</span>
+ax.<span class="cf">plot</span>(x_range, stats.norm.<span class="cf">pdf</span>(x_range, mu_post[<span class="cn">0</span>], se_post[<span class="cn">0</span>]), &<span class="cm">#x27;r-&#x27;, label=&#x27;Posterior&#x27;)</span>
+ax.<span class="cf">axvline</span>(true_beta[<span class="cn">0</span>], color=&<span class="cm">#x27;green&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;True β₁={true_beta[0]}&#x27;)</span>
+ax.<span class="cf">axvline</span>(beta_ols[<span class="cn">0</span>], color=&<span class="cm">#x27;orange&#x27;, linestyle=&#x27;:&#x27;, label=f&#x27;OLS={beta_ols[0]:.2f}&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Prior vs Posterior for β₁&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p23-5" onchange="up()"><label for="p23-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

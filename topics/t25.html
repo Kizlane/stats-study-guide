@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 25: Log-Linear Models — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t25" data-chapter="6">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase6.html" class="hero-breadcrumb">&larr; Ch. 6 — Advanced Modelling</a>
+  <div class="hey">Topic 25 of 26</div>
+  <h1>Log-Linear Models (Poisson Regression)</h1>
+  <p>Count data · Log link · Rate ratios · \(\text{Var}(Y)=\mu\) · Overdispersion</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t25">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Poisson regression is the standard model for count data — outcomes that are non-negative integers representing the number of times an event occurs. It belongs to the family of <strong>Generalised Linear Models (GLMs)</strong>, which extends linear regression to non-normal outcomes by connecting a linear predictor to the response through a <strong>link function</strong>.</p>
+      <h4>The GLM framework</h4>
+      <p>All GLMs have three components:</p>
+      <ol>
+        <li><strong>Random component:</strong> The distribution of \(Y\) (Normal, Poisson, Binomial, etc.).</li>
+        <li><strong>Systematic component:</strong> A linear predictor \(\eta = \beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p\).</li>
+        <li><strong>Link function</strong> \(g\): connects the mean \(\mu = E[Y]\) to the linear predictor: \(g(\mu) = \eta\).</li>
+      </ol>
+      <p>For Poisson regression, the link function is \(g(\mu) = \log(\mu)\), giving:</p>
+      <p>$$\log(\mu) = \beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p \quad \Leftrightarrow \quad \mu = e^{\beta_0 + \beta_1 x_1 + \cdots}$$</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\mu = E[Y \mid X]\) — the <strong>conditional mean</strong> of the response.</li>
+        <li>\(\log\) in GLMs always means the <strong>natural logarithm</strong> (ln), not log base 10.</li>
+        <li>\(e^{\hat{\beta}_j}\) — the <strong>rate ratio</strong> (or incidence rate ratio): the multiplicative change in \(\mu\) per unit increase in \(x_j\).</li>
+        <li>Rate ratio &gt; 1: \(x_j\) increases the expected count. Rate ratio &lt; 1: decreases it.</li>
+      </ul>
+      <h4>The Poisson assumption: mean = variance</h4>
+      <p>A key property of the Poisson distribution is \(E[Y] = \text{Var}(Y) = \lambda\). If your count data has \(\text{Var}(Y) \gg E[Y]\), this is <strong>overdispersion</strong> — the Poisson model is too restrictive. Use <strong>Negative Binomial regression</strong> instead, which adds a dispersion parameter. In statsmodels: <code>sm.NegativeBinomial(y, X).fit()</code>.</p>
+      <h4>Offsets</h4>
+      <p>When counts are measured over different-sized exposures (e.g., hospital admissions per 1,000 patient-days where patient-days varies), you include the log of the exposure as an <strong>offset</strong> with coefficient fixed to 1:</p>
+      <p>$$\log(\mu) = \log(\text{exposure}) + \beta_0 + \beta_1 x_1 + \cdots$$</p>
+      <p>In statsmodels: add <code>offset=np.log(exposure)</code> to the fit call.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t25">
+    <div class="pb"><div class="bl lw">★ Example</div>
+<div class="pt">Advertising Spend &amp; Website Visits</div>
+<div class="px"><p>Poisson regression model: \(\log(\mu)=2.5+0.3x\) where \(x\) = ad spend ($000s). Find expected visits at \(x=0\) and \(x=2\). Interpret the coefficient 0.3.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">\(x=0\): \(\mu=e^{2.5}\approx 12.18\) expected visits.</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(x=2\): \(\mu=e^{2.5+0.6}=e^{3.1}\approx 22.20\) expected visits.</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Rate ratio:</strong> Each additional $1,000 of ad spend multiplies expected visits by \(e^{0.3}\approx 1.350\) — a 35% increase.</div></div>
+  <div class="st"><span class="sn">04</span><div class="sb"><strong>Contrast with OLS:</strong> In OLS, the coefficient is an additive change. In Poisson, the exponentiated coefficient is multiplicative — the rate ratio applies regardless of the baseline level.</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">&#128161;</span><div class="cat"><strong>Why a log link?</strong> Counts must be non-negative. The log link ensures \(\mu=e^{X\beta}>0\) always, unlike a linear model which can predict negative counts.</div></div>
+</div>
+
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Interpreting a Negative Coefficient</div>
+<div class="px"><p>Poisson model: \(\log(\mu)=3.0-0.4\times\text{age\_group}\) (0=under 40, 1=40–60, 2=60–80, 3=over 80). a) Expected readmissions for age_group 0 and 2? b) Rate ratio per unit increase? c) Does a negative coefficient mean younger patients are readmitted less?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) Group 0: \(\mu=e^{3.0}\approx 20.09\). Group 2: \(\mu=e^{3.0-0.8}=e^{2.2}\approx 9.03\).</div>
+  <div class="al">b) Rate ratio: \(e^{-0.4}\approx 0.670\). Each unit increase → multiply expected readmissions by 0.670 — a ~33% decrease.</div>
+  <div class="al">c) <strong>Careful:</strong> Negative coefficient means older groups have FEWER expected readmissions than the youngest group. Always check coding direction before interpreting direction of effect.</div>
+  <div class="ar">Group 0: ~20.09 | Group 2: ~9.03 | Rate ratio ≈ 0.670. This is a hypothetical model for illustration purposes.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p25-1" onchange="up()"><label for="p25-1">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">When to Use Poisson vs Linear Regression</div>
+<div class="px"><p>For each response variable, state whether Poisson or linear regression is more appropriate and give one reason: a) Number of customer service calls per day. b) Average weekly salary. c) Goals scored per football match. d) Temperature in Celsius. e) Defects per manufactured unit.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) <strong>Poisson</strong> — count data, non-negative integer. b) <strong>Linear</strong> — continuous, symmetric errors reasonable.</div>
+  <div class="al">c) <strong>Poisson</strong> — discrete non-negative count. d) <strong>Linear</strong> — continuous, can be negative. e) <strong>Poisson</strong> — count of discrete events.</div>
+  <div class="ar">Key rule: if the outcome is a non-negative integer count, start with Poisson and check the mean≈variance assumption. If Var&gt;&gt;Mean, consider Negative Binomial (overdispersed Poisson).</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p25-2" onchange="up()"><label for="p25-2">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Fit Poisson Regression with statsmodels</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+np.random.seed(<span class="cn">11</span>); n=<span class="cn">200</span>
+x=np.random.uniform(<span class="cn">0</span>,<span class="cn">5</span>,n)
+visits=np.random.poisson(np.exp(<span class="cn">2.5</span>+<span class="cn">0.3</span>*x))
+<span class="cm"># TODO: Fit Poisson GLM with log link:
+# sm.GLM(visits, sm.add_constant(x), family=sm.families.Poisson()).fit()
+# Print summary. Extract coefficient for x and compute rate ratio = exp(coef).
+# Compare to theoretical exp(0.3) ≈ 1.350.</span>
+result=<span class="ct">???</span>; <span class="cf">print</span>(result.summary())
+rate_ratio=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"Rate ratio: {rate_ratio:.4f} | Theory: {np.exp(0.3):.4f}"</span>)
+<span class="cm"># TODO: Scatter of (x, visits) + fitted mean curve μ=exp(β₀+β₁x).
+# Check Poisson assumption: print sample mean and variance of visits (should be ~equal).</span>
+<span class="cf">print</span>(<span class="cs">f"Mean visits: {visits.mean():.2f} | Variance: {visits.var():.2f}"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">11</span>)
+n = <span class="cn">200</span>
+x = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">5</span>, n)
+visits = np.random.<span class="cf">poisson</span>(np.<span class="cf">exp</span>(<span class="cn">2.5</span> + <span class="cn">0.3</span>*x))
+
+result = sm.<span class="cf">GLM</span>(visits, sm.<span class="cf">add_constant</span>(x), family=sm.families.<span class="cf">Poisson</span>()).<span class="cf">fit</span>()
+<span class="cf">print</span>(result.<span class="cf">summary</span>())
+rate_ratio = np.<span class="cf">exp</span>(result.params[<span class="cn">1</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;Rate ratio: {rate_ratio:.4f} | Theory: {np.exp(0.3):.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Mean visits: {visits.mean():.2f} | Variance: {visits.var():.2f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">scatter</span>(x, visits, alpha=<span class="cn">0.3</span>, s=<span class="cn">10</span>)
+x_plot = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">5</span>, <span class="cn">200</span>)
+mu_hat = np.<span class="cf">exp</span>(result.params[<span class="cn">0</span>] + result.params[<span class="cn">1</span>]*x_plot)
+ax.<span class="cf">plot</span>(x_plot, mu_hat, &<span class="cm">#x27;r-&#x27;, linewidth=2, label=&#x27;Fitted mean&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;x&#x27;); ax.set_ylabel(&#x27;Visits&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Poisson Regression&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p25-3" onchange="up()"><label for="p25-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Testing Overdispersion in Poisson Regression</div>
+<div class="px"><p>A dataset records 20 daily observations of website error counts.<br>
+Sample mean \(\bar{y} = 8.4\), sample variance \(s^2 = 28.7\).</p>
+<p>a) State the Poisson assumption about mean and variance.<br>
+b) Use the test statistic \(T = (n-1)s^2/\hat{\lambda}\) which follows \(\chi^2(n-1)\) under the null hypothesis of equidispersion. Test at \(\alpha = 0.01\).<br>
+c) The variance-to-mean ratio (VMR or dispersion index) is a simple diagnostic. Compute it and interpret.<br>
+d) If overdispersion is confirmed, which model would you switch to and how does it address the problem?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> For a Poisson distribution, \(E[Y] = \text{Var}(Y) = \lambda\). Equidispersion: the mean equals the variance.</p>
+<p><strong>b)</strong> \(n = 20\), \(s^2 = 28.7\), \(\hat{\lambda} = \bar{y} = 8.4\):
+$$T = \frac{(n-1)s^2}{\hat{\lambda}} = \frac{19 \times 28.7}{8.4} = \frac{545.3}{8.4} \approx 64.92$$</p>
+<p>Under \(H_0\): \(T \sim \chi^2(19)\). The 99th percentile of \(\chi^2(19)\) is approximately 36.19.</p>
+<p>Since \(64.92 \gg 36.19\), we <strong>reject \(H_0\)</strong> at \(\alpha = 0.01\). Strong evidence of overdispersion.</p>
+<p><strong>c)</strong> \(\text{VMR} = s^2/\bar{y} = 28.7/8.4 \approx 3.42\). A VMR of 1 indicates equidispersion; a VMR of 3.42 means the variance is 3.4 times larger than the Poisson model allows. This is substantial.</p>
+<p><strong>d)</strong> Switch to <strong>Negative Binomial regression</strong>, which adds a dispersion parameter \(\phi\) such that \(\text{Var}(Y) = \mu + \mu^2/\phi\). When \(\phi \to \infty\), Negative Binomial → Poisson. The extra parameter soaks up the excess variance without changing the mean structure, producing valid standard errors and p-values.</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p25-4" onchange="up()"><label for="p25-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Poisson vs Negative Binomial — Model Comparison</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> statsmodels.formula.api <span class="ci">as</span> smf
+<span class="ci">import</span> pandas <span class="ci">as</span> pd
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">41</span>)
+
+<span class="cm"># Generate overdispersed count data using a Negative Binomial process.</span>
+<span class="cm"># NB(μ, α) has Var = μ + α*μ² where α = 1/r (r = overdispersion parameter in scipy)</span>
+
+n = <span class="cn">150</span>
+x = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+true_log_mu = <span class="cn">2.0</span> + <span class="cn">0.5</span>*x
+true_mu = np.<span class="cf">exp</span>(true_log_mu)
+alpha = <span class="cn">0.5</span>  <span class="cm"># overdispersion: Var = μ + 0.5*μ²</span>
+<span class="cm"># Draw from Negative Binomial parameterised as NB(r=1/alpha, p=r/(r+mu)):</span>
+r = <span class="cn">1</span>/alpha
+p = r / (r + true_mu)
+counts = np.random.<span class="cf">negative_binomial</span>(r, p, n)
+
+df = pd.<span class="cf">DataFrame</span>({&<span class="cm">#x27;y&#x27;: counts, &#x27;x&#x27;: x})</span>
+
+<span class="cm"># TODO: Fit both models and compare.</span>
+<span class="cm"># 1. Poisson GLM: smf.glm(&#x27;y ~ x&#x27;, data=df, family=sm.families.Poisson()).fit()</span>
+<span class="cm"># 2. Negative Binomial: smf.glm(&#x27;y ~ x&#x27;, data=df, family=sm.families.NegativeBinomial()).fit()</span>
+
+pois_model = <span class="ct">???</span>
+nb_model   = <span class="ct">???</span>
+
+<span class="cf">print</span>(<span class="cs">&quot;Poisson:&quot;</span>)
+<span class="cf">print</span>(pois_model.<span class="cf">summary</span>().tables[<span class="cn">1</span>])
+<span class="cf">print</span>(<span class="cs">&quot;\nNegative Binomial:&quot;</span>)
+<span class="cf">print</span>(nb_model.<span class="cf">summary</span>().tables[<span class="cn">1</span>])
+
+<span class="cm"># TODO: Compare model fit using:</span>
+<span class="cm"># 1. AIC (lower is better): pois_model.aic, nb_model.aic</span>
+<span class="cm"># 2. Pearson chi² / df (goodness of fit): should be ~1 for good fit, &gt;&gt;1 for overdispersed</span>
+<span class="cm">#    Pearson chi²: sum((y - fitted)² / fitted) for Poisson</span>
+<span class="cm"># 3. Plot: observed counts histogram vs Poisson fitted distribution vs NB fitted distribution</span>
+
+<span class="cm"># TODO: Implement the overdispersion test from the worked example.</span>
+<span class="cm"># Run it on these data and print the test result.</span>
+mu_hat = pois_model.fittedvalues
+pearson_chi2 = np.<span class="cf">sum</span>((counts - mu_hat)**<span class="cn">2</span> / mu_hat)
+df_resid     = n - <span class="cn">2</span>  <span class="cm"># n - number of parameters</span>
+p_overdispersion = <span class="cn">1</span> - stats.chi2.<span class="cf">cdf</span>(pearson_chi2, df=df_resid)
+<span class="cf">print</span>(f&quot;\nPearson χ²/df = {pearson_chi2/df_resid:.<span class="cn">3</span>f} (should be ~<span class="cn">1</span> <span class="ck">for</span> Poisson; &gt;&gt;<span class="cn">1</span> = overdispersed)<span class="cs">&quot;)
+print(f&quot;</span>Overdispersion test p-value: {p_overdispersion:.<span class="cn">6</span>f}&quot;)
+
+<span class="cm"># TODO: Plot predicted mean ± 95% prediction bands for both models over the range of x.</span>
+<span class="cm"># NB bands should be wider (correctly accounting for overdispersion).</span>
+x_plot = np.<span class="cf">linspace</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">100</span>)
+X_plot = sm.<span class="cf">add_constant</span>(x_plot)
+<span class="cm"># Prediction for Poisson</span>
+log_mu_pois = pois_model.params[<span class="cn">0</span>] + pois_model.params[<span class="cn">1</span>]*x_plot
+<span class="cm"># Prediction for NB</span>
+log_mu_nb   = nb_model.params[<span class="cn">0</span>] + nb_model.params[<span class="cn">1</span>]*x_plot
+<span class="ct">???</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> statsmodels.formula.api <span class="ci">as</span> smf
+<span class="ci">import</span> pandas <span class="ci">as</span> pd
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">41</span>)
+
+n = <span class="cn">150</span>
+x = np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, n)
+true_log_mu = <span class="cn">2.0</span> + <span class="cn">0.5</span>*x
+true_mu = np.<span class="cf">exp</span>(true_log_mu)
+alpha = <span class="cn">0.5</span>
+r = <span class="cn">1</span>/alpha
+p = r / (r + true_mu)
+counts = np.random.<span class="cf">negative_binomial</span>(r, p, n)
+
+df = pd.<span class="cf">DataFrame</span>({&<span class="cm">#x27;y&#x27;: counts, &#x27;x&#x27;: x})</span>
+
+pois_model = smf.<span class="cf">glm</span>(&<span class="cm">#x27;y ~ x&#x27;, data=df, family=sm.families.Poisson()).fit()</span>
+nb_model = smf.<span class="cf">glm</span>(&<span class="cm">#x27;y ~ x&#x27;, data=df, family=sm.families.NegativeBinomial()).fit()</span>
+
+<span class="cf">print</span>(<span class="cs">&quot;Poisson:&quot;</span>)
+<span class="cf">print</span>(pois_model.<span class="cf">summary</span>().tables[<span class="cn">1</span>])
+<span class="cf">print</span>(<span class="cs">f&quot;\nNegative Binomial:&quot;</span>)
+<span class="cf">print</span>(nb_model.<span class="cf">summary</span>().tables[<span class="cn">1</span>])
+
+<span class="cf">print</span>(<span class="cs">f&quot;\nAIC — Poisson: {pois_model.aic:.1f}, NB: {nb_model.aic:.1f}&quot;</span>)
+
+mu_hat = pois_model.fittedvalues
+pearson_chi2 = np.<span class="cf">sum</span>((counts - mu_hat)**<span class="cn">2</span> / mu_hat)
+df_resid = n - <span class="cn">2</span>
+p_overdispersion = <span class="cn">1</span> - stats.chi2.<span class="cf">cdf</span>(pearson_chi2, df=df_resid)
+<span class="cf">print</span>(<span class="cs">f&quot;Pearson χ²/df = {pearson_chi2/df_resid:.3f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Overdispersion test p-value: {p_overdispersion:.6f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+x_plot = np.<span class="cf">linspace</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">100</span>)
+log_mu_pois = pois_model.params[<span class="cn">0</span>] + pois_model.params[<span class="cn">1</span>]*x_plot
+log_mu_nb = nb_model.params[<span class="cn">0</span>] + nb_model.params[<span class="cn">1</span>]*x_plot
+ax.<span class="cf">scatter</span>(x, counts, alpha=<span class="cn">0.3</span>, s=<span class="cn">10</span>)
+ax.<span class="cf">plot</span>(x_plot, np.<span class="cf">exp</span>(log_mu_pois), &<span class="cm">#x27;b-&#x27;, label=&#x27;Poisson fit&#x27;)</span>
+ax.<span class="cf">plot</span>(x_plot, np.<span class="cf">exp</span>(log_mu_nb), &<span class="cm">#x27;r-&#x27;, label=&#x27;NB fit&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;x&#x27;); ax.set_ylabel(&#x27;Count&#x27;)</span>
+ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Poisson vs Negative Binomial&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p25-5" onchange="up()"><label for="p25-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

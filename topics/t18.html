@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 18: Bias–Variance Tradeoff — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-topic="t18" data-chapter="4">
+
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+
+<div class="hero">
+  <div class="hey"><a href="../chapters/phase4.html">&larr; Ch. 4 &mdash; Statistical Estimation</a></div>
+  <h1>Bias–Variance Tradeoff</h1>
+  <p>\(\text{MSE}=\text{Bias}^2+\text{Variance}\) · Underfitting vs overfitting · Unbiased ≠ best</p>
+</div>
+<div class="cont">
+
+<div class="topic" id="t18">
+
+<details class="bg-panel" open id="bg-t18">
+<summary>Background</summary>
+<div class="bg-content">
+<h4>What this is and why it matters</h4>
+<p>The bias-variance tradeoff is the fundamental tension in machine learning: models that are too simple (high bias) systematically miss the true pattern; models that are too complex (high variance) fit the noise in the training data and fail to generalise. You cannot eliminate both simultaneously without more data.</p>
+
+<h4>The MSE decomposition</h4>
+<p>For any estimator \(\hat{\theta}\) of a true parameter \(\theta\):</p>
+<p>$$\text{MSE}(\hat{\theta}) = \underbrace{[\text{Bias}(\hat{\theta})]^2}_{\text{systematic error}} + \underbrace{\text{Var}(\hat{\theta})}_{\text{random error}}$$</p>
+<p>Where \(\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta\).</p>
+<p>This decomposes prediction error into: error from wrong assumptions (bias) and error from sensitivity to the specific training sample (variance).</p>
+
+<h4>Notation conventions</h4>
+<ul>
+<li>\(\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta\) — positive means overestimates, negative means underestimates.</li>
+<li>\(\text{Var}(\hat{\theta}) = E[(\hat{\theta} - E[\hat{\theta}])^2]\) — how much the estimator varies across samples.</li>
+<li>In the model context: <strong>training error</strong> approximates \(\text{Bias}^2 +\) irreducible noise. <strong>Test error</strong> approximates \(\text{Bias}^2 + \text{Variance} +\) irreducible noise.</li>
+</ul>
+
+<h4>The tradeoff in practice</h4>
+<table class="dt">
+<thead><tr><th>Model</th><th>Bias</th><th>Variance</th><th>Training Error</th><th>Test Error</th></tr></thead>
+<tbody>
+<tr><td>Too simple</td><td>High</td><td>Low</td><td>High</td><td>High</td></tr>
+<tr><td>Just right</td><td>Low</td><td>Low</td><td>Moderate</td><td>Low</td></tr>
+<tr><td>Too complex</td><td>Low</td><td>High</td><td>Very low</td><td>High</td></tr>
+</tbody>
+</table>
+<p>The "just right" model is found empirically via cross-validation (T20).</p>
+
+<h4>Regularisation as bias-variance control</h4>
+<p>Regularisation methods like Ridge and Lasso deliberately introduce bias (shrinking coefficients toward zero) to reduce variance. The bias-variance tradeoff explains why this often improves test performance: the reduction in variance outweighs the increase in bias.</p>
+</div>
+</details>
+
+<div class="pb"><span class="lb lw">★ Example</span><div class="pt">MSE Decomposition — Two Competing Estimators</div>
+<div class="px"><p>True \(\theta=10\). <strong>Estimator A</strong> (unbiased): Bias=0, Var=9. <strong>Estimator B</strong> (biased): Bias=1.5, Var=4. Which is better by MSE?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>MSE:</strong> \(\text{MSE}(\hat\theta)=\text{Var}(\hat\theta)+[\text{Bias}(\hat\theta)]^2\)</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>A:</strong> \(9+0=9\). <strong>B:</strong> \(4+2.25=6.25\). Estimator B is better (\(6.25<9\)) despite being biased.</div></div>
+</div>
+<div class="cal ca-w"><span class="cai">⚠</span><div class="cat"><strong>Unbiased ≠ best.</strong> A biased estimator can have lower MSE if its variance is sufficiently smaller. This is the central insight behind regularisation methods like Ridge regression.</div></div>
+</div>
+
+<div class="pb"><span class="lb lp">◎ Practice 1</span><div class="pt">Computing MSE for Three Estimators</div>
+<div class="px"><p>True \(\mu=5\). Three estimators evaluated over many samples:</p>
+<table class="dt"><thead><tr><th>Estimator</th><th>Average estimate</th><th>SD of estimates</th></tr></thead>
+<tbody><tr><td>X</td><td>5.0</td><td>2.0</td></tr><tr><td>Y</td><td>5.8</td><td>1.2</td></tr><tr><td>Z</td><td>4.6</td><td>0.9</td></tr></tbody></table>
+<p style="margin-top:9px">Compute bias and MSE for each. Rank from best to worst.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">Biases: X: 0 | Y: 0.8 | Z: −0.4</div>
+  <div class="al">MSE: X: \(4.00+0=4.00\) | Y: \(1.44+0.64=2.08\) | Z: \(0.81+0.16=0.97\)</div>
+  <div class="ar">Ranking: Z (0.97) &gt; Y (2.08) &gt; X (4.00). The unbiased estimator X has the worst MSE.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p18-1" onchange="up()"><label for="p18-1">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lv">⬡ Practice 2</span><div class="pt">Polynomial Degree — Underfitting vs Overfitting</div>
+<div class="px"><p>True curve: \(y=x^3-2x+\varepsilon\). You fit polynomials of degrees 1, 5, 15 to 20 noisy training points. a) Describe bias and variance for degree 1 and degree 15. b) What degree minimises test error? c) Connect to the MSE decomposition.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) <strong>Degree 1:</strong> High bias (line can't represent cubic), low variance. <strong>Degree 15:</strong> Low training bias, very high variance (fits noise).</div>
+  <div class="al">b) Degree ~3. Matches the true data-generating process.</div>
+  <div class="ar">c) Test MSE = Bias² + Variance + irreducible noise. Degree 1 → Bias² dominates. Degree 15 → Variance dominates. The sweet spot minimises the sum.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p18-2" onchange="up()"><label for="p18-2">done</label></div>
+</div>
+
+<div class="pb"><span class="lb lc">⌨ Python Challenge</span><div class="pt">Empirical Bias–Variance Decomposition</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">7</span>)
+x_test=np.linspace(-<span class="cn">3</span>,<span class="cn">3</span>,<span class="cn">50</span>); true_y=x_test**<span class="cn">3</span>-<span class="cn">2</span>*x_test; n_sim=<span class="cn">200</span>
+<span class="ck">for</span> deg <span class="ck">in</span> [<span class="cn">1</span>,<span class="cn">3</span>,<span class="cn">8</span>,<span class="cn">15</span>]:
+    preds=np.zeros((n_sim,<span class="cn">50</span>))
+    <span class="ck">for</span> i <span class="ck">in</span> range(n_sim):
+        x_tr=np.random.uniform(-<span class="cn">3</span>,<span class="cn">3</span>,<span class="cn">20</span>); y_tr=x_tr**<span class="cn">3</span>-<span class="cn">2</span>*x_tr+np.random.normal(<span class="cn">0</span>,<span class="cn">1</span>,<span class="cn">20</span>)
+        preds[i]=np.polyval(np.polyfit(x_tr,y_tr,deg),x_test)
+    bias2=(preds.mean(axis=<span class="cn">0</span>)-true_y)**<span class="cn">2</span>; variance=preds.var(axis=<span class="cn">0</span>)
+    <span class="cf">print</span>(<span class="cs">f"Degree {deg:2d}: Bias²={bias2.mean():.3f} Var={variance.mean():.3f} MSE={(bias2+variance).mean():.3f}"</span>)
+<span class="cm"># Expected: Bias² decreases, Variance increases, MSE minimum ~degree 3
+# TODO: Plot Bias², Variance, and MSE vs degree on the same axes.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">7</span>)
+
+x_test = np.<span class="cf">linspace</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">50</span>)
+true_y = x_test**<span class="cn">3</span> - <span class="cn">2</span>*x_test
+n_sim = <span class="cn">200</span>
+degrees = <span class="cf">list</span>(<span class="cf">range</span>(<span class="cn">1</span>, <span class="cn">16</span>))
+
+bias2_all, var_all, mse_all = [], [], []
+<span class="ck">for</span> deg <span class="ck">in</span> degrees:
+    preds = np.<span class="cf">zeros</span>((n_sim, <span class="cn">50</span>))
+    <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(n_sim):
+        x_tr = np.random.<span class="cf">uniform</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">20</span>)
+        y_tr = x_tr**<span class="cn">3</span> - <span class="cn">2</span>*x_tr + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">20</span>)
+        preds[i] = np.<span class="cf">polyval</span>(np.<span class="cf">polyfit</span>(x_tr, y_tr, deg), x_test)
+    bias2 = (preds.<span class="cf">mean</span>(axis=<span class="cn">0</span>) - true_y)**<span class="cn">2</span>
+    variance = preds.<span class="cf">var</span>(axis=<span class="cn">0</span>)
+    bias2_all.<span class="cf">append</span>(bias2.<span class="cf">mean</span>())
+    var_all.<span class="cf">append</span>(variance.<span class="cf">mean</span>())
+    mse_all.<span class="cf">append</span>((bias2 + variance).<span class="cf">mean</span>())
+    <span class="ck">if</span> deg <span class="ck">in</span> [<span class="cn">1</span>, <span class="cn">3</span>, <span class="cn">8</span>, <span class="cn">15</span>]:
+        <span class="cf">print</span>(<span class="cs">f&quot;Degree {deg:2d}: Bias²={bias2.mean():.3f} Var={variance.mean():.3f} MSE={(bias2+variance).mean():.3f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(degrees, bias2_all, &<span class="cm">#x27;b-o&#x27;, label=&#x27;Bias²&#x27;)</span>
+ax.<span class="cf">plot</span>(degrees, var_all, &<span class="cm">#x27;r-o&#x27;, label=&#x27;Variance&#x27;)</span>
+ax.<span class="cf">plot</span>(degrees, mse_all, &<span class="cm">#x27;k-o&#x27;, label=&#x27;MSE&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Polynomial Degree&#x27;); ax.set_ylabel(&#x27;Error&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Bias-Variance Tradeoff&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p18-3" onchange="up()"><label for="p18-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Ridge Regression MSE — Analytical Decomposition</div>
+<div class="px"><p>For a simple linear regression model with a single standardised predictor (\(x^Tx/n = 1\)), \(n\) observations, and true coefficient \(\beta\):</p>
+<p>The ridge estimator has:
+$$\text{Bias}(\hat{\beta}_{\text{ridge}}) = -\frac{\lambda\beta}{n+\lambda}, \qquad \text{Var}(\hat{\beta}_{\text{ridge}}) = \frac{n\sigma^2}{(n+\lambda)^2}$$</p>
+<p>a) Write \(\text{MSE}_{\text{ridge}}\) as a function of \(\lambda\).<br>
+b) Show that \(\text{MSE}_{\text{ridge}} < \text{MSE}_{\text{OLS}}\) when \(\lambda < \dfrac{2\sigma^2}{n\beta^2} \cdot \left(1 + \dfrac{\lambda}{n}\right)^2\).</p>
+<p>For small \(\lambda\): the condition simplifies approximately to \(\lambda < 2\sigma^2/\beta^2\).</p>
+<p>c) With \(n = 50\), \(\sigma^2 = 4\), \(\beta = 1\): find the range of \(\lambda\) for which ridge improves on OLS, and the optimal \(\lambda\) that minimises MSE.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong>
+$$\text{MSE}_{\text{ridge}} = [\text{Bias}]^2 + \text{Var} = \frac{\lambda^2\beta^2}{(n+\lambda)^2} + \frac{n\sigma^2}{(n+\lambda)^2} = \frac{\lambda^2\beta^2 + n\sigma^2}{(n+\lambda)^2}$$</p>
+$$\text{MSE}_{\text{OLS}} = \frac{\sigma^2}{n} \quad \text{(no bias, variance = } \sigma^2/n\text{)}$$
+<p><strong>b)</strong> Ridge improves when:
+$$\frac{\lambda^2\beta^2 + n\sigma^2}{(n+\lambda)^2} < \frac{\sigma^2}{n}$$</p>
+<p>Cross-multiplying (both sides positive): \(n(\lambda^2\beta^2 + n\sigma^2) < \sigma^2(n+\lambda)^2\)
+$$n\lambda^2\beta^2 + n^2\sigma^2 < \sigma^2(n^2 + 2n\lambda + \lambda^2)$$
+$$n\lambda^2\beta^2 < 2n\sigma^2\lambda + \sigma^2\lambda^2$$
+$$n\lambda\beta^2 < 2n\sigma^2 + \sigma^2\lambda = \sigma^2(2n+\lambda)$$
+$$\lambda < \frac{2n\sigma^2}{n\beta^2 - \sigma^2}$$</p>
+<p>Wait, let me redo this. From \(n\lambda^2\beta^2 < 2n\sigma^2\lambda + \sigma^2\lambda^2\):<br>
+Divide both sides by \(\lambda\) (positive):<br>
+\(n\lambda\beta^2 < 2n\sigma^2 + \sigma^2\lambda\)<br>
+\(\lambda(n\beta^2 - \sigma^2) < 2n\sigma^2\)<br>
+\(\lambda < \frac{2n\sigma^2}{n\beta^2 - \sigma^2}\) (assuming \(n\beta^2 > \sigma^2\))</p>
+<p>For the small-\(\lambda\) approximation (divide by \(n\)): \(\lambda < 2\sigma^2/\beta^2\).</p>
+<p><strong>c)</strong> \(n=50\), \(\sigma^2=4\), \(\beta=1\):</p>
+<p>Exact bound: \(\lambda < \dfrac{2(50)(4)}{50(1)-4} = \dfrac{400}{46} \approx 8.70\)</p>
+<p>Optimal \(\lambda\): differentiate MSE with respect to \(\lambda\) and set to zero.
+$$\frac{d\,\text{MSE}}{d\lambda} = \frac{2\lambda\beta^2(n+\lambda)^2 - (\lambda^2\beta^2+n\sigma^2)\cdot 2(n+\lambda)}{(n+\lambda)^4} = 0$$</p>
+<p>Numerator: \(2\lambda\beta^2(n+\lambda) - 2(\lambda^2\beta^2+n\sigma^2) = 0\)<br>
+\(2\lambda\beta^2 n + 2\lambda^2\beta^2 - 2\lambda^2\beta^2 - 2n\sigma^2 = 0\)<br>
+\(2n\lambda\beta^2 = 2n\sigma^2 \implies \lambda^* = \sigma^2/\beta^2 = 4/1 = 4\)</p>
+<p>MSE at optimal: \(\dfrac{16(1) + 50(4)}{(54)^2} = \dfrac{16+200}{2916} = \dfrac{216}{2916} = 0.0741\)<br>
+vs OLS: \(\sigma^2/n = 4/50 = 0.080\). Ridge saves \(7.4\%\) in MSE at the optimal \(\lambda\).</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p18-4" onchange="up()"><label for="p18-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Empirical Demonstration of the Bias-Variance Tradeoff via k-NN</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.neighbors <span class="ci">import</span> KNeighborsRegressor
+
+np.random.<span class="cf">seed</span>(<span class="cn">44</span>)
+
+<span class="cm"># k-Nearest Neighbour regression provides a clear demonstration of bias-variance:</span>
+<span class="cm"># small k → low bias, high variance (overfit)</span>
+<span class="cm"># large k → high bias, low variance (underfit)</span>
+
+<span class="cm"># True function: a smooth, non-linear curve</span>
+<span class="ck">def</span> <span class="cf">true_function</span>(x):
+    <span class="ck">return</span> np.<span class="cf">sin</span>(<span class="cn">2</span>*np.pi*x) + <span class="cn">0.5</span>*np.<span class="cf">cos</span>(<span class="cn">4</span>*np.pi*x)
+
+<span class="cm"># TODO: Implement bias-variance decomposition for k-NN empirically.</span>
+<span class="cm"># For each k in [1, 2, 3, 5, 10, 20, 50]:</span>
+<span class="cm"># 1. Simulate n_trials=500 training sets of size n=50 from U(0,1)</span>
+<span class="cm">#    with y = true_function(x) + Normal(0, 0.3)</span>
+<span class="cm"># 2. For each training set, fit k-NN and predict on a fixed test grid</span>
+<span class="cm">#    x_test = np.linspace(0, 1, 100)</span>
+<span class="cm"># 3. Collect all 500 predictions at each test point → shape (500, 100)</span>
+<span class="cm"># 4. Compute:</span>
+<span class="cm">#    - Bias²(x): (mean_prediction(x) - true_function(x))²</span>
+<span class="cm">#    - Variance(x): var of predictions across the 500 trials at each x</span>
+<span class="cm">#    - MSE(x) = Bias²(x) + Variance(x) + σ² (irreducible noise σ²=0.09)</span>
+<span class="cm"># 5. Average over test points to get scalar Bias², Var, MSE for each k</span>
+
+n_trials = <span class="cn">500</span>
+n_train  = <span class="cn">50</span>
+sigma2   = <span class="cn">0.09</span>
+x_test   = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">100</span>)
+k_values = [<span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">5</span>, <span class="cn">10</span>, <span class="cn">20</span>, <span class="cn">50</span>]
+
+bias2_list = []
+var_list   = []
+mse_list   = []
+
+<span class="ck">for</span> k <span class="ck">in</span> k_values:
+    preds = np.<span class="cf">zeros</span>((n_trials, <span class="cn">100</span>))
+    <span class="ck">for</span> trial <span class="ck">in</span> <span class="cf">range</span>(n_trials):
+        x_tr = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_train)
+        y_tr = <span class="cf">true_function</span>(x_tr) + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, np.<span class="cf">sqrt</span>(sigma2), n_train)
+        knn = <span class="cf">KNeighborsRegressor</span>(n_neighbors=k)
+        knn.<span class="cf">fit</span>(x_tr.<span class="cf">reshape</span>(-<span class="cn">1</span>,<span class="cn">1</span>), y_tr)
+        preds[trial] = knn.<span class="cf">predict</span>(x_test.<span class="cf">reshape</span>(-<span class="cn">1</span>,<span class="cn">1</span>))
+    
+    true_y = <span class="cf">true_function</span>(x_test)
+    bias2  = np.<span class="cf">mean</span>((preds.<span class="cf">mean</span>(axis=<span class="cn">0</span>) - true_y)**<span class="cn">2</span>)
+    var    = np.<span class="cf">mean</span>(preds.<span class="cf">var</span>(axis=<span class="cn">0</span>))
+    mse    = bias2 + var + sigma2
+    bias2_list.<span class="cf">append</span>(bias2); var_list.<span class="cf">append</span>(var); mse_list.<span class="cf">append</span>(mse)
+    <span class="cf">print</span>(<span class="cs">f&quot;k={k:2d}: Bias²={bias2:.4f}, Var={var:.4f}, MSE={mse:.4f}&quot;</span>)
+
+<span class="cm"># TODO: Plot Bias², Variance, and MSE vs k on the same axes (log scale for k).</span>
+<span class="cm"># The MSE curve should be U-shaped with minimum at some intermediate k.</span>
+<span class="cm"># Mark the optimal k.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.neighbors <span class="ci">import</span> KNeighborsRegressor
+
+np.random.<span class="cf">seed</span>(<span class="cn">44</span>)
+
+<span class="ck">def</span> <span class="cf">true_function</span>(x):
+    <span class="ck">return</span> np.<span class="cf">sin</span>(<span class="cn">2</span>*np.pi*x) + <span class="cn">0.5</span>*np.<span class="cf">cos</span>(<span class="cn">4</span>*np.pi*x)
+
+n_trials = <span class="cn">500</span>
+n_train = <span class="cn">50</span>
+sigma2 = <span class="cn">0.09</span>
+x_test = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">1</span>, <span class="cn">100</span>)
+k_values = [<span class="cn">1</span>, <span class="cn">2</span>, <span class="cn">3</span>, <span class="cn">5</span>, <span class="cn">10</span>, <span class="cn">20</span>, <span class="cn">50</span>]
+
+bias2_list, var_list, mse_list = [], [], []
+
+<span class="ck">for</span> k <span class="ck">in</span> k_values:
+    preds = np.<span class="cf">zeros</span>((n_trials, <span class="cn">100</span>))
+    <span class="ck">for</span> trial <span class="ck">in</span> <span class="cf">range</span>(n_trials):
+        x_tr = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">1</span>, n_train)
+        y_tr = <span class="cf">true_function</span>(x_tr) + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, np.<span class="cf">sqrt</span>(sigma2), n_train)
+        knn = <span class="cf">KNeighborsRegressor</span>(n_neighbors=k)
+        knn.<span class="cf">fit</span>(x_tr.<span class="cf">reshape</span>(-<span class="cn">1</span>,<span class="cn">1</span>), y_tr)
+        preds[trial] = knn.<span class="cf">predict</span>(x_test.<span class="cf">reshape</span>(-<span class="cn">1</span>,<span class="cn">1</span>))
+
+    true_y = <span class="cf">true_function</span>(x_test)
+    bias2 = np.<span class="cf">mean</span>((preds.<span class="cf">mean</span>(axis=<span class="cn">0</span>) - true_y)**<span class="cn">2</span>)
+    var = np.<span class="cf">mean</span>(preds.<span class="cf">var</span>(axis=<span class="cn">0</span>))
+    mse = bias2 + var + sigma2
+    bias2_list.<span class="cf">append</span>(bias2); var_list.<span class="cf">append</span>(var); mse_list.<span class="cf">append</span>(mse)
+    <span class="cf">print</span>(<span class="cs">f&quot;k={k:2d}: Bias²={bias2:.4f}, Var={var:.4f}, MSE={mse:.4f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(k_values, bias2_list, &<span class="cm">#x27;b-o&#x27;, label=&#x27;Bias²&#x27;)</span>
+ax.<span class="cf">plot</span>(k_values, var_list, &<span class="cm">#x27;r-o&#x27;, label=&#x27;Variance&#x27;)</span>
+ax.<span class="cf">plot</span>(k_values, mse_list, &<span class="cm">#x27;k-o&#x27;, label=&#x27;MSE&#x27;)</span>
+best_k = k_values[np.<span class="cf">argmin</span>(mse_list)]
+ax.<span class="cf">axvline</span>(best_k, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Optimal k={best_k}&#x27;)</span>
+ax.<span class="cf">set_xscale</span>(&<span class="cm">#x27;log&#x27;); ax.set_xlabel(&#x27;k&#x27;); ax.set_ylabel(&#x27;Error&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;k-NN Bias-Variance Decomposition&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p18-5" onchange="up()"><label for="p18-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

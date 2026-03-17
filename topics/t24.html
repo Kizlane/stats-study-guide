@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 24: Information Theory — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t24" data-chapter="6">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase6.html" class="hero-breadcrumb">&larr; Ch. 6 — Advanced Modelling</a>
+  <div class="hey">Topic 24 of 26</div>
+  <h1>Basic Information Theory</h1>
+  <p>Shannon entropy \(H(X)\) · KL divergence · Entropy as uncertainty · Bits</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t24">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Information theory, developed by Claude Shannon in 1948, provides a mathematical framework for quantifying uncertainty and information. In data science it appears in: decision tree splitting criteria (information gain), training objectives for language models (cross-entropy loss), variational inference (KL divergence), and compression algorithms.</p>
+      <p>The central question Shannon asked: given a probability distribution, how many yes/no questions (bits) do you need on average to determine the outcome?</p>
+      <h4>Shannon entropy</h4>
+      <p>$$H(X) = -\sum_{x} P(X=x) \log_2 P(X=x)$$</p>
+      <ul>
+        <li>Measured in <strong>bits</strong> when using \(\log_2\); in <strong>nats</strong> when using natural log \(\ln\).</li>
+        <li>Entropy is maximised when all outcomes are equally likely (maximum uncertainty).</li>
+        <li>Entropy is zero when one outcome has probability 1 (no uncertainty).</li>
+        <li>Convention: \(0 \log 0 = 0\) (a zero-probability event contributes nothing to entropy).</li>
+      </ul>
+      <h4>KL Divergence</h4>
+      <p>$$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log_2 \frac{P(x)}{Q(x)}$$</p>
+      <ul>
+        <li>Read as "KL divergence from Q to P" or "relative entropy of P with respect to Q."</li>
+        <li>Measures the extra bits needed to encode data from \(P\) using code optimised for \(Q\).</li>
+        <li>Always \(\geq 0\). Equals zero if and only if \(P = Q\) everywhere.</li>
+        <li><strong>Not symmetric:</strong> \(D_{\text{KL}}(P\|Q) \neq D_{\text{KL}}(Q\|P)\) in general.</li>
+        <li>Note the order in the notation matters: \(P\) is the true distribution, \(Q\) is the approximation.</li>
+      </ul>
+      <h4>Cross-entropy and machine learning</h4>
+      <p>The cross-entropy loss used to train classifiers and language models is:</p>
+      <p>$$H(P, Q) = -\sum_x P(x) \log Q(x) = H(P) + D_{\text{KL}}(P \| Q)$$</p>
+      <p>Minimising cross-entropy is equivalent to minimising KL divergence from the true distribution \(P\) to the model \(Q\) — the entropy term \(H(P)\) is constant with respect to the model parameters.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t24">
+    <div class="pb"><div class="bl lw">★ Example</div>
+<div class="pt">Entropy — Loaded Die vs Fair Die</div>
+<div class="px"><p>Compare Shannon entropy of a <strong>fair die</strong> and a <strong>loaded die</strong> with \(P=[0.1,0.1,0.1,0.1,0.1,0.5]\). Formula: \(H(X)=-\sum_i p_i\log_2 p_i\).</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">Fair</span><div class="sb">\(H_\text{fair}=-6\times\tfrac{1}{6}\log_2\!\tfrac{1}{6}=\log_2 6\approx 2.585\) bits.</div></div>
+  <div class="st"><span class="sn">Loaded</span><div class="sb">Five faces \(p=0.1\): \(\log_2(0.1)\approx -3.322\). One face \(p=0.5\): \(\log_2(0.5)=-1\).<br>\(H_\text{loaded}=-[5\times 0.1\times(-3.322)+0.5\times(-1)]=-[-1.661-0.5]=2.161\) bits.</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb">Lower entropy for the loaded die — we are less surprised because we expect face 6 more often. Maximum entropy is achieved when all outcomes are equally likely.</div></div>
+</div></div>
+
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Entropy of a Biased Coin</div>
+<div class="px"><p>Biased coin: \(p=0.9\). Calculate \(H(X)\) in bits. Compare to a fair coin (\(p=0.5\)). Use \(\log_2(0.9)\approx -0.152\) and \(\log_2(0.1)\approx -3.322\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">\(H=-[0.9\times(-0.152)+0.1\times(-3.322)]=-[-0.137-0.332]=0.469\) bits.</div>
+  <div class="ar">H=0.469 bits vs 1.000 bit for a fair coin. The biased coin has much lower entropy — outcomes are far less surprising. Almost no information is conveyed by a coin that almost always lands heads.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p24-1" onchange="up()"><label for="p24-1">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">KL Divergence — Measuring Distribution Mismatch</div>
+<div class="px"><p>\(D_\text{KL}(P\|Q)=\sum_x P(x)\log_2\dfrac{P(x)}{Q(x)}\). Let \(P=[0.5,0.5]\) (fair coin) and \(Q=[0.9,0.1]\) (loaded). Use \(\log_2(5/9)\approx -0.848\) and \(\log_2(5)\approx 2.322\). a) Compute \(D_\text{KL}(P\|Q)\). b) Is KL divergence symmetric? c) When does \(D_\text{KL}=0\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) \(D_\text{KL}(P\|Q)=0.5\times\log_2(0.5/0.9)+0.5\times\log_2(0.5/0.1)=0.5\times(-0.848)+0.5\times 2.322=-0.424+1.161=0.737\) bits.</div>
+  <div class="al">b) Not symmetric: \(D_\text{KL}(P\|Q)\neq D_\text{KL}(Q\|P)\) in general. KL divergence is not a true distance metric.</div>
+  <div class="ar">c) \(D_\text{KL}(P\|Q)=0\) if and only if \(P=Q\) everywhere. KL divergence is central to model selection (AIC), variational Bayesian inference, and training objectives of many generative models.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p24-2" onchange="up()"><label for="p24-2">done</label></div>
+</div>
+
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Entropy Curve + KL Divergence</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; <span class="ci">from</span> scipy.stats <span class="ci">import</span> entropy
+<span class="ck">def</span> <span class="cf">bern_entropy</span>(p):
+    <span class="ck">if</span> p==<span class="cn">0</span> <span class="ck">or</span> p==<span class="cn">1</span>: <span class="ck">return</span> <span class="cn">0.0</span>
+    <span class="ck">return</span> <span class="ct">???</span>  <span class="cm"># -p*np.log2(p) - (1-p)*np.log2(1-p)</span>
+p_range=np.linspace(<span class="cn">0.001</span>,<span class="cn">0.999</span>,<span class="cn">300</span>)
+h_vals=np.vectorize(bern_entropy)(p_range)
+<span class="cm"># TODO: Plot H(p) vs p. Mark max at p=0.5 (H=1). Mark p=0.9 (H≈0.469).</span>
+<span class="ct">???</span>
+P=np.array([<span class="cn">0.5</span>,<span class="cn">0.5</span>]); Q=np.array([<span class="cn">0.9</span>,<span class="cn">0.1</span>])
+<span class="cm"># TODO: Compute KL(P||Q) and KL(Q||P) manually (sum P*log2(P/Q)).
+# Verify with scipy: entropy(P, Q)/np.log(2) converts nats to bits.</span>
+kl_pq=<span class="ct">???</span>; kl_qp=<span class="ct">???</span>
+<span class="cf">print</span>(<span class="cs">f"KL(P||Q)={kl_pq:.4f} bits | expected: 0.7370"</span>)
+<span class="cf">print</span>(<span class="cs">f"KL(Q||P)={kl_qp:.4f} bits (different — not symmetric)"</span>)</pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> scipy.stats <span class="ci">import</span> entropy
+
+<span class="ck">def</span> <span class="cf">bern_entropy</span>(p):
+    <span class="ck">if</span> p == <span class="cn">0</span> <span class="ck">or</span> p == <span class="cn">1</span>:
+        <span class="ck">return</span> <span class="cn">0.0</span>
+    <span class="ck">return</span> -p*np.<span class="cf">log2</span>(p) - (<span class="cn">1</span>-p)*np.<span class="cf">log2</span>(<span class="cn">1</span>-p)
+
+p_range = np.<span class="cf">linspace</span>(<span class="cn">0.001</span>, <span class="cn">0.999</span>, <span class="cn">300</span>)
+h_vals = np.<span class="cf">vectorize</span>(bern_entropy)(p_range)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">7</span>, <span class="cn">4</span>))
+ax.<span class="cf">plot</span>(p_range, h_vals)
+ax.<span class="cf">axvline</span>(<span class="cn">0.5</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;, alpha=0.5)</span>
+ax.<span class="cf">annotate</span>(&<span class="cm">#x27;H(0.5)=1&#x27;, xy=(0.5, 1), fontsize=11)</span>
+ax.<span class="cf">annotate</span>(f&<span class="cm">#x27;H(0.9)={bern_entropy(0.9):.3f}&#x27;, xy=(0.9, bern_entropy(0.9)), fontsize=11)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;p&#x27;); ax.set_ylabel(&#x27;H(p) bits&#x27;)</span>
+ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Binary Entropy&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+P = np.<span class="cf">array</span>([<span class="cn">0.5</span>, <span class="cn">0.5</span>])
+Q = np.<span class="cf">array</span>([<span class="cn">0.9</span>, <span class="cn">0.1</span>])
+kl_pq = np.<span class="cf">sum</span>(P * np.<span class="cf">log2</span>(P / Q))
+kl_qp = np.<span class="cf">sum</span>(Q * np.<span class="cf">log2</span>(Q / P))
+<span class="cf">print</span>(<span class="cs">f&quot;KL(P||Q)={kl_pq:.4f} bits | expected: 0.7370&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;KL(Q||P)={kl_qp:.4f} bits (different — not symmetric)&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p24-3" onchange="up()"><label for="p24-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Mutual Information from a Joint Distribution</div>
+<div class="px"><p>Two discrete random variables \(X\) and \(Y\) have the joint distribution:</p>
+<table>
+<thead><tr>
+<th></th>
+<th>\(Y=0\)</th>
+<th>\(Y=1\)</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>\(X=0\)</td>
+<td>0.30</td>
+<td>0.20</td>
+</tr>
+<tr>
+<td>\(X=1\)</td>
+<td>0.10</td>
+<td>0.40</td>
+</tr>
+</tbody></table>
+<p>a) Compute the marginal distributions \(P(X)\) and \(P(Y)\).<br>
+b) Compute \(H(X)\), \(H(Y)\), and \(H(X,Y)\) (joint entropy).<br>
+c) Compute the mutual information \(I(X;Y) = H(X) + H(Y) - H(X,Y)\).<br>
+d) Verify using the alternative formula \(I(X;Y) = \sum_{x,y} P(x,y)\log_2\frac{P(x,y)}{P(x)P(y)}\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Marginals: \(P(X=0) = 0.50\), \(P(X=1) = 0.50\). \(P(Y=0) = 0.40\), \(P(Y=1) = 0.60\).</p>
+<p><strong>b)</strong>
+$$H(X) = -0.5\log_2(0.5)-0.5\log_2(0.5) = 1.000 \text{ bit}$$
+$$H(Y) = -0.4\log_2(0.4)-0.6\log_2(0.6) = -0.4(-1.3219)-0.6(-0.7370) = 0.5288+0.4422 = 0.9710 \text{ bits}$$
+$$H(X,Y) = -0.30\log_2(0.30)-0.20\log_2(0.20)-0.10\log_2(0.10)-0.40\log_2(0.40)$$
+$$= 0.30(1.7370)+0.20(2.3219)+0.10(3.3219)+0.40(1.3219)$$
+$$= 0.5211+0.4644+0.3322+0.5288 = 1.8465 \text{ bits}$$</p>
+<p><strong>c)</strong>
+$$I(X;Y) = H(X)+H(Y)-H(X,Y) = 1.000+0.9710-1.8465 = 0.1245 \text{ bits}$$</p>
+<p><strong>d)</strong> Verify: if \(X\) and \(Y\) were independent, \(P(x,y) = P(x)P(y)\):
+<ul>
+<li>\(P(0,0)=0.30\) vs \(P(X=0)P(Y=0)=0.5\times0.4=0.20\) — not equal, so dependent.</li>
+</ul>
+$$I = 0.30\log_2\!\frac{0.30}{0.20}+0.20\log_2\!\frac{0.20}{0.30}+0.10\log_2\!\frac{0.10}{0.20}+0.40\log_2\!\frac{0.40}{0.30}$$
+$$= 0.30(0.5850)+0.20(-0.5850)+0.10(-1.0)+0.40(0.4150)$$
+$$= 0.1755-0.1170-0.1000+0.1660 = 0.1245 \text{ bits}$$  ✓</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p24-4" onchange="up()"><label for="p24-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Information Gain and Decision Tree Splitting</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.tree <span class="ci">import</span> DecisionTreeClassifier
+<span class="ci">from</span> sklearn.datasets <span class="ci">import</span> make_classification
+
+np.random.<span class="cf">seed</span>(<span class="cn">19</span>)
+
+<span class="cm"># Decision trees split features to maximise Information Gain (IG).</span>
+<span class="cm"># IG(Y, X≤t) = H(Y) - [P(X≤t)*H(Y|X≤t) + P(X&gt;t)*H(Y|X&gt;t)]</span>
+<span class="cm"># Equivalently: IG = H(Y) - H(Y|X split at t) = I(Y; split)</span>
+
+<span class="ck">def</span> <span class="cf">entropy</span>(y):
+    <span class="cs">&quot;&quot;&quot;Shannon entropy in bits of a binary label array.&quot;&quot;&quot;</span>
+    <span class="ck">if</span> <span class="cf">len</span>(y) == <span class="cn">0</span>: <span class="ck">return</span> <span class="cn">0.0</span>
+    p = np.<span class="cf">mean</span>(y)
+    <span class="ck">if</span> p == <span class="cn">0</span> <span class="ck">or</span> p == <span class="cn">1</span>: <span class="ck">return</span> <span class="cn">0.0</span>
+    <span class="ck">return</span> -p*np.<span class="cf">log2</span>(p) - (<span class="cn">1</span>-p)*np.<span class="cf">log2</span>(<span class="cn">1</span>-p)
+
+<span class="ck">def</span> <span class="cf">information_gain</span>(y, x, threshold):
+    <span class="cs">&quot;&quot;&quot;
+    Compute information gain of splitting x at threshold.
+    y: binary labels, x: continuous feature values
+    &quot;&quot;&quot;</span>
+    left  = y[x &lt;= threshold]
+    right = y[x &gt;  threshold]
+    n = <span class="cf">len</span>(y)
+    <span class="cm"># TODO: implement</span>
+    IG = <span class="cf">entropy</span>(y) - <span class="ct">???</span>
+    <span class="ck">return</span> IG
+
+<span class="cm"># Generate 2-class data with one informative and one noisy feature</span>
+n = <span class="cn">200</span>
+X, y = <span class="cf">make_classification</span>(n_samples=n, n_features=<span class="cn">2</span>, n_redundant=<span class="cn">0</span>,
+                             n_informative=<span class="cn">2</span>, n_clusters_per_class=<span class="cn">1</span>,
+                             class_sep=<span class="cn">0.8</span>, random_state=<span class="cn">19</span>)
+x_informative = X[:, <span class="cn">0</span>]
+x_noise       = X[:, <span class="cn">1</span>]
+
+<span class="cm"># TODO: For each feature, sweep all possible thresholds and compute IG.</span>
+<span class="cm"># Plot IG vs threshold for both features.</span>
+<span class="cm"># The informative feature should have a clear peak; the noisy feature should be flat.</span>
+
+thresholds = np.<span class="cf">linspace</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">300</span>)
+ig_informative = [<span class="cf">information_gain</span>(y, x_informative, t) <span class="ck">for</span> t <span class="ck">in</span> thresholds]
+ig_noise       = [<span class="cf">information_gain</span>(y, x_noise, t) <span class="ck">for</span> t <span class="ck">in</span> thresholds]
+
+best_threshold_informative = thresholds[np.<span class="cf">argmax</span>(ig_informative)]
+best_ig_informative        = <span class="cf">max</span>(ig_informative)
+<span class="cf">print</span>(<span class="cs">f&quot;Best threshold (informative): {best_threshold_informative:.3f}, IG={best_ig_informative:.4f} bits&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Best IG (noise feature): {max(ig_noise):.4f} bits&quot;</span>)
+
+<span class="cm"># TODO: Verify against sklearn DecisionTreeClassifier (max_depth=1 — a stump).</span>
+<span class="cm"># The sklearn split threshold should be close to your best threshold.</span>
+stump = <span class="cf">DecisionTreeClassifier</span>(max_depth=<span class="cn">1</span>, criterion=&<span class="cm">#x27;entropy&#x27;)</span>
+stump.<span class="cf">fit</span>(X, y)
+<span class="cf">print</span>(<span class="cs">f&quot;sklearn split feature: {stump.tree_.feature[0]}, threshold: {stump.tree_.threshold[0]:.3f}&quot;</span>)
+
+<span class="cm"># TODO: Compute the conditional entropy H(Y | X ≤ t) for the optimal split.</span>
+<span class="cm"># Decompose total entropy into: reduction (IG) + remaining uncertainty (conditional entropy).</span>
+<span class="cm"># Print the decomposition table:</span>
+<span class="cm"># H(Y) = IG + H(Y|split)</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+<span class="ci">from</span> sklearn.tree <span class="ci">import</span> DecisionTreeClassifier
+<span class="ci">from</span> sklearn.datasets <span class="ci">import</span> make_classification
+
+np.random.<span class="cf">seed</span>(<span class="cn">19</span>)
+
+<span class="ck">def</span> <span class="cf">entropy</span>(y):
+    <span class="ck">if</span> <span class="cf">len</span>(y) == <span class="cn">0</span>:
+        <span class="ck">return</span> <span class="cn">0.0</span>
+    p = np.<span class="cf">mean</span>(y)
+    <span class="ck">if</span> p == <span class="cn">0</span> <span class="ck">or</span> p == <span class="cn">1</span>:
+        <span class="ck">return</span> <span class="cn">0.0</span>
+    <span class="ck">return</span> -p*np.<span class="cf">log2</span>(p) - (<span class="cn">1</span>-p)*np.<span class="cf">log2</span>(<span class="cn">1</span>-p)
+
+<span class="ck">def</span> <span class="cf">information_gain</span>(y, x, threshold):
+    left = y[x &lt;= threshold]
+    right = y[x &gt; threshold]
+    n = <span class="cf">len</span>(y)
+    IG = <span class="cf">entropy</span>(y) - (<span class="cf">len</span>(left)/n * <span class="cf">entropy</span>(left) + <span class="cf">len</span>(right)/n * <span class="cf">entropy</span>(right))
+    <span class="ck">return</span> IG
+
+n = <span class="cn">200</span>
+X, y = <span class="cf">make_classification</span>(n_samples=n, n_features=<span class="cn">2</span>, n_redundant=<span class="cn">0</span>,
+                             n_informative=<span class="cn">2</span>, n_clusters_per_class=<span class="cn">1</span>,
+                             class_sep=<span class="cn">0.8</span>, random_state=<span class="cn">19</span>)
+x_informative = X[:, <span class="cn">0</span>]
+x_noise = X[:, <span class="cn">1</span>]
+
+thresholds = np.<span class="cf">linspace</span>(-<span class="cn">3</span>, <span class="cn">3</span>, <span class="cn">300</span>)
+ig_informative = [<span class="cf">information_gain</span>(y, x_informative, t) <span class="ck">for</span> t <span class="ck">in</span> thresholds]
+ig_noise = [<span class="cf">information_gain</span>(y, x_noise, t) <span class="ck">for</span> t <span class="ck">in</span> thresholds]
+
+best_threshold = thresholds[np.<span class="cf">argmax</span>(ig_informative)]
+<span class="cf">print</span>(<span class="cs">f&quot;Best threshold (informative): {best_threshold:.3f}, IG={max(ig_informative):.4f} bits&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Best IG (noise feature): {max(ig_noise):.4f} bits&quot;</span>)
+
+stump = <span class="cf">DecisionTreeClassifier</span>(max_depth=<span class="cn">1</span>, criterion=&<span class="cm">#x27;entropy&#x27;)</span>
+stump.<span class="cf">fit</span>(X, y)
+<span class="cf">print</span>(<span class="cs">f&quot;sklearn split feature: {stump.tree_.feature[0]}, threshold: {stump.tree_.threshold[0]:.3f}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">4</span>))
+ax.<span class="cf">plot</span>(thresholds, ig_informative, label=&<span class="cm">#x27;Informative feature&#x27;)</span>
+ax.<span class="cf">plot</span>(thresholds, ig_noise, label=&<span class="cm">#x27;Noise feature&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Threshold&#x27;); ax.set_ylabel(&#x27;Information Gain (bits)&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Information Gain vs Threshold&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+
+H_total = <span class="cf">entropy</span>(y)
+left = y[x_informative &lt;= best_threshold]
+right = y[x_informative &gt; best_threshold]
+H_cond = (<span class="cf">len</span>(left)/n * <span class="cf">entropy</span>(left) + <span class="cf">len</span>(right)/n * <span class="cf">entropy</span>(right))
+<span class="cf">print</span>(<span class="cs">f&quot;\nH(Y) = {H_total:.4f} = IG ({H_total-H_cond:.4f}) + H(Y|split) ({H_cond:.4f})&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p24-5" onchange="up()"><label for="p24-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

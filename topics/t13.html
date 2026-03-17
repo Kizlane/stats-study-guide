@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 13: Regression Assumptions — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t13" data-chapter="3">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase3.html" class="hero-breadcrumb">&larr; Ch. 3 — Regression Analysis</a>
+  <div class="hey">Topic 13 of 26</div>
+  <h1>Regression Assumptions (LINE)</h1>
+  <p><strong>L</strong>inearity · <strong>I</strong>ndependence · <strong>N</strong>ormality of residuals · <strong>E</strong>qual variance (homoscedasticity)</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t13">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>OLS produces the best unbiased linear estimates only when four conditions hold. The LINE acronym summarises them. When these assumptions are violated, your standard errors, p-values, and confidence intervals can be wrong — even if the coefficient estimates themselves are reasonable.</p>
+      <h4>L — Linearity</h4>
+      <p>The relationship between \(x\) and \(E[y]\) must be linear. This does not mean \(y\) and \(x\) must look like a straight line in a scatter plot — you can model nonlinear relationships by transforming \(x\) (e.g., adding \(x^2\) terms). Linearity refers to linearity in the <strong>parameters</strong> \(\beta\), not in \(x\).</p>
+      <ul>
+        <li><strong>How to check:</strong> Residuals vs fitted values plot. Should look like random scatter. A U-shape or arch indicates nonlinearity.</li>
+      </ul>
+      <h4>I — Independence</h4>
+      <p>Observations must be independent of each other — the error for observation \(i\) should give no information about the error for observation \(j\).</p>
+      <ul>
+        <li><strong>When violated:</strong> Time series data (tomorrow's error depends on today's), clustered data (students within classrooms), repeated measurements on the same individual.</li>
+        <li><strong>How to check:</strong> Residuals vs time/order plot. Durbin-Watson statistic for autocorrelation.</li>
+        <li><strong>Why it matters:</strong> Violation inflates effective sample size, making standard errors too small and p-values misleadingly significant.</li>
+      </ul>
+      <h4>N — Normality (of residuals)</h4>
+      <p>The residuals should be approximately normally distributed. This assumption is most important for small samples and for the validity of prediction intervals. For large samples, the CLT means that inference on coefficients is approximately valid even with non-normal residuals.</p>
+      <ul>
+        <li><strong>How to check:</strong> Q-Q plot of residuals (points should fall on a diagonal line). Histogram of residuals.</li>
+      </ul>
+      <h4>E — Equal Variance (Homoscedasticity)</h4>
+      <p>The variance of the residuals should be constant across all levels of \(x\). When variance increases with \(x\) (common in economic and biological data), this is called <strong>heteroscedasticity</strong>.</p>
+      <ul>
+        <li><strong>How to check:</strong> Scale-location plot (√|residuals| vs fitted). Should be flat. Fan shapes indicate heteroscedasticity.</li>
+        <li><strong>How to fix:</strong> Log-transform \(y\); use weighted least squares; use robust standard errors.</li>
+      </ul>
+    </div>
+  </details>
+
+<div class="topic" id="t13">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+      <div class="pt">Reading Diagnostic Plots</div>
+      <div class="px"><p>For each residual plot pattern, identify the violated assumption:</p></div>
+      <div class="sts">
+        <div class="st"><span class="sn">Plot A</span><div class="sb"><strong>Residuals fan out with fitted values.</strong> → Violates <strong>Equal Variance</strong>. Log or square root transform on y often helps.</div></div>
+        <div class="st"><span class="sn">Plot B</span><div class="sb"><strong>Residuals form a U-shape.</strong> → Violates <strong>Linearity</strong>. Add a quadratic term \(x^2\).</div></div>
+        <div class="st"><span class="sn">Plot C</span><div class="sb"><strong>Q-Q plot: S-curve.</strong> → Violates <strong>Normality</strong> (heavy tails). Prediction intervals unreliable.</div></div>
+        <div class="st"><span class="sn">Plot D</span><div class="sb"><strong>Residuals vs order show a trend.</strong> → Violates <strong>Independence</strong>. Autocorrelation — use Durbin-Watson test.</div></div>
+      </div>
+    </div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+      <div class="pt">High R² But Still Wrong?</div>
+      <div class="px"><p>R²=0.95 but residuals vs fitted show a clear U-shape. a) Does high R² mean a good fit? b) What does the U-shape indicate? c) What should the researcher do? d) What is the danger of using this model for predictions?</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans ap">
+        <div class="al">a) No. R² measures variance explained, not whether the model structure is correct.</div>
+        <div class="al">b) U-shape means systematic under- and over-prediction in a pattern. Linearity is violated.</div>
+        <div class="al">c) Refit with quadratic term: \(y=\beta_0+\beta_1 x+\beta_2 x^2+\varepsilon\).</div>
+        <div class="ar">d) Predictions will be biased — not just noisy but systematically wrong. Always check residuals even when R² looks good.</div>
+      </div>
+    <div class="pb-check"><input type="checkbox" id="p13-1" onchange="up()"><label for="p13-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11045; Practice 2</div>
+      <div class="pt">Which Assumption Cannot Be Checked from Residuals?</div>
+      <div class="px"><p>Which LINE assumption is hardest to verify from the data alone, and why? What external knowledge is required?</p></div>
+      <button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+      <div class="ans av">
+        <div class="al"><strong>Independence</strong> is the hardest. You can look for autocorrelation over time, but cannot verify independence if hidden structure exists (clustering, spatial dependence) — you need to know the data collection process.</div>
+        <div class="ar">A technically perfect model on non-independent data produces invalid standard errors and misleading p-values. How data was collected matters as much as the model itself.</div>
+      </div>
+    <div class="pb-check"><input type="checkbox" id="p13-2" onchange="up()"><label for="p13-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+      <div class="pt">Generate All Four Diagnostic Plots</div>
+      <div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+      <div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">1</span>)
+x=np.linspace(<span class="cn">0</span>,<span class="cn">10</span>,<span class="cn">60</span>); y=<span class="cn">2</span>+<span class="cn">3</span>*x-<span class="cn">0.3</span>*x**<span class="cn">2</span>+np.random.normal(<span class="cn">0</span>,<span class="cn">2</span>,<span class="cn">60</span>)
+<span class="cm"># TODO: Fit LINEAR model (intentionally mis-specified — ignoring x² term).
+# Plot 1: Residuals vs Fitted (expect U-shape → linearity violated)
+# Plot 2: Q-Q plot of residuals using scipy.stats.probplot
+# Plot 3: Scale-Location (√|residuals| vs fitted, checks homoscedasticity)</span>
+X=sm.add_constant(x); model=<span class="ct">???</span>
+fitted,residuals=<span class="ct">???</span>,<span class="ct">???</span>
+<span class="ct">???</span>  <span class="cm"># three diagnostic plots</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">1</span>)
+
+x = np.<span class="cf">linspace</span>(<span class="cn">0</span>, <span class="cn">10</span>, <span class="cn">60</span>)
+y = <span class="cn">2</span> + <span class="cn">3</span>*x - <span class="cn">0.3</span>*x**<span class="cn">2</span> + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">2</span>, <span class="cn">60</span>)
+
+X = sm.<span class="cf">add_constant</span>(x)
+model = sm.<span class="cf">OLS</span>(y, X).<span class="cf">fit</span>()
+fitted = model.fittedvalues
+residuals = model.resid
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">3</span>, figsize=(<span class="cn">15</span>, <span class="cn">4</span>))
+
+<span class="cm"># Residuals vs Fitted</span>
+axes[<span class="cn">0</span>].<span class="cf">scatter</span>(fitted, residuals, alpha=<span class="cn">0.6</span>)
+axes[<span class="cn">0</span>].<span class="cf">axhline</span>(<span class="cn">0</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;)</span>
+axes[<span class="cn">0</span>].<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Fitted&#x27;); axes[0].set_ylabel(&#x27;Residuals&#x27;)</span>
+axes[<span class="cn">0</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Residuals vs Fitted&#x27;)</span>
+
+<span class="cm"># Q-Q plot</span>
+stats.<span class="cf">probplot</span>(residuals, dist=<span class="cs">&quot;norm&quot;</span>, plot=axes[<span class="cn">1</span>])
+axes[<span class="cn">1</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Q-Q Plot&#x27;)</span>
+
+<span class="cm"># Scale-Location</span>
+axes[<span class="cn">2</span>].<span class="cf">scatter</span>(fitted, np.<span class="cf">sqrt</span>(np.<span class="cf">abs</span>(residuals)), alpha=<span class="cn">0.6</span>)
+axes[<span class="cn">2</span>].<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Fitted&#x27;); axes[2].set_ylabel(&#x27;√|Residuals|&#x27;)</span>
+axes[<span class="cn">2</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;Scale-Location&#x27;)</span>
+
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p13-3" onchange="up()"><label for="p13-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">Diagnosing and Transforming a Heteroscedastic Model</div>
+<div class="px"><p>An economist models house sale prices (\(y\), in dollars) as a function of<br>
+floor area (\(x\), in square feet). Fitting OLS gives:</p>
+$$\hat{y} = -50{,}000 + 210x$$
+<p>Residual diagnostics show:
+<ul>
+<li>Residuals vs fitted: fan-shaped spread increasing with fitted values.</li>
+<li>Q-Q plot: approximately normal.</li>
+<li>Scale-location: √|residuals| increases with fitted values.</li>
+</ul><br>
+a) Which LINE assumption is violated and what does this imply for the standard errors and p-values from the OLS output?<br>
+b) The economist proposes log-transforming \(y\). Write out the transformed model and explain what the slope coefficient means in the new model.<br>
+c) After log-transformation, the fitted model is \(\widehat{\ln y} = 9.2 + 0.0008x\). A house with 2,000 sq ft: predict (i) its ln price, (ii) its price in dollars, and (iii) the approximate percentage increase in price for each additional 100 sq ft.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> <strong>Equal Variance (Homoscedasticity)</strong> is violated — the fan-shaped pattern indicates variance grows with the fitted value (typical for price data, where larger homes have more variable prices in absolute dollar terms). Consequence: OLS standard errors are incorrect (usually underestimated for large fitted values), making t-statistics and p-values unreliable. Coefficients are still unbiased but inefficient.</p>
+<p><strong>b)</strong> Transformed model: \(\ln y = \beta_0 + \beta_1 x + \varepsilon\), where \(\varepsilon\) now has (approximately) constant variance. Back-transforming: \(y = e^{\beta_0} \cdot e^{\beta_1 x}\). The slope \(\beta_1\) is a log-price change per square foot — a multiplicative effect. Each additional square foot multiplies the predicted price by \(e^{\beta_1}\).</p>
+<p><strong>c)</strong>
+<ul>
+<li>(i) \(\widehat{\ln y} = 9.2 + 0.0008(2000) = 9.2 + 1.6 = 10.8\)</li>
+<li>(ii) \(\hat{y} = e^{10.8} \approx 49{,}021\) dollars</li>
+<li>(iii) Per additional 100 sq ft: \(e^{0.0008 \times 100} = e^{0.08} \approx 1.0833\) — an approximately <strong>8.3% increase</strong> in price per 100 sq ft. (More precisely, the exact percentage is \(100(e^{0.08}-1) = 8.33\%\).)</li>
+</ul><br>
+---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p13-4" onchange="up()"><label for="p13-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">White's Test for Heteroscedasticity</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">16</span>)
+
+<span class="cm"># White&#x27;s test (1980) is a general test for heteroscedasticity</span>
+<span class="cm"># that requires no assumption about the form of the variance.</span>
+<span class="cm"># It regresses squared residuals on all predictors, their squares,</span>
+<span class="cm"># and their cross-products, then tests whether any of these are significant.</span>
+
+<span class="cm"># Simulate heteroscedastic data</span>
+n = <span class="cn">150</span>
+x1 = np.random.<span class="cf">uniform</span>(<span class="cn">1</span>, <span class="cn">10</span>, n)
+x2 = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">5</span>, n)
+<span class="cm"># Variance grows with x1 (heteroscedastic)</span>
+sigma = <span class="cn">1</span> + <span class="cn">0.5</span> * x1
+y = <span class="cn">3</span> + <span class="cn">2</span>*x1 - <span class="cn">1.5</span>*x2 + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma, n)
+
+<span class="cm"># Step 1: Fit the base OLS model</span>
+X = sm.<span class="cf">add_constant</span>(np.<span class="cf">column_stack</span>([x1, x2]))
+model = sm.<span class="cf">OLS</span>(y, X).<span class="cf">fit</span>()
+residuals = model.resid
+fitted = model.fittedvalues
+
+<span class="cm"># TODO: Implement White&#x27;s test from scratch.</span>
+<span class="cm"># Regress e²_i on: [1, x1, x2, x1², x2², x1*x2]</span>
+<span class="cm"># Auxiliary regression: e² = γ₀ + γ₁x1 + γ₂x2 + γ₃x1² + γ₄x2² + γ₅x1*x2 + v</span>
+<span class="cm"># Test statistic: W = n * R² from auxiliary regression</span>
+<span class="cm"># Under H₀ (homoscedasticity): W ~ χ²(k) where k=5 (number of auxiliary regressors)</span>
+
+e_sq = residuals ** <span class="cn">2</span>
+X_aux = sm.<span class="cf">add_constant</span>(np.<span class="cf">column_stack</span>([
+    x1, x2,
+    x1**<span class="cn">2</span>, x2**<span class="cn">2</span>,
+    x1*x2
+]))
+aux_model = sm.<span class="cf">OLS</span>(e_sq, X_aux).<span class="cf">fit</span>()
+W = n * aux_model.rsquared
+k = <span class="cn">5</span>  <span class="cm"># number of regressors in auxiliary (excluding constant)</span>
+p_white = <span class="cn">1</span> - stats.chi2.<span class="cf">cdf</span>(W, df=k)
+<span class="cf">print</span>(f&quot;White&<span class="cm">#x27;s test: W={W:.3f}, df={k}, p={p_white:.4f}&quot;)</span>
+<span class="cm"># Compare to: sm.stats.diagnostic.het_white(residuals, X)</span>
+
+<span class="cm"># TODO: Implement GLS (Feasible Generalised Least Squares) to correct for heteroscedasticity.</span>
+<span class="cm"># Step 1: Model the variance. Assume Var(ε_i) = σ² * x1_i² (proportional to x1²)</span>
+<span class="cm"># Step 2: Weights = 1 / x1_i (divide each observation by x1_i)</span>
+<span class="cm"># Step 3: Fit weighted OLS using sm.WLS(y, X, weights=1/x1**2)</span>
+<span class="cm"># Compare WLS coefficients and standard errors to OLS.</span>
+<span class="cm"># Expected: coefficients are similar, but WLS SEs are more efficient.</span>
+
+<span class="cm"># TODO: Generate diagnostic plots:</span>
+<span class="cm"># Panel 1: OLS residuals vs fitted (should show fan shape)</span>
+<span class="cm"># Panel 2: WLS residuals vs fitted (should be more uniform)</span>
+<span class="cm"># Panel 3: Scale-location for both models side by side</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> statsmodels.api <span class="ci">as</span> sm
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">16</span>)
+
+n = <span class="cn">150</span>
+x1 = np.random.<span class="cf">uniform</span>(<span class="cn">1</span>, <span class="cn">10</span>, n)
+x2 = np.random.<span class="cf">uniform</span>(<span class="cn">0</span>, <span class="cn">5</span>, n)
+sigma = <span class="cn">1</span> + <span class="cn">0.5</span> * x1
+y = <span class="cn">3</span> + <span class="cn">2</span>*x1 - <span class="cn">1.5</span>*x2 + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, sigma, n)
+
+X = sm.<span class="cf">add_constant</span>(np.<span class="cf">column_stack</span>([x1, x2]))
+model = sm.<span class="cf">OLS</span>(y, X).<span class="cf">fit</span>()
+residuals = model.resid
+fitted = model.fittedvalues
+
+<span class="cm"># White&#x27;s test</span>
+e_sq = residuals**<span class="cn">2</span>
+X_aux = sm.<span class="cf">add_constant</span>(np.<span class="cf">column_stack</span>([x1, x2, x1**<span class="cn">2</span>, x2**<span class="cn">2</span>, x1*x2]))
+aux_model = sm.<span class="cf">OLS</span>(e_sq, X_aux).<span class="cf">fit</span>()
+W = n * aux_model.rsquared
+k = <span class="cn">5</span>
+p_white = <span class="cn">1</span> - stats.chi2.<span class="cf">cdf</span>(W, df=k)
+<span class="cf">print</span>(f&quot;White&<span class="cm">#x27;s test: W={W:.3f}, df={k}, p={p_white:.4f}&quot;)</span>
+
+<span class="cm"># WLS correction</span>
+wls_model = sm.<span class="cf">WLS</span>(y, X, weights=<span class="cn">1</span>/x1**<span class="cn">2</span>).<span class="cf">fit</span>()
+<span class="cf">print</span>(<span class="cs">f&quot;\nOLS coefficients: {model.params}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;OLS SEs:          {model.bse}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;WLS coefficients: {wls_model.params}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;WLS SEs:          {wls_model.bse}&quot;</span>)
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">2</span>, figsize=(<span class="cn">12</span>, <span class="cn">4</span>))
+axes[<span class="cn">0</span>].<span class="cf">scatter</span>(fitted, residuals, alpha=<span class="cn">0.5</span>)
+axes[<span class="cn">0</span>].<span class="cf">axhline</span>(<span class="cn">0</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;)</span>
+axes[<span class="cn">0</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;OLS Residuals vs Fitted&#x27;)</span>
+axes[<span class="cn">1</span>].<span class="cf">scatter</span>(wls_model.fittedvalues, wls_model.resid, alpha=<span class="cn">0.5</span>)
+axes[<span class="cn">1</span>].<span class="cf">axhline</span>(<span class="cn">0</span>, color=&<span class="cm">#x27;red&#x27;, linestyle=&#x27;--&#x27;)</span>
+axes[<span class="cn">1</span>].<span class="cf">set_title</span>(&<span class="cm">#x27;WLS Residuals vs Fitted&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p13-5" onchange="up()"><label for="p13-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

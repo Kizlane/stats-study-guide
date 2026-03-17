@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 20: Cross-Validation — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t20" data-chapter="5">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase5.html" class="hero-breadcrumb">&larr; Ch. 5 — Simulation &amp; Computation</a>
+  <div class="hey">Topic 20 of 26</div>
+  <h1>Cross-Validation</h1>
+  <p>k-fold CV · LOOCV · Why training error is dishonest · Train/val/test split</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t20"><summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>Cross-validation (CV) is the standard method for estimating how well a model will generalise to new data. The problem it solves: training error is optimistically biased — a model that has seen the data will always perform better on it than on unseen data. You need an honest estimate of generalisation error to compare models and select hyperparameters.</p>
+      <h4>The fundamental problem: data leakage</h4>
+      <p>If any part of your model fitting process (including feature selection, scaling, hyperparameter tuning) uses information from the test set, your generalisation estimate is biased. This is <strong>data leakage</strong>. In k-fold CV, all preprocessing that depends on the data (scaling, imputation) must be fit inside each fold's training set and applied to the validation set — never fit on the full dataset first.</p>
+      <h4>k-fold CV notation</h4>
+      <ul>
+        <li>\(K\) — number of folds (typically 5 or 10).</li>
+        <li>\(F_k\) — the \(k\)th fold (a subset of the data).</li>
+        <li>\(\hat{f}^{-k}\) — the model trained on all data except fold \(k\).</li>
+        <li>\(\text{CV}_K = \frac{1}{K} \sum_{k=1}^K \text{Error}_k\) — the CV estimate of generalisation error.</li>
+      </ul>
+      <h4>k-fold vs LOOCV: the bias-variance tradeoff again</h4>
+      <table class="dt">
+        <thead><tr><th></th><th>k-fold (small k)</th><th>LOOCV</th></tr></thead>
+        <tbody>
+          <tr><td>Training set size</td><td>\((K-1)/K \times n\)</td><td>\(n-1\)</td></tr>
+          <tr><td>Bias</td><td>Higher (smaller training sets)</td><td>Lower</td></tr>
+          <tr><td>Variance</td><td>Lower</td><td>Higher</td></tr>
+          <tr><td>Computation</td><td>Manageable</td><td>Expensive</td></tr>
+        </tbody>
+      </table>
+      <p>10-fold CV is the most common practical choice: low bias, low variance, feasible computation.</p>
+      <h4>What CV estimates (and doesn't estimate)</h4>
+      <p>CV estimates the performance of a model trained on \(\approx (K-1)/K\) of your data. The final model is trained on all the data — it has seen more data and may perform better than the CV estimate suggests. CV gives a slightly pessimistic but honest estimate.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t20">
+    <div class="pb"><div class="bl lw">&#9733; Example</div>
+<div class="pt">5-Fold Cross-Validation — Step by Step</div>
+<div class="px"><p>100 labelled samples. Estimate generalisation error using 5-fold CV.</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb"><strong>Partition:</strong> Split into 5 folds of 20: \(F_1,\ldots,F_5\).</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb"><strong>Iterate:</strong> For \(i=1\) to 5: train on all folds except \(F_i\) (80 samples), evaluate on \(F_i\) (20 samples). Record error \(e_i\).</div></div>
+  <div class="st"><span class="sn">03</span><div class="sb"><strong>Aggregate:</strong> CV error \(=(1/5)\sum e_i\). Each sample is in the test set exactly once.</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">&#128161;</span><div class="cat"><strong>What CV actually estimates:</strong> The expected error of a model trained on ~80% of your data. Not the error of the final model trained on all 100 samples — that model has seen more data and may perform better.</div></div>
+</div>
+    <div class="pb"><div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">LOOCV — Properties and Cost</div>
+<div class="px"><p>Dataset: \(n=50\). You consider LOOCV. a) Models trained? b) Training set size per model? c) Test set size? d) Advantage over 5-fold CV re. bias? e) Main disadvantage?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) 50 models. b) 49 samples each. c) 1 sample each. d) Low bias — each model trains on nearly all the data.</div>
+  <div class="ar">e) High variance (test set is a single point — noisy) and high computational cost. For expensive models, LOOCV is prohibitive. 5- or 10-fold CV is preferred in practice.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p20-1" onchange="up()"><label for="p20-1">done</label></div>
+</div>
+    <div class="pb"><div class="bl lv">&#11047; Practice 2</div>
+<div class="pt">Why Not Just Use Training Error?</div>
+<div class="px"><p>A student fits polynomial degrees 1–10 and picks the model with lowest training MSE. Degree 10 wins. a) Why is this selection likely wrong? b) What would k-fold CV likely select instead?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) Training MSE always decreases with complexity. Degree 10 wins by memorising training data — including its noise. This is overfitting.</div>
+  <div class="ar">b) CV evaluates on held-out data. The degree-10 model's CV error will be large. A lower-degree polynomial with consistently low error across all folds will win — the honest assessment.</div>
+</div>
+<div class="pb-check"><input type="checkbox" id="p20-2" onchange="up()"><label for="p20-2">done</label></div>
+</div>
+    <div class="pb"><div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Implement k-fold CV from Scratch</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt; np.random.seed(<span class="cn">3</span>); n=<span class="cn">80</span>
+x=np.sort(np.random.uniform(-<span class="cn">3</span>,<span class="cn">3</span>,n)); y=x**<span class="cn">3</span>-<span class="cn">2</span>*x+np.random.normal(<span class="cn">0</span>,<span class="cn">1.5</span>,n)
+k,degrees=<span class="cn">5</span>,list(range(<span class="cn">1</span>,<span class="cn">11</span>)); cv_err,tr_err=[],[]
+<span class="ck">for</span> deg <span class="ck">in</span> degrees:
+    c=np.polyfit(x,y,deg); tr_err.append(np.mean((y-np.polyval(c,x))**<span class="cn">2</span>))
+    idx=np.random.permutation(n); fold_m=[]
+    <span class="ck">for</span> f <span class="ck">in</span> range(k):
+        vi=<span class="ct">???</span>; ti=<span class="ct">???</span>  <span class="cm"># val and train indices</span>
+        c2=np.polyfit(x[ti],y[ti],deg)
+        fold_m.append(np.mean((y[vi]-np.polyval(c2,x[vi]))**<span class="cn">2</span>))
+    cv_err.append(np.mean(fold_m))
+<span class="cf">print</span>(<span class="cs">f"Best degree by CV: {degrees[np.argmin(cv_err)]}"</span>)
+<span class="cm"># TODO: Plot training MSE and CV MSE vs degree. Mark CV-optimal degree.
+# Expected: training MSE monotonically decreases; CV MSE has minimum ~degree 3.</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">3</span>)
+n = <span class="cn">80</span>
+
+x = np.<span class="cf">sort</span>(np.random.<span class="cf">uniform</span>(-<span class="cn">3</span>, <span class="cn">3</span>, n))
+y = x**<span class="cn">3</span> - <span class="cn">2</span>*x + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">1.5</span>, n)
+k, degrees = <span class="cn">5</span>, <span class="cf">list</span>(<span class="cf">range</span>(<span class="cn">1</span>, <span class="cn">11</span>))
+cv_err, tr_err = [], []
+
+<span class="ck">for</span> deg <span class="ck">in</span> degrees:
+    c = np.<span class="cf">polyfit</span>(x, y, deg)
+    tr_err.<span class="cf">append</span>(np.<span class="cf">mean</span>((y - np.<span class="cf">polyval</span>(c, x))**<span class="cn">2</span>))
+    idx = np.random.<span class="cf">permutation</span>(n)
+    fold_m = []
+    <span class="ck">for</span> f <span class="ck">in</span> <span class="cf">range</span>(k):
+        vi = idx[f*n//k:(f+<span class="cn">1</span>)*n//k]
+        ti = np.<span class="cf">concatenate</span>([idx[:f*n//k], idx[(f+<span class="cn">1</span>)*n//k:]])
+        c2 = np.<span class="cf">polyfit</span>(x[ti], y[ti], deg)
+        fold_m.<span class="cf">append</span>(np.<span class="cf">mean</span>((y[vi] - np.<span class="cf">polyval</span>(c2, x[vi]))**<span class="cn">2</span>))
+    cv_err.<span class="cf">append</span>(np.<span class="cf">mean</span>(fold_m))
+
+best_deg = degrees[np.<span class="cf">argmin</span>(cv_err)]
+<span class="cf">print</span>(<span class="cs">f&quot;Best degree by CV: {best_deg}&quot;</span>)
+
+fig, ax = plt.<span class="cf">subplots</span>(figsize=(<span class="cn">8</span>, <span class="cn">5</span>))
+ax.<span class="cf">plot</span>(degrees, tr_err, &<span class="cm">#x27;b-o&#x27;, label=&#x27;Training MSE&#x27;)</span>
+ax.<span class="cf">plot</span>(degrees, cv_err, &<span class="cm">#x27;r-o&#x27;, label=&#x27;CV MSE&#x27;)</span>
+ax.<span class="cf">axvline</span>(best_deg, color=&<span class="cm">#x27;gray&#x27;, linestyle=&#x27;--&#x27;, label=f&#x27;Best degree={best_deg}&#x27;)</span>
+ax.<span class="cf">set_xlabel</span>(&<span class="cm">#x27;Polynomial Degree&#x27;); ax.set_ylabel(&#x27;MSE&#x27;)</span>
+ax.<span class="cf">legend</span>(); ax.<span class="cf">set_title</span>(&<span class="cm">#x27;Training vs CV Error&#x27;)</span>
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p20-3" onchange="up()"><label for="p20-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">The Hat Matrix Shortcut for LOOCV</div>
+<div class="px"><p>For OLS linear regression, Leave-One-Out Cross-Validation can be computed<br>
+from a single model fit using the shortcut formula:
+$$\text{LOOCV} = \frac{1}{n}\sum_{i=1}^n \left(\frac{e_i}{1-h_{ii}}\right)^2$$<br>
+where \(e_i = y_i - \hat{y}_i\) are OLS residuals and \(h_{ii}\) are diagonal<br>
+elements of the hat matrix \(\mathbf{H} = \mathbf{X}(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\).</p>
+<p>Using the study hours data (\(x=[1,2,3,4,5]\), \(y=[52,58,65,70,77]\)):</p>
+<p>a) Compute all five leverage values \(h_{ii}\) using<br>
+\(\mathbf{X}^T\mathbf{X} = \begin{bmatrix}5&15\\15&55\end{bmatrix}\), \((\mathbf{X}^T\mathbf{X})^{-1} = \frac{1}{50}\begin{bmatrix}55&-15\\-15&5\end{bmatrix}\).<br>
+b) Verify \(\sum h_{ii} = p = 2\) (number of parameters).<br>
+c) Use the shortcut to compute LOOCV without refitting the model 5 times.</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> Each \(h_{ii} = \mathbf{x}_i^T(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{x}_i\) where \(\mathbf{x}_i = [1, x_i]^T\).</p>
+<p>For \(x_1=1\): \([1,1]\frac{1}{50}\begin{bmatrix}55&-15\\-15&5\end{bmatrix}[1,1]^T = \frac{1}{50}[40,-10][1,1]^T = \frac{30}{50} = 0.6\)</p>
+<p>For \(x_2=2\): \([1,2]\frac{1}{50}\begin{bmatrix}55&-15\\-15&5\end{bmatrix}[1,2]^T = \frac{1}{50}[25,-5][1,2]^T = \frac{15}{50} = 0.3\)</p>
+<p>For \(x_3=3\): \(\frac{1}{50}[10,0][1,3]^T = \frac{10}{50} = 0.2\)</p>
+<p>For \(x_4=4\): \(\frac{1}{50}[-5,5][1,4]^T = \frac{15}{50} = 0.3\)</p>
+<p>For \(x_5=5\): \(\frac{1}{50}[-20,10][1,5]^T = \frac{30}{50} = 0.6\)</p>
+<p><strong>b)</strong> \(\sum h_{ii} = 0.6+0.3+0.2+0.3+0.6 = 2.0 = p\) ✓</p>
+<p><strong>c)</strong> OLS residuals: \(e = [0,\ -0.2,\ 0.6,\ -0.6,\ 0.2]\)</p>
+<p>LOOCV residuals = \(e_i/(1-h_{ii})\):
+$$0/0.4 = 0, \quad -0.2/0.7 \approx -0.2857, \quad 0.6/0.8 = 0.75, \quad -0.6/0.7 \approx -0.8571, \quad 0.2/0.4 = 0.5$$</p>
+<p>$$\text{LOOCV} = \frac{1}{5}[0^2 + 0.2857^2 + 0.75^2 + 0.8571^2 + 0.5^2]$$
+$$= \frac{1}{5}[0 + 0.0816 + 0.5625 + 0.7347 + 0.25] = \frac{1.6288}{5} \approx 0.3258$$</p>
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p20-4" onchange="up()"><label for="p20-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">Nested Cross-Validation for Honest Model Comparison</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> Ridge
+<span class="ci">from</span> sklearn.preprocessing <span class="ci">import</span> PolynomialFeatures, StandardScaler
+<span class="ci">from</span> sklearn.pipeline <span class="ci">import</span> Pipeline
+<span class="ci">from</span> sklearn.model_selection <span class="ci">import</span> KFold, cross_val_score
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">50</span>)
+
+<span class="cm"># The problem: using the SAME data to select a model AND evaluate it</span>
+<span class="cm"># produces optimistically biased estimates.</span>
+<span class="cm"># Nested CV solves this: outer loop estimates generalisation error,</span>
+<span class="cm"># inner loop selects hyperparameters.</span>
+
+<span class="cm"># Outer loop: k=5-fold CV for unbiased error estimation</span>
+<span class="cm"># Inner loop: k=5-fold CV for hyperparameter selection</span>
+
+<span class="cm"># Generate data</span>
+n = <span class="cn">100</span>
+x = np.<span class="cf">sort</span>(np.random.<span class="cf">uniform</span>(-<span class="cn">3</span>, <span class="cn">3</span>, n))
+y = np.<span class="cf">sin</span>(x) + <span class="cn">0.2</span>*x**<span class="cn">2</span> + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">0.5</span>, n)
+X = x.<span class="cf">reshape</span>(-<span class="cn">1</span>, <span class="cn">1</span>)
+
+<span class="cm"># Candidate models: polynomial regression of degree 1..8</span>
+degrees = <span class="cf">list</span>(<span class="cf">range</span>(<span class="cn">1</span>, <span class="cn">9</span>))
+alphas  = [<span class="cn">0.001</span>, <span class="cn">0.01</span>, <span class="cn">0.1</span>, <span class="cn">1.0</span>, <span class="cn">10.0</span>]  <span class="cm"># Ridge regularisation strengths</span>
+
+<span class="cm"># TODO: Implement NAIVE model selection (biased):</span>
+<span class="cm"># 1. For each degree d and alpha a, compute 5-fold CV MSE on ALL data.</span>
+<span class="cm"># 2. Select the best (d, a) combination.</span>
+<span class="cm"># 3. Report the CV MSE of the best model as the &quot;estimated test error.&quot;</span>
+<span class="cm"># This is biased because we looked at the full data when selecting the model.</span>
+
+naive_scores = {}
+<span class="ck">for</span> d <span class="ck">in</span> degrees:
+    <span class="ck">for</span> a <span class="ck">in</span> alphas:
+        pipe = <span class="cf">Pipeline</span>([
+            (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d)),</span>
+            (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+            (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a))</span>
+        ])
+        cv_mse = -<span class="cf">cross_val_score</span>(pipe, X, y, cv=<span class="cn">5</span>, scoring=&<span class="cm">#x27;neg_mean_squared_error&#x27;).mean()</span>
+        naive_scores[(d,a)] = cv_mse
+
+best_naive = <span class="cf">min</span>(naive_scores, key=naive_scores.get)
+<span class="cf">print</span>(<span class="cs">f&quot;Naive best model: degree={best_naive[0]}, alpha={best_naive[1]}, &quot;</span>
+      <span class="cs">f&quot;reported MSE={naive_scores[best_naive]:.4f}&quot;</span>)
+
+<span class="cm"># TODO: Implement NESTED CV (unbiased):</span>
+<span class="cm"># Outer 5-fold CV: in each outer fold:</span>
+<span class="cm">#   - Hold out the outer test fold</span>
+<span class="cm">#   - On the outer training set, run inner 5-fold CV to select best (d, alpha)</span>
+<span class="cm">#   - Fit the best model on the full outer training set</span>
+<span class="cm">#   - Evaluate on the outer test fold → this is the unbiased fold error</span>
+<span class="cm"># Average the 5 outer fold errors = honest test MSE estimate.</span>
+
+outer_cv = <span class="cf">KFold</span>(n_splits=<span class="cn">5</span>, shuffle=<span class="ck">True</span>, random_state=<span class="cn">50</span>)
+nested_errors = []
+
+<span class="ck">for</span> train_idx, test_idx <span class="ck">in</span> outer_cv.<span class="cf">split</span>(X):
+    X_tr, X_te = X[train_idx], X[test_idx]
+    y_tr, y_te = y[train_idx], y[test_idx]
+    
+    <span class="cm"># Inner CV to select hyperparameters</span>
+    best_inner_score, best_params = np.inf, <span class="ck">None</span>
+    <span class="ck">for</span> d <span class="ck">in</span> degrees:
+        <span class="ck">for</span> a <span class="ck">in</span> alphas:
+            pipe = <span class="cf">Pipeline</span>([
+                (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d)),</span>
+                (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+                (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a))</span>
+            ])
+            inner_mse = -<span class="cf">cross_val_score</span>(pipe, X_tr, y_tr, cv=<span class="cn">5</span>,
+                                          scoring=&<span class="cm">#x27;neg_mean_squared_error&#x27;).mean()</span>
+            <span class="ck">if</span> inner_mse &lt; best_inner_score:
+                best_inner_score = inner_mse
+                best_params = (d, a)
+    
+    <span class="cm"># Fit best model on full outer training set, evaluate on outer test set</span>
+    d_best, a_best = best_params
+    pipe_best = <span class="cf">Pipeline</span>([
+        (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d_best)),</span>
+        (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+        (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a_best))</span>
+    ])
+    pipe_best.<span class="cf">fit</span>(X_tr, y_tr)
+    test_mse = np.<span class="cf">mean</span>((y_te - pipe_best.<span class="cf">predict</span>(X_te))**<span class="cn">2</span>)
+    nested_errors.<span class="cf">append</span>(test_mse)
+
+<span class="cf">print</span>(<span class="cs">f&quot;Nested CV honest MSE estimate: {np.mean(nested_errors):.4f} ± {np.std(nested_errors):.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Optimism bias: {naive_scores[best_naive] - np.mean(nested_errors):.4f}&quot;</span>)
+<span class="cm"># Expected: naive MSE &lt; nested MSE (naive estimate is optimistically biased)</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">from</span> sklearn.linear_model <span class="ci">import</span> Ridge
+<span class="ci">from</span> sklearn.preprocessing <span class="ci">import</span> PolynomialFeatures, StandardScaler
+<span class="ci">from</span> sklearn.pipeline <span class="ci">import</span> Pipeline
+<span class="ci">from</span> sklearn.model_selection <span class="ci">import</span> KFold, cross_val_score
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">50</span>)
+
+n = <span class="cn">100</span>
+x = np.<span class="cf">sort</span>(np.random.<span class="cf">uniform</span>(-<span class="cn">3</span>, <span class="cn">3</span>, n))
+y = np.<span class="cf">sin</span>(x) + <span class="cn">0.2</span>*x**<span class="cn">2</span> + np.random.<span class="cf">normal</span>(<span class="cn">0</span>, <span class="cn">0.5</span>, n)
+X = x.<span class="cf">reshape</span>(-<span class="cn">1</span>, <span class="cn">1</span>)
+degrees = <span class="cf">list</span>(<span class="cf">range</span>(<span class="cn">1</span>, <span class="cn">9</span>))
+alphas = [<span class="cn">0.001</span>, <span class="cn">0.01</span>, <span class="cn">0.1</span>, <span class="cn">1.0</span>, <span class="cn">10.0</span>]
+
+<span class="cm"># Naive model selection</span>
+naive_scores = {}
+<span class="ck">for</span> d <span class="ck">in</span> degrees:
+    <span class="ck">for</span> a <span class="ck">in</span> alphas:
+        pipe = <span class="cf">Pipeline</span>([
+            (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d)),</span>
+            (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+            (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a))</span>
+        ])
+        cv_mse = -<span class="cf">cross_val_score</span>(pipe, X, y, cv=<span class="cn">5</span>, scoring=&<span class="cm">#x27;neg_mean_squared_error&#x27;).mean()</span>
+        naive_scores[(d,a)] = cv_mse
+
+best_naive = <span class="cf">min</span>(naive_scores, key=naive_scores.get)
+<span class="cf">print</span>(<span class="cs">f&quot;Naive best: degree={best_naive[0]}, alpha={best_naive[1]}, MSE={naive_scores[best_naive]:.4f}&quot;</span>)
+
+<span class="cm"># Nested CV</span>
+outer_cv = <span class="cf">KFold</span>(n_splits=<span class="cn">5</span>, shuffle=<span class="ck">True</span>, random_state=<span class="cn">50</span>)
+nested_errors = []
+<span class="ck">for</span> train_idx, test_idx <span class="ck">in</span> outer_cv.<span class="cf">split</span>(X):
+    X_tr, X_te = X[train_idx], X[test_idx]
+    y_tr, y_te = y[train_idx], y[test_idx]
+    best_inner_score, best_params = np.inf, <span class="ck">None</span>
+    <span class="ck">for</span> d <span class="ck">in</span> degrees:
+        <span class="ck">for</span> a <span class="ck">in</span> alphas:
+            pipe = <span class="cf">Pipeline</span>([
+                (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d)),</span>
+                (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+                (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a))</span>
+            ])
+            inner_mse = -<span class="cf">cross_val_score</span>(pipe, X_tr, y_tr, cv=<span class="cn">5</span>,
+                                          scoring=&<span class="cm">#x27;neg_mean_squared_error&#x27;).mean()</span>
+            <span class="ck">if</span> inner_mse &lt; best_inner_score:
+                best_inner_score = inner_mse
+                best_params = (d, a)
+    d_best, a_best = best_params
+    pipe_best = <span class="cf">Pipeline</span>([
+        (&<span class="cm">#x27;poly&#x27;, PolynomialFeatures(degree=d_best)),</span>
+        (&<span class="cm">#x27;scale&#x27;, StandardScaler()),</span>
+        (&<span class="cm">#x27;ridge&#x27;, Ridge(alpha=a_best))</span>
+    ])
+    pipe_best.<span class="cf">fit</span>(X_tr, y_tr)
+    test_mse = np.<span class="cf">mean</span>((y_te - pipe_best.<span class="cf">predict</span>(X_te))**<span class="cn">2</span>)
+    nested_errors.<span class="cf">append</span>(test_mse)
+
+<span class="cf">print</span>(<span class="cs">f&quot;Nested CV MSE: {np.mean(nested_errors):.4f} ± {np.std(nested_errors):.4f}&quot;</span>)
+<span class="cf">print</span>(<span class="cs">f&quot;Optimism bias: {naive_scores[best_naive] - np.mean(nested_errors):.4f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p20-5" onchange="up()"><label for="p20-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>

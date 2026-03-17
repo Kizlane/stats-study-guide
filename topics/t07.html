@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 07: Central Limit Theorem — Statistics Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</head>
+<body data-topic="t07" data-chapter="2">
+<nav class="sidebar">
+  <div class="sbh"><button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">&#9776;</button><h1><a href="../index.html">Statistics<br>Foundations</a></h1><p>Complete · 26 topics · 104 problems</p></div>
+  <div class="sbp"><div class="spbl">Overall Progress</div><div class="sptr" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="26"><div class="spfi" id="pf"></div></div><div class="spct" id="pc">0 / 26</div></div>
+  <div class="sbn">
+    <div class="phl l1"><a href="../chapters/phase1.html">Ch. 1 — Probability &amp; Descriptive</a></div>
+    <a href="t01.html" class="ni"><span class="nn">01</span>Descriptive Statistics</a>
+    <a href="t02.html" class="ni"><span class="nn">02</span>Probability Rules</a>
+    <a href="t03.html" class="ni"><span class="nn">03</span>Conditional Probability</a>
+    <a href="t04.html" class="ni"><span class="nn">04</span>Key Distributions</a>
+    <a href="t05.html" class="ni"><span class="nn">05</span>Expected Value &amp; Variance</a>
+    <a href="t06.html" class="ni"><span class="nn">06</span>Bayes' Theorem</a>
+    <div class="phl l2"><a href="../chapters/phase2.html">Ch. 2 — Inferential Statistics</a></div>
+    <a href="t07.html" class="ni"><span class="nn">07</span>Central Limit Theorem</a>
+    <a href="t08.html" class="ni"><span class="nn">08</span>Confidence Intervals</a>
+    <a href="t09.html" class="ni"><span class="nn">09</span>Hypothesis Testing</a>
+    <a href="t10.html" class="ni"><span class="nn">10</span>Effect Size &amp; Power</a>
+    <a href="t11.html" class="ni"><span class="nn">11</span>t-tests &amp; Chi-Squared</a>
+    <div class="phl l3"><a href="../chapters/phase3.html">Ch. 3 — Regression Analysis</a></div>
+    <a href="t12.html" class="ni"><span class="nn">12</span>Simple Linear Regression</a>
+    <a href="t13.html" class="ni"><span class="nn">13</span>Regression Assumptions</a>
+    <a href="t14.html" class="ni"><span class="nn">14</span>Multiple Regression</a>
+    <a href="t15.html" class="ni"><span class="nn">15</span>Logistic Regression</a>
+    <div class="phl l4"><a href="../chapters/phase4.html">Ch. 4 — Statistical Estimation</a></div>
+    <a href="t16.html" class="ni"><span class="nn">16</span>Sampling &amp; Data Quality</a>
+    <a href="t17.html" class="ni"><span class="nn">17</span>Maximum Likelihood (MLE)</a>
+    <a href="t18.html" class="ni"><span class="nn">18</span>Bias–Variance Tradeoff</a>
+    <div class="phl l5"><a href="../chapters/phase5.html">Ch. 5 — Simulation &amp; Computation</a></div>
+    <a href="t19.html" class="ni"><span class="nn">19</span>Bootstrap Resampling</a>
+    <a href="t20.html" class="ni"><span class="nn">20</span>Cross-Validation</a>
+    <a href="t21.html" class="ni"><span class="nn">21</span>Monte Carlo Estimation</a>
+    <a href="t22.html" class="ni"><span class="nn">22</span>RNG &amp; Simulation</a>
+    <div class="phl l6"><a href="../chapters/phase6.html">Ch. 6 — Advanced Modelling</a></div>
+    <a href="t23.html" class="ni"><span class="nn">23</span>Bayesian Framework</a>
+    <a href="t24.html" class="ni"><span class="nn">24</span>Information Theory</a>
+    <a href="t25.html" class="ni"><span class="nn">25</span>Log-Linear Models</a>
+    <a href="t26.html" class="ni"><span class="nn">26</span>EDA vs Confirmatory</a>
+  </div>
+</nav>
+<main class="main">
+<div class="hero">
+  <a href="../chapters/phase2.html" class="hero-breadcrumb">&larr; Ch. 2 — Inferential Statistics</a>
+  <div class="hey">Topic 07 of 26</div>
+  <h1>Central Limit Theorem &amp; Sampling Distributions</h1>
+  <p>As \(n\to\infty\): \(\bar X\sim\mathcal{N}(\mu,\sigma^2/n)\) regardless of population shape · SE \(=\sigma/\sqrt{n}\)</p>
+</div>
+<div class="cont">
+  <details class="bg-panel" open id="bg-t07">
+    <summary>Background</summary>
+    <div class="bg-content">
+      <h4>What this is and why it matters</h4>
+      <p>The Central Limit Theorem (CLT) is arguably the most important result in applied statistics. It explains why the normal distribution appears everywhere, and why classical hypothesis tests and confidence intervals work on real-world data even though most real-world data is not normally distributed.</p>
+      <p>The key idea: even if individual observations are skewed, bounded, or otherwise non-normal, the <strong>mean of a large enough sample</strong> is approximately normally distributed.</p>
+      <h4>Notation conventions</h4>
+      <ul>
+        <li>\(\bar{X}\) — the sample mean (capital, with bar) as a <strong>random variable</strong> — it varies across samples.</li>
+        <li>\(\bar{x}\) — a specific observed sample mean (lowercase).</li>
+        <li>\(\mu_{\bar{X}} = \mu\) — the mean of the sampling distribution equals the population mean.</li>
+        <li>\(\sigma_{\bar{X}} = \sigma/\sqrt{n}\) — the <strong>standard error</strong> (SE): the standard deviation of the sampling distribution of \(\bar{X}\).</li>
+        <li>"In distribution" or \(\xrightarrow{d}\) — denotes convergence in distribution (what the CLT says).</li>
+      </ul>
+      <h4>Standard deviation vs standard error — again</h4>
+      <p>This confusion is worth repeating because it comes up on every assessment:</p>
+      <ul>
+        <li>\(\sigma\) or \(s\) — describes spread of <strong>individual observations</strong>.</li>
+        <li>\(\sigma/\sqrt{n}\) or \(s/\sqrt{n}\) — describes spread of <strong>sample means</strong> across repeated samples.</li>
+      </ul>
+      <p>The SE shrinks as \(n\) grows. This makes intuitive sense: a sample mean based on 1,000 observations will be far more consistent across samples than one based on 10.</p>
+      <h4>What "approximately normal" means in practice</h4>
+      <p>The CLT is a limit result — it says \(\bar{X}\) converges to normal as \(n \to \infty\). In practice, "large enough" depends on how non-normal the population is. For roughly symmetric distributions, \(n \geq 15\) is often sufficient. For highly skewed distributions (exponential, log-normal), \(n \geq 50\) or more may be needed. The \(n \geq 30\) rule of thumb is a crude average that does not substitute for checking.</p>
+    </div>
+  </details>
+
+<div class="topic" id="t07">
+    <div class="pb">
+      <div class="bl lw">&#9733; Example</div>
+<div class="pt">Coffee Sales — Sampling Distribution</div>
+<div class="px"><p>Daily sales: right-skewed, \(\mu=120\) cups, \(\sigma=30\). Samples of \(n=36\) days. a) Distribution of \(\bar X\)? b) \(P(\bar X>125)\)?</p></div>
+<div class="sts">
+  <div class="st"><span class="sn">01</span><div class="sb">CLT: \(\bar X\sim\mathcal{N}(120,30^2/36)\). SE \(=30/\sqrt{36}=5\) cups.</div></div>
+  <div class="st"><span class="sn">02</span><div class="sb">\(Z=(125-120)/5=1\). \(P(\bar X>125)=P(Z>1)=1-\Phi(1)\approx 0.1587\)</div></div>
+</div>
+<div class="cal ca-i"><span class="cai">&#128161;</span><div class="cat"><strong>Why it matters:</strong> Individual sales are skewed, but the average of 36 days is approximately normal. This is why we can apply normal-based inference even when raw data isn't normal — as long as n is large enough.</div></div>
+    </div>
+    <div class="pb">
+      <div class="bl lp">&#9678; Practice 1</div>
+<div class="pt">Sampling Distribution Calculations</div>
+<div class="px"><p>Population: \(\mu=50\), \(\sigma=12\). Samples of \(n=36\). a) State distribution of \(\bar X\) and its SE. b) \(P(\bar X<48)\). c) \(P(47<\bar X<53)\).</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans ap">
+  <div class="al">a) \(\bar X\sim\mathcal{N}(50,4)\). SE \(=12/\sqrt{36}=2\)</div>
+  <div class="al">b) \(Z=(48-50)/2=-1\) → \(P(\bar X<48)\approx 0.1587\)</div>
+  <div class="al">c) \(Z_1=-1.5\), \(Z_2=1.5\). \(P=\Phi(1.5)-\Phi(-1.5)\approx 0.9332-0.0668=0.8664\)</div>
+  <div class="ar">a) N(50,4), SE=2 | b) 0.1587 | c) 0.8664</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p07-1" onchange="up()"><label for="p07-1">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lv">&#11045; Practice 2</div>
+<div class="pt">CLT Convergence Rate</div>
+<div class="px"><p>Exponential distribution: \(\mu=\sigma=5\). For \(n=5,30,100\): a) SE for each? b) Shape of sampling distribution? c) Why is \(n\geq 30\) a rough heuristic, not a law?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">&#9655; Reveal Answer</button>
+<div class="ans av">
+  <div class="al">a) SE: \(n=5\): \(5/\sqrt{5}\approx 2.24\); \(n=30\): \(\approx 0.91\); \(n=100\): \(0.50\)</div>
+  <div class="al">b) At \(n=5\) retains visible right skew; by \(n=30\) approximately bell-shaped; at \(n=100\) nearly normal.</div>
+  <div class="ar">c) The CLT guarantees convergence but rate depends on how non-normal the population is. Heavily skewed populations need much larger n. Always visualise before assuming normality.</div>
+</div>
+    <div class="pb-check"><input type="checkbox" id="p07-2" onchange="up()"><label for="p07-2">done</label></div>
+</div>
+    <div class="pb">
+      <div class="bl lc">&#9000; Python Challenge</div>
+<div class="pt">Simulate the CLT Empirically</div>
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np; <span class="ci">import</span> scipy.stats <span class="ci">as</span> stats; <span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+np.random.seed(<span class="cn">0</span>); n_samp=<span class="cn">5000</span>
+<span class="cm"># TODO: For n in [1, 5, 30, 100]:
+# 1. Draw n_samp samples of size n from Exponential(scale=5)
+# 2. Compute mean of each sample
+# 3. Plot histogram (density=True) + overlay theoretical N(5, 5/√n) PDF
+# Expected: sampling distribution becomes more normal as n grows</span>
+<span class="ck">for</span> i, n <span class="ck">in</span> enumerate([<span class="cn">1</span>,<span class="cn">5</span>,<span class="cn">30</span>,<span class="cn">100</span>]):
+    sample_means=<span class="ct">???</span>
+    <span class="ct">???</span>  <span class="cm"># histogram + normal overlay</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">0</span>)
+n_samp = <span class="cn">5000</span>
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">2</span>, <span class="cn">2</span>, figsize=(<span class="cn">10</span>, <span class="cn">8</span>))
+<span class="ck">for</span> ax, n <span class="ck">in</span> <span class="cf">zip</span>(axes.flat, [<span class="cn">1</span>, <span class="cn">5</span>, <span class="cn">30</span>, <span class="cn">100</span>]):
+    sample_means = np.<span class="cf">array</span>([np.random.<span class="cf">exponential</span>(<span class="cn">5</span>, n).<span class="cf">mean</span>() <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_samp)])
+    ax.<span class="cf">hist</span>(sample_means, bins=<span class="cn">40</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>, label=&<span class="cm">#x27;Sample means&#x27;)</span>
+    x = np.<span class="cf">linspace</span>(sample_means.<span class="cf">min</span>(), sample_means.<span class="cf">max</span>(), <span class="cn">200</span>)
+    ax.<span class="cf">plot</span>(x, stats.norm.<span class="cf">pdf</span>(x, <span class="cn">5</span>, <span class="cn">5</span>/np.<span class="cf">sqrt</span>(n)), &<span class="cm">#x27;r-&#x27;, label=f&#x27;N(5, {5/np.sqrt(n):.2f})&#x27;)</span>
+    ax.<span class="cf">set_title</span>(f&<span class="cm">#x27;n = {n}&#x27;)</span>
+    ax.<span class="cf">legend</span>()
+plt.<span class="cf">tight_layout</span>()
+plt.<span class="cf">show</span>()</pre></div></div>
+</div>
+
+    <div class="pb-check"><input type="checkbox" id="p07-3" onchange="up()"><label for="p07-3">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lv">★ Hard Problem</div>
+<div class="pt">CLT for Sums — Bounding a Probability</div>
+<div class="px"><p>Let \(X_1, X_2, \ldots, X_{100}\) be i.i.d. random variables with \(\mu = 3\) and \(\sigma^2 = 4\).<br>
+The distribution is skewed but not specified.</p>
+<p>a) Let \(S_{100} = \sum_{i=1}^{100} X_i\). Find the approximate distribution of \(S_{100}\) by the CLT.<br>
+b) Find \(P(280 \leq S_{100} \leq 320)\).<br>
+c) How large must \(n\) be so that \(P(\bar{X}_n > 3.5) < 0.01\)?</p></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans av">
+<p><strong>a)</strong> By the CLT: \(S_n = \sum X_i\) has:
+$$E[S_{100}] = 100\mu = 300, \quad \text{Var}(S_{100}) = 100\sigma^2 = 400, \quad \text{SD}(S_{100}) = 20$$
+$$S_{100} \overset{\text{approx}}{\sim} \mathcal{N}(300, 400)$$</p>
+<p><strong>b)</strong>
+$$P(280 \leq S_{100} \leq 320) = P\!\left(\frac{280-300}{20} \leq Z \leq \frac{320-300}{20}\right) = P(-1 \leq Z \leq 1)$$
+$$= \Phi(1) - \Phi(-1) = 0.8413 - 0.1587 = 0.6827$$<br>
+This is exactly the 68-95-99.7 rule applied to a sum.</p>
+<p><strong>c)</strong> We need \(P(\bar{X}_n > 3.5) < 0.01\).</p>
+$$P(\bar{X}_n > 3.5) = P\!\left(Z > \frac{3.5 - 3}{\sigma/\sqrt{n}}\right) = P\!\left(Z > \frac{0.5\sqrt{n}}{2}\right) = P\!\left(Z > \frac{\sqrt{n}}{4}\right)$$
+<p>For this to be less than 0.01: \(P(Z > z) < 0.01 \Rightarrow z > 2.326\).</p>
+$$\frac{\sqrt{n}}{4} > 2.326 \Rightarrow \sqrt{n} > 9.305 \Rightarrow n > 86.6 \Rightarrow n \geq 87$$
+<p>---</p>
+</div>
+<div class="pb-check"><input type="checkbox" id="p07-4" onchange="up()"><label for="p07-4">done</label></div>
+</div>
+<div class="pb">
+<div class="bl lc">★ Hard Code Challenge</div>
+<div class="pt">The Lindeberg Condition — When Does CLT Fail?</div>
+
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">3</span>)
+
+<span class="cm"># The CLT requires that no single term dominates the sum.</span>
+<span class="cm"># The Lindeberg condition formalises this. When it&#x27;s violated, CLT breaks down.</span>
+<span class="cm"># A dramatic example: the sum of random variables with INCREASING variance.</span>
+
+<span class="cm"># Case 1: iid case (CLT works)</span>
+<span class="cm"># X_i ~ Exponential(1), n=50</span>
+
+<span class="cm"># Case 2: non-iid with growing variance (CLT fails)</span>
+<span class="cm"># X_i ~ Normal(0, i) — standard deviation grows with i</span>
+<span class="cm"># The i=50 term has SD=50, while all others combined have SD=sqrt(1+4+9+...+49²)</span>
+<span class="cm"># The last term DOMINATES — the Lindeberg condition is violated.</span>
+
+n_sims = <span class="cn">20</span>_000
+n = <span class="cn">50</span>
+
+<span class="cm"># TODO Case 1: Generate n_sims sums of 50 iid Exp(1) random variables.</span>
+<span class="cm"># Standardise: (S - n*1) / sqrt(n*1) should be ~N(0,1).</span>
+<span class="cm"># Plot histogram + standard normal PDF overlay.</span>
+<span class="cm"># Run a Shapiro-Wilk normality test on the standardised sums.</span>
+
+<span class="cm"># TODO Case 2: Generate n_sims sums where X_i ~ N(0, i) for i=1..50.</span>
+<span class="cm"># Theoretical mean of sum: 0. Theoretical SD of sum: sqrt(sum(i^2 for i in 1..50))</span>
+<span class="cm"># = sqrt(n(n+1)(2n+1)/6) = sqrt(50*51*101/6) = sqrt(42925) ≈ 207.2</span>
+<span class="cm"># Standardise and plot. The distribution will NOT be approximately normal</span>
+<span class="cm"># because X_50 ~ N(0, 50) dominates the sum.</span>
+<span class="cm"># Run Shapiro-Wilk and compare p-value to Case 1.</span>
+
+<span class="cm"># TODO Case 3: Replace X_50 with a Cauchy(0,1) random variable (infinite variance).</span>
+<span class="cm"># The Cauchy distribution has no finite mean or variance — CLT definitively fails.</span>
+<span class="cm"># Generate n_sims sums, standardise (using sample mean/std of the non-Cauchy terms),</span>
+<span class="cm"># and show the heavy tails that result.</span>
+
+<span class="cm"># TODO: Produce a 3-panel figure with the three cases.</span>
+<span class="cm"># Title each panel with the distribution and the Shapiro-Wilk p-value.</span>
+<span class="cm"># Print: &quot;Case 1 SW p={:.3f} | Case 2 SW p={:.3f} | Case 3 SW p={:.3f}&quot;</span></pre></div></div>
+<button class="rb" onclick="tog(this)" aria-expanded="false">▷ Reveal Answer</button>
+<div class="ans ac">
+<div class="cb"><div class="ch"><span class="cl">Python</span><div class="cd"><span></span><span></span><span></span></div></div>
+<div class="cbb"><pre><span class="ci">import</span> numpy <span class="ci">as</span> np
+<span class="ci">import</span> scipy.stats <span class="ci">as</span> stats
+<span class="ci">import</span> matplotlib.pyplot <span class="ci">as</span> plt
+
+np.random.<span class="cf">seed</span>(<span class="cn">3</span>)
+
+n_sims = <span class="cn">20</span>_000
+n = <span class="cn">50</span>
+
+<span class="cm"># Case 1: iid Exp(1)</span>
+sums1 = np.<span class="cf">array</span>([np.<span class="cf">sum</span>(np.random.<span class="cf">exponential</span>(<span class="cn">1</span>, n)) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sims)])
+z1 = (sums1 - n) / np.<span class="cf">sqrt</span>(n)
+sw1 = stats.<span class="cf">shapiro</span>(z1[:<span class="cn">5000</span>])[<span class="cn">1</span>]
+
+<span class="cm"># Case 2: non-iid N(0, i)</span>
+sums2 = np.<span class="cf">array</span>([np.<span class="cf">sum</span>([np.random.<span class="cf">normal</span>(<span class="cn">0</span>, i) <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n+<span class="cn">1</span>)]) <span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sims)])
+sd2 = np.<span class="cf">sqrt</span>(<span class="cf">sum</span>(i**<span class="cn">2</span> <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n+<span class="cn">1</span>)))
+z2 = sums2 / sd2
+sw2 = stats.<span class="cf">shapiro</span>(z2[:<span class="cn">5000</span>])[<span class="cn">1</span>]
+
+<span class="cm"># Case 3: Replace X_50 with Cauchy</span>
+sums3 = []
+<span class="ck">for</span> _ <span class="ck">in</span> <span class="cf">range</span>(n_sims):
+    vals = [np.random.<span class="cf">normal</span>(<span class="cn">0</span>, i) <span class="ck">for</span> i <span class="ck">in</span> <span class="cf">range</span>(<span class="cn">1</span>, n)]
+    vals.<span class="cf">append</span>(np.random.<span class="cf">standard_cauchy</span>())
+    sums3.<span class="cf">append</span>(np.<span class="cf">sum</span>(vals))
+sums3 = np.<span class="cf">array</span>(sums3)
+z3 = (sums3 - np.<span class="cf">mean</span>(sums3)) / np.<span class="cf">std</span>(sums3)
+sw3 = stats.<span class="cf">shapiro</span>(z3[:<span class="cn">5000</span>])[<span class="cn">1</span>]
+
+fig, axes = plt.<span class="cf">subplots</span>(<span class="cn">1</span>, <span class="cn">3</span>, figsize=(<span class="cn">15</span>, <span class="cn">4</span>))
+x = np.<span class="cf">linspace</span>(-<span class="cn">4</span>, <span class="cn">4</span>, <span class="cn">200</span>)
+<span class="ck">for</span> ax, z, sw, title <span class="ck">in</span> <span class="cf">zip</span>(axes, [z1, z2, z3], [sw1, sw2, sw3],
+    [&<span class="cm">#x27;Case 1: iid Exp(1)&#x27;, &#x27;Case 2: N(0,i)&#x27;, &#x27;Case 3: Cauchy term&#x27;]):</span>
+    ax.<span class="cf">hist</span>(z, bins=<span class="cn">60</span>, density=<span class="ck">True</span>, alpha=<span class="cn">0.7</span>, range=(-<span class="cn">5</span>,<span class="cn">5</span>))
+    ax.<span class="cf">plot</span>(x, stats.norm.<span class="cf">pdf</span>(x), &<span class="cm">#x27;r-&#x27;, label=&#x27;N(0,1)&#x27;)</span>
+    ax.<span class="cf">set_title</span>(f&<span class="cm">#x27;{title}\nSW p={sw:.3f}&#x27;)</span>
+    ax.<span class="cf">legend</span>()
+plt.<span class="cf">tight_layout</span>(); plt.<span class="cf">show</span>()
+<span class="cf">print</span>(<span class="cs">f&quot;Case 1 SW p={sw1:.3f} | Case 2 SW p={sw2:.3f} | Case 3 SW p={sw3:.3f}&quot;</span>)</pre></div></div>
+</div>
+
+<div class="pb-check"><input type="checkbox" id="p07-5" onchange="up()"><label for="p07-5">done</label></div>
+</div>
+</div>
+  </div>
+
+</div>
+</main>
+<script src="../js/nav.js"></script>
+</body>
+</html>
